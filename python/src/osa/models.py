@@ -86,6 +86,21 @@ class Extensions(
     """
 
 
+class License(RootModel[str]):
+    root: Annotated[
+        str,
+        Field(
+            max_length=2000,
+            min_length=1,
+            pattern="^([A-Za-z0-9.+-]+|https?://[^\\s/?#]+[^\\s]*)$",
+            title="License",
+        ),
+    ]
+    """
+    The licence of a record's data: its title, location, classification and proof text, never its media. An SPDX license identifier, such as CC0-1.0, or the http or https URL of the licence text.
+    """
+
+
 class EventStatus(RootModel[Literal["detected", "geolocated", "closed"]]):
     root: Annotated[
         Literal["detected", "geolocated", "closed"], Field(title="EventStatus")
@@ -140,7 +155,7 @@ class SourceKind(
         Field(title="SourceKind"),
     ]
     """
-    What captured a source, or the kind of document it is. Whether its file is a photo or a video is the media kind. Terms and definitions: vocab/source-kind.json.
+    What captured a source, or the kind of document it is. Whether its file is an image, a video, an audio recording or a document is the media kind. Terms and definitions: vocab/source-kind.json.
     """
 
 
@@ -204,10 +219,12 @@ class ArchiveProvider(
     """
 
 
-class MediaKind(RootModel[Literal["image", "video"]]):
-    root: Annotated[Literal["image", "video"], Field(title="MediaKind")]
+class MediaKind(RootModel[Literal["image", "video", "audio", "document"]]):
+    root: Annotated[
+        Literal["image", "video", "audio", "document"], Field(title="MediaKind")
+    ]
     """
-    Whether a file is a still image or a video. Terms and definitions: vocab/media-kind.json.
+    What kind of file a media reference names. There is no generic file kind. Terms and definitions: vocab/media-kind.json.
     """
 
 
@@ -337,7 +354,7 @@ class TimeStatement(BaseModel):
 
 class Media(BaseModel):
     """
-    A reference to one file by its hash. A document never carries the bytes.
+    A reference to one file by its hash. A document never carries the bytes, and OSA never assigns the file a licence.
     """
 
     model_config = ConfigDict(
@@ -349,7 +366,7 @@ class Media(BaseModel):
     """
     kind: MediaKind
     """
-    Whether the file is an image or a video.
+    Whether the file is an image, a video, an audio recording or a document.
     """
     filename: Annotated[str | None, Field(max_length=255, min_length=1)] = None
     """
@@ -360,10 +377,13 @@ class Media(BaseModel):
     Where a reader can fetch the file. The digest stays the authority on which file it is.
     """
     mime: Annotated[
-        str | None, Field(pattern="^(image|video)/[a-z0-9][a-z0-9.+-]{0,126}$")
+        str | None,
+        Field(
+            pattern="^(image|video|audio|application|text|multipart)/[a-z0-9][a-z0-9.+-]{0,126}$"
+        ),
     ] = None
     """
-    The file's media type, such as image/jpeg or video/mp4.
+    The file's media type, such as image/jpeg, video/mp4, audio/ogg or application/pdf.
     """
 
 
@@ -704,6 +724,10 @@ class Source(BaseModel):
     """
     Free-text labels on the source.
     """
+    license: License | None = None
+    """
+    The licence of the record's data. It overrides the document's licence and never covers the media.
+    """
     origin: Origin | None = None
     """
     Where the source came from in the producing tool.
@@ -777,6 +801,10 @@ class Request(BaseModel):
     close_reason: Annotated[str | None, Field(max_length=2000, min_length=1)] = None
     """
     Why the requester withdrew the request. Present exactly when the status is withdrawn.
+    """
+    license: License | None = None
+    """
+    The licence of the record's data. It overrides the document's licence and never covers the media.
     """
     origin: Origin | None = None
     """
@@ -856,6 +884,10 @@ class Event(BaseModel):
     """
     Which version of the event this record is: 0 before publication, then 1 and up, one higher per correction.
     """
+    license: License | None = None
+    """
+    The licence of the record's data. It overrides the document's licence and never covers the media.
+    """
     origin: Origin | None = None
     """
     Where the event came from in the producing tool.
@@ -885,6 +917,10 @@ class Document(BaseModel):
     created_at: Instant
     """
     When the document was written.
+    """
+    license: License | None = None
+    """
+    The licence of every record in the document that states none of its own.
     """
     items: Annotated[list[Event | Source | Request], Field(min_length=1)]
     """

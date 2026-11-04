@@ -1,7 +1,7 @@
 {
   "id": "media-kind",
   "label": "Media kind",
-  "definition": "Whether a file is a still image or a video.",
+  "definition": "What kind of file a media reference names.",
   "terms": [
     {
       "id": "image",
@@ -12,6 +12,16 @@
       "id": "video",
       "label": "Video",
       "definition": "A moving image, with or without sound."
+    },
+    {
+      "id": "audio",
+      "label": "Audio",
+      "definition": "A sound recording without a moving image."
+    },
+    {
+      "id": "document",
+      "label": "Document",
+      "definition": "A PDF or a saved web page."
     }
   ]
 }

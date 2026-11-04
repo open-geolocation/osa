@@ -75,6 +75,10 @@
         "$ref": "defs/common.schema.json#/$defs/tag"
       }
     },
+    "license": {
+      "$ref": "defs/common.schema.json#/$defs/license",
+      "description": "The licence of the record's data. It overrides the document's licence and never covers the media."
+    },
     "origin": {
       "$ref": "defs/origin.schema.json",
       "description": "Where the source came from in the producing tool."

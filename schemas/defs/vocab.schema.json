@@ -16,7 +16,7 @@
     },
     "source_kind": {
       "title": "SourceKind",
-      "description": "What captured a source, or the kind of document it is. Whether its file is a photo or a video is the media kind. Terms and definitions: vocab/source-kind.json.",
+      "description": "What captured a source, or the kind of document it is. Whether its file is an image, a video, an audio recording or a document is the media kind. Terms and definitions: vocab/source-kind.json.",
       "type": "string",
       "enum": [
         "smartphone",
@@ -118,11 +118,13 @@
     },
     "media_kind": {
       "title": "MediaKind",
-      "description": "Whether a file is a still image or a video. Terms and definitions: vocab/media-kind.json.",
+      "description": "What kind of file a media reference names. There is no generic file kind. Terms and definitions: vocab/media-kind.json.",
       "type": "string",
       "enum": [
         "image",
-        "video"
+        "video",
+        "audio",
+        "document"
       ]
     },
     "point_role": {

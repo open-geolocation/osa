@@ -25,6 +25,10 @@
       "$ref": "defs/common.schema.json#/$defs/instant",
       "description": "When the document was written."
     },
+    "license": {
+      "$ref": "defs/common.schema.json#/$defs/license",
+      "description": "The licence of every record in the document that states none of its own."
+    },
     "items": {
       "description": "The records the document holds, each typed by its type field.",
       "type": "array",

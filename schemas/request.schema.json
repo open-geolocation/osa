@@ -106,6 +106,10 @@
       "minLength": 1,
       "maxLength": 2000
     },
+    "license": {
+      "$ref": "defs/common.schema.json#/$defs/license",
+      "description": "The licence of the record's data. It overrides the document's licence and never covers the media."
+    },
     "origin": {
       "$ref": "defs/origin.schema.json",
       "description": "Where the request came from in the producing tool."

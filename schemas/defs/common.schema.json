@@ -63,6 +63,14 @@
         "type": "object",
         "additionalProperties": true
       }
+    },
+    "license": {
+      "title": "License",
+      "description": "The licence of a record's data: its title, location, classification and proof text, never its media. An SPDX license identifier, such as CC0-1.0, or the http or https URL of the licence text.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000,
+      "pattern": "^([A-Za-z0-9.+-]+|https?://[^\\s/?#]+[^\\s]*)$"
     }
   }
 }

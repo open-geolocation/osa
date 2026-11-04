@@ -293,6 +293,7 @@
     "footprint": {
       "@id": "osa:footprint",
       "@type": "@json"
-    }
+    },
+    "license": "dcterms:license"
   }
 }

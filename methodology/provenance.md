@@ -68,3 +68,13 @@ So nobody can claim the work of another analyst by naming them in a document, an
 ## Media
 
 Media travels by reference: a `sha256` digest and, optionally, a URL and the original filename. The digest proves which file a record means. A consumer that fetches the file checks the digest before it uses the bytes.
+
+## Licence
+
+`license` states the terms under which others can reuse a record's data. The document envelope and every record can carry it:
+
+- The value is an [SPDX license identifier](https://spdx.org/licenses/), such as `CC0-1.0`, or the `http` or `https` URL of the licence text.
+- A record's `license` overrides the document's for that record. A record without one takes the document's.
+- An embedded source without a `license` takes the licence of the record that holds it.
+
+The licence covers the record's data: its title, location, classification and proof text. It never covers the media. A file is a third-party work that the record carries by reference, and OSA never assigns it a licence. Check the terms of each file at its origin before you reuse it.

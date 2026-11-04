@@ -1,7 +1,7 @@
 {
   "id": "source-kind",
   "label": "Source kind",
-  "definition": "What captured a source, or the kind of document it is. Whether its file is a photo or a video is the media kind.",
+  "definition": "What captured a source, or the kind of document it is. Whether its file is an image, a video, an audio recording or a document is the media kind.",
   "terms": [
     {
       "id": "smartphone",

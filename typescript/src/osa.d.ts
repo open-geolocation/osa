@@ -5,6 +5,10 @@
  */
 export type Instant = string;
 /**
+ * The licence of a record's data: its title, location, classification and proof text, never its media. An SPDX license identifier, such as CC0-1.0, or the http or https URL of the licence text.
+ */
+export type License = string;
+/**
  * A lowercase UUID version 4 that identifies one record across every tool.
  */
 export type Id = string;
@@ -51,7 +55,7 @@ export type TimeRole = "occurred" | "observed" | "valid";
  */
 export type SourceLevel = "direct" | "indirect" | "context";
 /**
- * What captured a source, or the kind of document it is. Whether its file is a photo or a video is the media kind. Terms and definitions: vocab/source-kind.json.
+ * What captured a source, or the kind of document it is. Whether its file is an image, a video, an audio recording or a document is the media kind. Terms and definitions: vocab/source-kind.json.
  */
 export type SourceKind =
   | "smartphone"
@@ -79,9 +83,9 @@ export type ArchiveProvider = "wayback" | "archive_today" | "ghostarchive" | "ot
  */
 export type Sha256 = string;
 /**
- * Whether a file is a still image or a video. Terms and definitions: vocab/media-kind.json.
+ * What kind of file a media reference names. There is no generic file kind. Terms and definitions: vocab/media-kind.json.
  */
-export type MediaKind = "image" | "video";
+export type MediaKind = "image" | "video" | "audio" | "document";
 /**
  * How much a source is worth in general, on the Admiralty letter scale. Absent means not judged, so the scale omits F. Terms and definitions: vocab/reliability.json.
  */
@@ -125,6 +129,7 @@ export interface Document {
   osa_version: string;
   producer: Producer;
   created_at: Instant;
+  license?: License;
   /**
    * The records the document holds, each typed by its type field.
    *
@@ -201,6 +206,7 @@ export interface Event {
    * Which version of the event this record is: 0 before publication, then 1 and up, one higher per correction.
    */
   version?: number;
+  license?: License;
   origin?: Origin;
   extensions?: Extensions;
 }
@@ -296,6 +302,7 @@ export interface Source {
    * @maxItems 100
    */
   tags?: Tag[];
+  license?: License;
   origin?: Origin;
   extensions?: Extensions;
 }
@@ -316,7 +323,7 @@ export interface Archive {
   archived_at?: Instant;
 }
 /**
- * A reference to one file by its hash. A document never carries the bytes.
+ * A reference to one file by its hash. A document never carries the bytes, and OSA never assigns the file a licence.
  */
 export interface Media {
   sha256: Sha256;
@@ -327,7 +334,7 @@ export interface Media {
   filename?: string;
   url?: Url;
   /**
-   * The file's media type, such as image/jpeg or video/mp4.
+   * The file's media type, such as image/jpeg, video/mp4, audio/ogg or application/pdf.
    */
   mime?: string;
 }
@@ -483,6 +490,7 @@ export interface Request {
    * Why the requester withdrew the request. Present exactly when the status is withdrawn.
    */
   close_reason?: string;
+  license?: License;
   origin?: Origin;
   extensions?: Extensions;
 }

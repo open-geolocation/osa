@@ -71,7 +71,7 @@ Raw HTML has no Vidit form beyond this table, because the OSA dialect carries no
 | `captured_at` | `SourceRead.captured_at`, `backend/app/schemas/source.py:147` | A UTC instant becomes a timestamp statement with role `observed`. |
 | `capture_position` | `SourceRead.capture_position`, `backend/app/schemas/source.py:148` | |
 | `is_graphic` | `SourceRead.is_graphic`, `backend/app/schemas/source.py:149` | |
-| `media` | `SourceRead.media`, `backend/app/schemas/source.py:154` | `sha256`, `kind` and `original_filename` from `MediaRead`, `backend/app/schemas/media.py:14` to `:18`. `url` is `storage_url`. |
+| `media` | `SourceRead.media`, `backend/app/schemas/source.py:154` | `sha256`, `kind` and `original_filename` from `MediaRead`, `backend/app/schemas/media.py:14` to `:18`. `url` is `storage_url`. `kind` is `image` or `video`. An import refuses `audio` and `document`. |
 | `tags[]` | `SourceRead.tags`, `backend/app/schemas/source.py:152` | Names, not ids. |
 | `reliability` | none | Vidit grades no source. |
 | `account` | none | Vidit records no posting account. |
@@ -108,6 +108,7 @@ Vidit has no API token yet, so a tool cannot authenticate an import outside a br
 - **No date window.** `occurred_date` is one day, so an export never writes an interval or a qualifier.
 - **No proposals.** A request has no answers, and fulfilling it rewrites the same row into a geolocated event.
 - **Conflicts without a Wikidata id.** Manual conflicts, `Other` included, have no Q-id, `backend/app/models/conflict.py:51`.
-- **No per-record licence.** Nothing states the terms a record or a file is shared under.
+- **No licence.** Vidit states no licence on a record, so an export omits `license`.
+- **Images and videos only.** Vidit stores media of kind `image` and `video`, `MediaKind` at `backend/app/models/media.py:12`. Its upload refuses any other file with the message `Images and videos only.`, `backend/app/services/storage.py:145`, and no stable error code yet.
 - **No export or import endpoint.** No route reads or writes OSA documents.
 - **No API token auth.** The API authenticates by session cookie only, `backend/app/dependencies.py:64`, so a tool cannot push a document without a browser session.

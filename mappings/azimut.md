@@ -44,7 +44,7 @@ This page maps each OSA field to Azimut's case graph: the proof spec the compose
 | `links[].archive` | bookmark `archive_url`, `src/azimut/engine/entities.py:609` | `provider` is read from the host, `other` when unknown. Azimut records no `archived_at`. |
 | `captured_at` | the media's own dates in the temporal projection | Only when the file states one. |
 | `media.sha256` | sidecar `sha256`, `src/azimut/engine/media.py:407` | Same digest as Vidit. |
-| `media.kind` | sidecar `kind`, `src/azimut/engine/media.py:216` | `image` and `video` map one to one. `audio` and `file` have no OSA form. |
+| `media.kind` | sidecar `kind`, `media_kind` at `src/azimut/engine/media.py:216` | `image`, `video` and `audio` map one to one. `file` maps to `document` when the file is a PDF or a saved web page, and otherwise has no OSA form. |
 | `media.filename` | sidecar `filename`, `src/azimut/engine/media.py:404` | |
 | `reliability` | bookmark or account `reliability`, `src/azimut/engine/entities.py:612` and `:484` | Same A to E letters, `:205`. The bookmark's grade wins when both exist. |
 | `account` | the `account` entity linked by `posted`, `src/azimut/engine/entities.py:469` | Its label is `handle`, with `platform` and `url`, `:477` and `:478`. |
@@ -59,6 +59,7 @@ This page maps each OSA field to Azimut's case graph: the proof spec the compose
 - **No authors.** A case names no analyst, so `authors` stays empty.
 - **No graphic flag.** Every exported source has `is_graphic` false.
 - **Verbatim and method.** `place.verbatim` and `place.method`, `src/azimut/engine/entities.py:643` and `:645`, have no OSA field.
-- **Audio and other files.** Media kinds `audio` and `file` have no OSA form.
+- **Other files.** A `file` that is neither a PDF nor a saved web page has no OSA form.
+- **No licence.** A case states no licence, so an export omits `license`.
 - **Review status.** Azimut marks tool proposals `suggested`, `docs/ONTOLOGY.md:1267`. OSA has no review status apart from `detected`.
 - **No JSON export.** Azimut exports case bundles, `src/azimut/engine/bundles.py:1`, and no OSA document.

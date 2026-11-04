@@ -28,7 +28,7 @@ Choose the level from what the media shows, not from who posted it. Satellite im
 
 The kind is one of the twelve terms in [`vocab/source-kind.json`](../vocab/source-kind.json). Nine name what captured the media, such as `smartphone`, `drone` or `satellite`. Three name a document: `article`, `official_statement` and `other`. Use `unknown` when nobody has established the provenance, for example on a machine detection.
 
-Whether the file is a photo or a video is the media `kind`, not the source kind.
+Whether the file is an image, a video, an audio recording or a document is the media `kind`, not the source kind.
 
 ## Reliability
 
@@ -43,3 +43,16 @@ A source holds up to 10 links, each the address of one post of the same media. A
 ## Media
 
 A source references its file by `sha256`, never by bytes. Two references with the same digest name the same file, in any record and any tool. Match evidence across records by the digest, or by a link's `url` when the source has no file. `url` says where to fetch the file, and the digest stays the authority on which file it is.
+
+The media `kind` is one of four terms in [`vocab/media-kind.json`](../vocab/media-kind.json):
+
+| Kind | The file is |
+|---|---|
+| `image` | A still image. |
+| `video` | A moving image, with or without sound. |
+| `audio` | A sound recording without a moving image. |
+| `document` | A PDF or a saved web page. |
+
+OSA has no generic file kind. A file that fits none of the four has no OSA form.
+
+A platform stores only some kinds. At import, it refuses a media reference of a kind it does not store, with a stable error code, so a tool can tell the analyst which file to leave out. Vidit, for example, stores `image` and `video` only.
