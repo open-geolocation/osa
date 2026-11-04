@@ -17,7 +17,7 @@ flowchart LR
   end
 
   schemas["`**schemas/**
-  JSON Schema 2020-12: document, event, source, request, media`"]:::layer
+  JSON Schema 2020-12: document, event, source, request, media, and the publishable profile`"]:::layer
   vocab["`**vocab/**
   controlled vocabularies and the JSON-LD context`"]:::layer
   method["`**methodology/**
@@ -26,7 +26,7 @@ flowchart LR
   examples["`**examples/**
   valid and invalid documents`"]:::artifact
   python["`**python/** osa
-  validate() and generated Pydantic models`"]:::artifact
+  validate(profile) and generated Pydantic models`"]:::artifact
   ts["`**typescript/** @vidithq/osa
   generated types`"]:::artifact
 
@@ -48,7 +48,7 @@ flowchart LR
 
 ## Layers
 
-- **Schemas** in [`schemas/`](schemas) are the single source of truth for the format. [`document.schema.json`](schemas/document.schema.json) is the envelope: `osa_version`, `producer`, `created_at` and `items`, a list of typed records. Each record type has its own schema, and shared shapes live in [`schemas/defs/`](schemas/defs).
+- **Schemas** in [`schemas/`](schemas) are the single source of truth for the format. [`document.schema.json`](schemas/document.schema.json) is the envelope: `osa_version`, `producer`, `created_at` and `items`, a list of typed records. Each record type has its own schema, and shared shapes live in [`schemas/defs/`](schemas/defs). [`schemas/profiles/`](schemas/profiles) holds the `publishable` profile, which adds the evidence floor to the document schema.
 - **Vocabularies** in [`vocab/`](vocab) give every controlled value an `id`, a `label` and a `definition`, one file per vocabulary. Each schema enum mirrors one vocabulary, and a test keeps them equal. [`context.jsonld`](vocab/context.jsonld) maps OSA terms to linked-data IRIs.
 - **Methodology** in [`methodology/`](methodology) states the rules a record follows and why: the [evidence floor](methodology/evidence-floor.md), [sources](methodology/sources.md), [time statements](methodology/time-statements.md), [location and precision](methodology/location.md) and [provenance](methodology/provenance.md).
 
@@ -56,20 +56,25 @@ flowchart LR
 
 ## Validate a document
 
-The Python package validates a document against the bundled schemas:
+The Python package validates a document against the bundled schemas, under a profile:
 
 ```python
 import json
 
 import osa
 
-with open("examples/valid/from-vidit-event.json") as file:
-    osa.validate(json.load(file))  # raises osa.ValidationError
+with open("examples/valid/publishable/from-vidit-event.json") as file:
+    document = json.load(file)
+
+osa.validate(document)  # core: the shape of every record
+osa.validate(document, profile="publishable")  # core plus the evidence floor
 ```
 
-`osa.iter_errors(document)` yields every error instead of the first. `osa.models` holds Pydantic models generated from the schemas. The models check the shape of each record. `osa.validate` also checks the conditional rules, such as the evidence floor, so run it before you trust a document.
+`osa.validate` raises `osa.ValidationError`. `osa.iter_errors(document, profile)` yields every error instead of the best one. Use `core` for every exchange, drafts included, and `publishable` before a tool presents a record as a geolocation. The [evidence floor](methodology/evidence-floor.md) page lists what each profile checks.
 
-Any JSON Schema 2020-12 validator gives the same result when you register every file under `schemas/` by its `$id`.
+`osa.models` holds Pydantic models generated from the schemas. The models check the shape of each record. `osa.validate` also checks the conditional rules, so run it before you trust a document.
+
+Any JSON Schema 2020-12 validator gives the same result when you register every file under `schemas/` by its `$id` and validate against `document.schema.json` or `profiles/publishable.schema.json`.
 
 ## Develop
 
@@ -81,7 +86,16 @@ You need `uv` and Node.js 22 or later.
 | `make test` | Runs every example against the schemas, checks the vocabularies, and type-checks the TypeScript output. |
 | `make check` | Runs `make gen`, fails if the generated files differ from the committed ones, and runs `make test`. CI runs this target. |
 
-Each file in `examples/invalid/` breaks exactly one rule, and its filename names that rule. When you add a rule to a schema, add a valid example that meets it and an invalid one that breaks it.
+The examples are sorted by the strictest profile they meet or break:
+
+| Folder | Meets `core` | Meets `publishable` |
+|---|---|---|
+| `examples/valid/publishable/` | Yes | Yes |
+| `examples/valid/core/` | Yes | No: a draft that misses the floor. |
+| `examples/invalid/publishable/` | Yes | No: breaks exactly one floor rule. |
+| `examples/invalid/core/` | No: breaks exactly one shape rule. | No |
+
+The filename of each invalid example names the rule it breaks. When you add a rule, add a valid example that meets it and an invalid one that breaks it, in the folder of its profile.
 
 ## Versioning
 

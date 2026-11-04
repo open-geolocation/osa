@@ -362,7 +362,7 @@ export interface Request {
    */
   question?: string;
   /**
-   * The footage to geolocate. At least one direct or indirect source carries media.
+   * The footage to geolocate, credited to the requester. The publishable profile requires a direct or indirect source with media.
    *
    * @minItems 1
    * @maxItems 10

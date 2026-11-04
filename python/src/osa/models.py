@@ -577,7 +577,7 @@ class Request(BaseModel):
     """
     sources: Annotated[list[Source], Field(max_length=10, min_length=1)]
     """
-    The footage to geolocate. At least one direct or indirect source carries media.
+    The footage to geolocate, credited to the requester. The publishable profile requires a direct or indirect source with media.
     """
     location_guess: Location | None = None
     """
@@ -647,7 +647,7 @@ class Event(BaseModel):
     """
     location: Location | None = None
     """
-    What the media shows: the point of the act. Required when the event is geolocated.
+    What the media shows: the point of the act. The publishable profile requires it on a geolocated event.
     """
     time: Annotated[list[TimeStatement] | None, Field(max_length=10)] = None
     """
@@ -659,7 +659,7 @@ class Event(BaseModel):
     """
     proof: Proof | None = None
     """
-    The author's reasoning and the images that show the match.
+    The authors' reasoning and the images that show the match.
     """
     conflicts: Annotated[list[WikidataItem] | None, Field(max_length=10)] = None
     """

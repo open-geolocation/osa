@@ -1,0 +1,65 @@
+{
+  "osa_version": "0.1.0",
+  "producer": {
+    "tool": "azimut",
+    "version": "0.3.2"
+  },
+  "created_at": "2026-11-03T17:10:00Z",
+  "items": [
+    {
+      "type": "event",
+      "id": "5a2e8c71-d40f-4b39-a6e2-9f17c3b05d84",
+      "title": "Checkpoint by the grain elevator",
+      "status": "geolocated",
+      "location": {
+        "lat": 47.83911,
+        "lng": 35.16277,
+        "radius_m": 25
+      },
+      "time": [
+        {
+          "value": "2026-09-02~",
+          "zone": "Europe/Kyiv",
+          "role": "observed"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source",
+          "id": "c94b27e0-6f1a-4d58-b3e7-08a5d2f91c46",
+          "title": "Clip from the posting channel",
+          "level": "direct",
+          "kind": "unknown",
+          "links": [
+            {
+              "url": "https://t.me/example_city_watch/9912"
+            }
+          ],
+          "capture_position": {
+            "lat": 47.83874,
+            "lng": 35.1619
+          },
+          "reliability": "C",
+          "account": {
+            "handle": "example_city_watch",
+            "platform": "telegram",
+            "url": "https://t.me/example_city_watch"
+          },
+          "origin": {
+            "tool": "azimut",
+            "version": "0.3.2",
+            "local_id": "e_7c41d09a2b"
+          }
+        }
+      ],
+      "proof": {
+        "summary": "Elevator silhouette matches the frame at 0:12. The proof image is not rendered yet."
+      },
+      "origin": {
+        "tool": "azimut",
+        "version": "0.3.2",
+        "local_id": "e_8d02f6a1c3"
+      }
+    }
+  ]
+}

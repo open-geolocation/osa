@@ -30,7 +30,7 @@
     },
     "location": {
       "$ref": "defs/location.schema.json",
-      "description": "What the media shows: the point of the act. Required when the event is geolocated."
+      "description": "What the media shows: the point of the act. The publishable profile requires it on a geolocated event."
     },
     "time": {
       "description": "Time statements about the act, each with its own role.",
@@ -50,7 +50,7 @@
     },
     "proof": {
       "$ref": "#/$defs/proof",
-      "description": "The author's reasoning and the images that show the match."
+      "description": "The authors' reasoning and the images that show the match."
     },
     "conflicts": {
       "description": "The armed conflicts the event belongs to, as Wikidata items.",
@@ -116,53 +116,6 @@
     }
   },
   "allOf": [
-    {
-      "if": {
-        "required": [
-          "status"
-        ],
-        "properties": {
-          "status": {
-            "const": "geolocated"
-          }
-        }
-      },
-      "then": {
-        "required": [
-          "location",
-          "sources",
-          "proof"
-        ],
-        "properties": {
-          "sources": {
-            "contains": {
-              "required": [
-                "level",
-                "media"
-              ],
-              "properties": {
-                "level": {
-                  "enum": [
-                    "direct",
-                    "indirect"
-                  ]
-                }
-              }
-            }
-          },
-          "proof": {
-            "required": [
-              "media"
-            ],
-            "properties": {
-              "media": {
-                "minItems": 1
-              }
-            }
-          }
-        }
-      }
-    },
     {
       "if": {
         "required": [

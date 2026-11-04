@@ -1,6 +1,6 @@
 # Vidit mapping
 
-This page maps each OSA field to Vidit's read schemas and models. Paths are relative to the root of the `vidithq/vidit` repository. [`from-vidit-event.json`](../examples/valid/from-vidit-event.json) and [`vidit-request.json`](../examples/valid/vidit-request.json) show the result.
+This page maps each OSA field to Vidit's read schemas and models. Paths are relative to the root of the `vidithq/vidit` repository. [`from-vidit-event.json`](../examples/valid/publishable/from-vidit-event.json) and [`vidit-request.json`](../examples/valid/publishable/vidit-request.json) show the result.
 
 ## Document
 
@@ -22,7 +22,7 @@ This page maps each OSA field to Vidit's read schemas and models. Paths are rela
 | `sources[]` | `EventRead.sources`, `backend/app/schemas/event.py:203` | See [Source](#source). |
 | `proof.summary` | `EventRead.proof`, `backend/app/schemas/event.py:205` | Vidit stores sanitized HTML. The export takes its plain-text projection, `sanitize.html_text` at `backend/app/services/sanitize.py:294`. |
 | `proof.media[]` | `media` rows with role `proof`, `backend/app/models/media.py:17` | The `img` sources of the proof body, each with its `sha256`. |
-| `conflicts[]` | `ConflictRead.wikidata_id`, `backend/app/schemas/conflict.py:19` | A conflict without a Wikidata id, such as `Other`, has no OSA form. |
+| `conflicts[]` | `ConflictRead.wikidata_id`, `backend/app/schemas/conflict.py:19` | A conflict without a Wikidata id, such as `Other`, has no OSA form. Vidit refuses to publish an event without a conflict, `conflict_required` at `backend/app/services/events/errors.py:40`. OSA leaves this rule to Vidit. |
 | `tags[]` | `TagRead.name`, `backend/app/schemas/tag.py:20` | Names, not ids. At most 100 characters, `backend/app/models/tag.py:27`. |
 | `authors[]` role `owner` | `EventRead.owner`, `backend/app/schemas/event.py:232` | `name` is `AuthorRef.username`, `backend/app/schemas/user.py:142`. |
 | `authors[]` role `geolocator` | `EventRead.geolocators`, `backend/app/schemas/event.py:236` | Every active geolocator except the owner. |

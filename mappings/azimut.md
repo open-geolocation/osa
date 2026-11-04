@@ -1,6 +1,6 @@
 # Azimut mapping
 
-This page maps each OSA field to Azimut's case graph: the proof spec the composer saves, the `place` the save files, and the media sidecars. Paths are relative to the root of the Azimut repository. [`from-azimut-proof.json`](../examples/valid/from-azimut-proof.json) and [`source-bookmark.json`](../examples/valid/source-bookmark.json) show the result.
+This page maps each OSA field to Azimut's case graph: the proof spec the composer saves, the `place` the save files, and the media sidecars. Paths are relative to the root of the Azimut repository. [`from-azimut-proof.json`](../examples/valid/publishable/from-azimut-proof.json) and [`source-bookmark.json`](../examples/valid/publishable/source-bookmark.json) show the result.
 
 ## Document
 
@@ -16,7 +16,7 @@ This page maps each OSA field to Azimut's case graph: the proof spec the compose
 |---|---|---|
 | `id` | none | Minted at export. Entity ids are `<prefix>_<10 hex>`, `src/azimut/workspace.py:157`, and go to `origin.local_id`. |
 | `title` | `toSpec().title`, `frontend/src/lib/composer.js:1296` | Truncated to 255 characters. |
-| `status` | none | `geolocated` when the proof is saved and meets the floor. A proof always states the analyst's own answer, so it is never `detected`. |
+| `status` | none | `geolocated` when the proof is saved. The export checks the `publishable` profile and lists what the proof still misses. A proof always states the analyst's own answer, so it is never `detected`. |
 | `location` | first entry of `spec.points`, `frontend/src/lib/composer.js:665` | The first point is the conclusion. `coords` text is split into `lat` and `lon`. |
 | `location.radius_m` | `place.radius_m`, `src/azimut/engine/entities.py:636` | Azimut floors it at 1 m and caps it at 5,000 km, `:171`. |
 | `time[]` | `toSpec().when` and `whenZone`, `frontend/src/lib/composer.js:1316` and `:1319` | `when` maps to `value`, `whenZone` to `zone`. Role `observed`: `when` is when the material was taken, `src/azimut/engine/entities.py:549`. The grammars match, `src/azimut/engine/temporal.py:98` and `:103`. |

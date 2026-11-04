@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://osa.vidit.app/schemas/v0/profiles/publishable.schema.json",
+  "title": "Publishable document",
+  "description": "The publishable profile: a core document whose records also meet the OSA evidence floor (methodology/evidence-floor.md). A tool checks it before it presents a record as a geolocation.",
+  "$ref": "../document.schema.json",
+  "properties": {
+    "items": {
+      "description": "Every record meets the evidence floor of its type.",
+      "items": {
+        "$ref": "#/$defs/floor"
+      }
+    }
+  },
+  "$defs": {
+    "floor": {
+      "title": "EvidenceFloor",
+      "description": "The evidence floor of one record, selected by its type and status.",
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "type",
+              "status"
+            ],
+            "properties": {
+              "type": {
+                "const": "event"
+              },
+              "status": {
+                "const": "geolocated"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/geolocated_event"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "request"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/request"
+          }
+        }
+      ]
+    },
+    "geolocated_event": {
+      "title": "GeolocatedEventFloor",
+      "description": "A geolocated event carries a location, a direct or indirect source with media, and a proof image.",
+      "required": [
+        "location",
+        "sources",
+        "proof"
+      ],
+      "properties": {
+        "sources": {
+          "description": "At least one direct or indirect source carries media.",
+          "contains": {
+            "$ref": "#/$defs/evidence"
+          }
+        },
+        "proof": {
+          "description": "The proof holds at least one image.",
+          "required": [
+            "media"
+          ],
+          "properties": {
+            "media": {
+              "description": "At least one proof image.",
+              "minItems": 1
+            }
+          }
+        }
+      }
+    },
+    "request": {
+      "title": "RequestFloor",
+      "description": "A request carries a direct or indirect source with media: the footage someone asks to geolocate.",
+      "properties": {
+        "sources": {
+          "description": "At least one direct or indirect source carries media.",
+          "contains": {
+            "$ref": "#/$defs/evidence"
+          }
+        }
+      }
+    },
+    "evidence": {
+      "title": "Evidence",
+      "description": "A source that meets the floor: level direct or indirect, with a media reference.",
+      "required": [
+        "level",
+        "media"
+      ],
+      "properties": {
+        "level": {
+          "description": "Direct or indirect. A context source never meets the floor.",
+          "enum": [
+            "direct",
+            "indirect"
+          ]
+        },
+        "media": {
+          "description": "The file the source cites."
+        }
+      }
+    }
+  }
+}
