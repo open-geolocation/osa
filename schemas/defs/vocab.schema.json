@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://osa.vidit.app/schemas/v0/defs/vocab.schema.json",
+  "title": "Controlled vocabularies",
+  "description": "The value domain of every controlled field. Each enum mirrors the term ids of one file in vocab/, and a test keeps them equal.",
+  "$defs": {
+    "source_level": {
+      "title": "SourceLevel",
+      "description": "How close a source stands to the act it documents. Terms and definitions: vocab/source-level.json.",
+      "type": "string",
+      "enum": [
+        "direct",
+        "indirect",
+        "context"
+      ]
+    },
+    "source_kind": {
+      "title": "SourceKind",
+      "description": "What captured a source, or the kind of document it is. Whether its file is a photo or a video is the media kind. Terms and definitions: vocab/source-kind.json.",
+      "type": "string",
+      "enum": [
+        "smartphone",
+        "camera",
+        "static_camera",
+        "drone",
+        "aircraft",
+        "satellite",
+        "dashcam",
+        "body_cam",
+        "article",
+        "official_statement",
+        "other",
+        "unknown"
+      ]
+    },
+    "event_status": {
+      "title": "EventStatus",
+      "description": "Where an event stands in its lifecycle. A request is a separate record with its own status. Terms and definitions: vocab/event-status.json.",
+      "type": "string",
+      "enum": [
+        "detected",
+        "geolocated",
+        "closed"
+      ]
+    },
+    "request_status": {
+      "title": "RequestStatus",
+      "description": "Where a request to geolocate stands. Terms and definitions: vocab/request-status.json.",
+      "type": "string",
+      "enum": [
+        "open",
+        "answered",
+        "withdrawn"
+      ]
+    },
+    "answer_state": {
+      "title": "AnswerState",
+      "description": "Where one proposed answer to a request stands. Terms and definitions: vocab/answer-state.json.",
+      "type": "string",
+      "enum": [
+        "proposed",
+        "accepted",
+        "declined"
+      ]
+    },
+    "author_role": {
+      "title": "AuthorRole",
+      "description": "What a person did on an event. Terms and definitions: vocab/author-role.json.",
+      "type": "string",
+      "enum": [
+        "owner",
+        "geolocator"
+      ]
+    },
+    "confidence": {
+      "title": "Confidence",
+      "description": "How sure the author is of a statement. Absent means not assessed. Confidence applies to the statement, never to its sources. Terms and definitions: vocab/confidence.json.",
+      "type": "string",
+      "enum": [
+        "certain",
+        "probable",
+        "possible",
+        "refuted"
+      ]
+    },
+    "reliability": {
+      "title": "Reliability",
+      "description": "How much a source is worth in general, on the Admiralty letter scale. Absent means not judged, so the scale omits F. Terms and definitions: vocab/reliability.json.",
+      "type": "string",
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ]
+    },
+    "time_role": {
+      "title": "TimeRole",
+      "description": "Which question a time statement answers. The same instant can mean different things, and the role keeps them apart. Terms and definitions: vocab/time-role.json.",
+      "type": "string",
+      "enum": [
+        "occurred",
+        "observed",
+        "valid"
+      ]
+    },
+    "archive_provider": {
+      "title": "ArchiveProvider",
+      "description": "Which service holds the archived copy of a link. Terms and definitions: vocab/archive-provider.json.",
+      "type": "string",
+      "enum": [
+        "wayback",
+        "archive_today",
+        "ghostarchive",
+        "other"
+      ]
+    },
+    "media_kind": {
+      "title": "MediaKind",
+      "description": "Whether a file is a still image or a video. Terms and definitions: vocab/media-kind.json.",
+      "type": "string",
+      "enum": [
+        "image",
+        "video"
+      ]
+    }
+  }
+}

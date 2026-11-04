@@ -1,0 +1,22 @@
+{
+  "id": "source-level",
+  "label": "Source level",
+  "definition": "How close a source stands to the act it documents.",
+  "terms": [
+    {
+      "id": "direct",
+      "label": "Direct",
+      "definition": "Shows the act while it happens."
+    },
+    {
+      "id": "indirect",
+      "label": "Indirect",
+      "definition": "Shows the direct consequences of the act, after the fact."
+    },
+    {
+      "id": "context",
+      "label": "Context",
+      "definition": "Anything else: an earlier image, a portrait that identifies a victim, an article or a statement without media. A context source never supports publication on its own."
+    }
+  ]
+}

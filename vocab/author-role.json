@@ -1,0 +1,17 @@
+{
+  "id": "author-role",
+  "label": "Author role",
+  "definition": "What a person did on an event.",
+  "terms": [
+    {
+      "id": "owner",
+      "label": "Owner",
+      "definition": "Holds the edit rights on the event and vouches for it."
+    },
+    {
+      "id": "geolocator",
+      "label": "Geolocator",
+      "definition": "Shares the credit for the geolocation."
+    }
+  ]
+}

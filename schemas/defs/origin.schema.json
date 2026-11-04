@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://osa.vidit.app/schemas/v0/defs/origin.schema.json",
+  "title": "Origin",
+  "description": "Where a record came from in the tool that produced it, so its local id and address survive the exchange.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "tool",
+    "version",
+    "local_id"
+  ],
+  "properties": {
+    "tool": {
+      "description": "The producing tool's lowercase name, such as vidit or azimut.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,63}$"
+    },
+    "version": {
+      "description": "The producing tool's version when it wrote the record.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "local_id": {
+      "description": "The record's id inside the producing tool, in that tool's own format.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "url": {
+      "$ref": "common.schema.json#/$defs/url",
+      "description": "Where the record reads in the producing tool, when it has a public address."
+    }
+  }
+}

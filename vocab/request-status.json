@@ -1,0 +1,22 @@
+{
+  "id": "request-status",
+  "label": "Request status",
+  "definition": "Where a request to geolocate stands.",
+  "terms": [
+    {
+      "id": "open",
+      "label": "Open",
+      "definition": "The request waits for an answer."
+    },
+    {
+      "id": "answered",
+      "label": "Answered",
+      "definition": "The requester accepted one answer."
+    },
+    {
+      "id": "withdrawn",
+      "label": "Withdrawn",
+      "definition": "The requester closed the request without accepting an answer."
+    }
+  ]
+}

@@ -1,0 +1,203 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://osa.vidit.app/schemas/v0/source.schema.json",
+  "title": "Source",
+  "description": "One piece of evidence: at most one file, the addresses it was posted at, and what is known about its capture.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "id",
+    "level",
+    "kind"
+  ],
+  "properties": {
+    "type": {
+      "description": "The record type.",
+      "const": "source"
+    },
+    "id": {
+      "$ref": "defs/common.schema.json#/$defs/id",
+      "description": "The source's id."
+    },
+    "title": {
+      "description": "An optional label of at most 255 characters.",
+      "type": "string",
+      "maxLength": 255
+    },
+    "level": {
+      "$ref": "defs/vocab.schema.json#/$defs/source_level",
+      "description": "How close the source stands to the act."
+    },
+    "kind": {
+      "$ref": "defs/vocab.schema.json#/$defs/source_kind",
+      "description": "What captured the source, or the kind of document it is."
+    },
+    "links": {
+      "description": "The addresses the source was posted at, in the order the producer holds them.",
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "$ref": "#/$defs/link"
+      }
+    },
+    "captured_at": {
+      "$ref": "defs/time.schema.json",
+      "description": "When the source's media was captured."
+    },
+    "capture_position": {
+      "$ref": "defs/location.schema.json",
+      "description": "Where the capture was taken from. A document kind carries none."
+    },
+    "is_graphic": {
+      "description": "Whether the media shows death, injury or human remains.",
+      "type": "boolean",
+      "default": false
+    },
+    "media": {
+      "$ref": "media.schema.json",
+      "description": "The source's file, by reference."
+    },
+    "reliability": {
+      "$ref": "defs/vocab.schema.json#/$defs/reliability",
+      "description": "How much the source is worth in general. Absent means not judged."
+    },
+    "account": {
+      "$ref": "#/$defs/account",
+      "description": "The account that posted the source."
+    },
+    "tags": {
+      "description": "Free-text labels on the source.",
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 100,
+      "items": {
+        "$ref": "defs/common.schema.json#/$defs/tag"
+      }
+    },
+    "origin": {
+      "$ref": "defs/origin.schema.json",
+      "description": "Where the source came from in the producing tool."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "not": {
+          "required": [
+            "media"
+          ]
+        }
+      },
+      "then": {
+        "required": [
+          "links"
+        ],
+        "properties": {
+          "links": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "article",
+              "official_statement",
+              "other"
+            ]
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "capture_position"
+          ]
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "link": {
+      "title": "Link",
+      "description": "One address a source's media was posted at.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "url"
+      ],
+      "properties": {
+        "url": {
+          "$ref": "defs/common.schema.json#/$defs/url",
+          "description": "The address of the post or page."
+        },
+        "posted_at": {
+          "$ref": "defs/common.schema.json#/$defs/instant",
+          "description": "When the media was posted at this address."
+        },
+        "archive": {
+          "$ref": "#/$defs/archive",
+          "description": "The archived copy of this address."
+        }
+      }
+    },
+    "archive": {
+      "title": "Archive",
+      "description": "An archived copy of one link, which outlives the original page.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "url",
+        "provider"
+      ],
+      "properties": {
+        "url": {
+          "$ref": "defs/common.schema.json#/$defs/url",
+          "description": "The address of the archived copy."
+        },
+        "provider": {
+          "$ref": "defs/vocab.schema.json#/$defs/archive_provider",
+          "description": "The service that holds the copy."
+        },
+        "archived_at": {
+          "$ref": "defs/common.schema.json#/$defs/instant",
+          "description": "When the copy was recorded."
+        }
+      }
+    },
+    "account": {
+      "title": "Account",
+      "description": "The account that posted a source, by its public handle.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "handle"
+      ],
+      "properties": {
+        "handle": {
+          "description": "The account's handle as the platform shows it.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "platform": {
+          "description": "The platform the account is on, such as x or telegram.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "url": {
+          "$ref": "defs/common.schema.json#/$defs/url",
+          "description": "The account's profile page."
+        }
+      }
+    }
+  }
+}

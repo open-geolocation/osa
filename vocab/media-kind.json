@@ -1,0 +1,17 @@
+{
+  "id": "media-kind",
+  "label": "Media kind",
+  "definition": "Whether a file is a still image or a video.",
+  "terms": [
+    {
+      "id": "image",
+      "label": "Image",
+      "definition": "A still image."
+    },
+    {
+      "id": "video",
+      "label": "Video",
+      "definition": "A moving image, with or without sound."
+    }
+  ]
+}

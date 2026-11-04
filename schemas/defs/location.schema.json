@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://osa.vidit.app/schemas/v0/defs/location.schema.json",
+  "title": "Location",
+  "description": "One WGS84 point in decimal degrees, with an optional precision radius.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "lat",
+    "lng"
+  ],
+  "properties": {
+    "lat": {
+      "description": "Latitude in decimal degrees, from -90 to 90 inclusive.",
+      "type": "number",
+      "minimum": -90,
+      "maximum": 90
+    },
+    "lng": {
+      "description": "Longitude in decimal degrees, from -180 to 180 inclusive.",
+      "type": "number",
+      "minimum": -180,
+      "maximum": 180
+    },
+    "radius_m": {
+      "description": "Radius in metres of the smallest circle that contains the whole location. Absent means the precision is not stated.",
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 5000000
+    }
+  }
+}

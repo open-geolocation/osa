@@ -1,0 +1,220 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://osa.vidit.app/schemas/v0/request.schema.json",
+  "title": "Request",
+  "description": "An open call to geolocate footage, and the answers proposed to it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "id",
+    "title",
+    "sources",
+    "status",
+    "requested_at"
+  ],
+  "properties": {
+    "type": {
+      "description": "The record type.",
+      "const": "request"
+    },
+    "id": {
+      "$ref": "defs/common.schema.json#/$defs/id",
+      "description": "The request's id."
+    },
+    "title": {
+      "$ref": "defs/common.schema.json#/$defs/title",
+      "description": "A one-line name of 1 to 255 characters."
+    },
+    "question": {
+      "description": "What the requester asks, as plain text.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20000
+    },
+    "sources": {
+      "description": "The footage to geolocate. At least one direct or indirect source carries media.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10,
+      "items": {
+        "$ref": "source.schema.json"
+      },
+      "contains": {
+        "required": [
+          "level",
+          "media"
+        ],
+        "properties": {
+          "level": {
+            "enum": [
+              "direct",
+              "indirect"
+            ]
+          }
+        }
+      }
+    },
+    "location_guess": {
+      "$ref": "defs/location.schema.json",
+      "description": "Where the requester thinks the footage was taken. A guess, never a conclusion."
+    },
+    "time": {
+      "description": "What the requester knows about when the act happened.",
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "$ref": "defs/time.schema.json"
+      }
+    },
+    "conflicts": {
+      "description": "The armed conflicts the footage is believed to belong to, as Wikidata items.",
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 10,
+      "items": {
+        "$ref": "defs/common.schema.json#/$defs/wikidata_item"
+      }
+    },
+    "tags": {
+      "description": "Free-text labels on the request.",
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 100,
+      "items": {
+        "$ref": "defs/common.schema.json#/$defs/tag"
+      }
+    },
+    "status": {
+      "$ref": "defs/vocab.schema.json#/$defs/request_status",
+      "description": "Where the request stands."
+    },
+    "requested_by": {
+      "$ref": "defs/agent.schema.json#/$defs/agent",
+      "description": "Who opened the request."
+    },
+    "requested_at": {
+      "$ref": "defs/common.schema.json#/$defs/instant",
+      "description": "When the request was opened."
+    },
+    "answers": {
+      "description": "The events proposed as answers, each with its state.",
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "$ref": "#/$defs/answer"
+      },
+      "contains": {
+        "properties": {
+          "state": {
+            "const": "accepted"
+          }
+        }
+      },
+      "minContains": 0,
+      "maxContains": 1
+    },
+    "close_reason": {
+      "description": "Why the requester withdrew the request. Present exactly when the status is withdrawn.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "origin": {
+      "$ref": "defs/origin.schema.json",
+      "description": "Where the request came from in the producing tool."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "const": "answered"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "answers"
+        ],
+        "properties": {
+          "answers": {
+            "contains": {
+              "properties": {
+                "state": {
+                  "const": "accepted"
+                }
+              }
+            },
+            "minContains": 1
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "answers": {
+            "not": {
+              "contains": {
+                "properties": {
+                  "state": {
+                    "const": "accepted"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "const": "withdrawn"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "close_reason"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "close_reason"
+          ]
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "answer": {
+      "title": "Answer",
+      "description": "One event proposed as the answer to a request.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "state"
+      ],
+      "properties": {
+        "event_id": {
+          "$ref": "defs/common.schema.json#/$defs/id",
+          "description": "The id of the proposed event."
+        },
+        "state": {
+          "$ref": "defs/vocab.schema.json#/$defs/answer_state",
+          "description": "Where the answer stands."
+        }
+      }
+    }
+  }
+}

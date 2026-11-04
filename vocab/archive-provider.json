@@ -1,0 +1,27 @@
+{
+  "id": "archive-provider",
+  "label": "Archive provider",
+  "definition": "Which service holds the archived copy of a link.",
+  "terms": [
+    {
+      "id": "wayback",
+      "label": "Wayback Machine",
+      "definition": "The Internet Archive's Wayback Machine."
+    },
+    {
+      "id": "archive_today",
+      "label": "archive.today",
+      "definition": "archive.today and its mirror hosts."
+    },
+    {
+      "id": "ghostarchive",
+      "label": "Ghostarchive",
+      "definition": "The Ghostarchive service."
+    },
+    {
+      "id": "other",
+      "label": "Other",
+      "definition": "Another archive service, or one the producing tool does not identify."
+    }
+  ]
+}

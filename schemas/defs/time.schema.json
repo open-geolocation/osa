@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://osa.vidit.app/schemas/v0/defs/time.schema.json",
+  "title": "TimeStatement",
+  "description": "A statement of when something happened, was observed or held, in the OSA time profile (methodology/time-statements.md).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "value"
+  ],
+  "properties": {
+    "value": {
+      "description": "A reduced ISO 8601 date (YYYY, YYYY-MM, YYYY-MM-DD) with an optional final ~, ? or % qualifier, a timestamp to the second, or an interval of two dates or two timestamps joined by /.",
+      "type": "string",
+      "pattern": "^(([0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?[~?%]?)(/([0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?[~?%]?))?|([0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,6})?(Z|[+-](0[0-9]|1[0-3]):[0-5][0-9]|[+-]14:00)?)(/([0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,6})?(Z|[+-](0[0-9]|1[0-3]):[0-5][0-9]|[+-]14:00)?))?)$"
+    },
+    "zone": {
+      "description": "The IANA time zone the value was stated in, such as Europe/Kyiv. A date then spans that zone's civil days. Required when a timestamp carries no offset.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^(UTC|[A-Za-z]+(/[A-Za-z0-9_+-]+)+)$"
+    },
+    "role": {
+      "$ref": "vocab.schema.json#/$defs/time_role",
+      "description": "Which question the value answers: when it occurred, when it was observed, or when a state was valid."
+    }
+  },
+  "if": {
+    "properties": {
+      "value": {
+        "pattern": "T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?(/|$)"
+      }
+    },
+    "required": [
+      "value"
+    ]
+  },
+  "then": {
+    "required": [
+      "zone"
+    ]
+  }
+}

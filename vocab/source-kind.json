@@ -1,0 +1,67 @@
+{
+  "id": "source-kind",
+  "label": "Source kind",
+  "definition": "What captured a source, or the kind of document it is. Whether its file is a photo or a video is the media kind.",
+  "terms": [
+    {
+      "id": "smartphone",
+      "label": "Smartphone",
+      "definition": "Captured with a phone camera."
+    },
+    {
+      "id": "camera",
+      "label": "Camera",
+      "definition": "Captured with a handheld or press camera."
+    },
+    {
+      "id": "static_camera",
+      "label": "Static camera",
+      "definition": "Captured by a fixed camera, such as CCTV or a webcam."
+    },
+    {
+      "id": "drone",
+      "label": "Drone",
+      "definition": "Captured from an uncrewed aircraft."
+    },
+    {
+      "id": "aircraft",
+      "label": "Aircraft",
+      "definition": "Captured from a crewed plane or helicopter, historical aerial photos included."
+    },
+    {
+      "id": "satellite",
+      "label": "Satellite",
+      "definition": "Captured by an Earth observation satellite."
+    },
+    {
+      "id": "dashcam",
+      "label": "Dashcam",
+      "definition": "Captured by a camera mounted in a vehicle."
+    },
+    {
+      "id": "body_cam",
+      "label": "Body camera",
+      "definition": "Captured by a camera worn on a person."
+    },
+    {
+      "id": "article",
+      "label": "Article",
+      "definition": "A published text, such as a news report. A document carries no capture position."
+    },
+    {
+      "id": "official_statement",
+      "label": "Official statement",
+      "definition": "A statement issued by an authority or a party to the conflict. A document carries no capture position."
+    },
+    {
+      "id": "other",
+      "label": "Other",
+      "definition": "A document of another kind. A document carries no capture position."
+    },
+    {
+      "id": "unknown",
+      "label": "Unknown",
+      "definition": "The provenance is not established. It keeps the field satisfiable for a source nobody has reviewed yet."
+    }
+  ]
+}

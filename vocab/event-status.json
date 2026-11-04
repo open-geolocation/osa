@@ -1,0 +1,22 @@
+{
+  "id": "event-status",
+  "label": "Event status",
+  "definition": "Where an event stands in its lifecycle. A request is a separate record with its own status.",
+  "terms": [
+    {
+      "id": "detected",
+      "label": "Detected",
+      "definition": "A tool produced the event without a person vouching for it. It may lack a location, sources or media."
+    },
+    {
+      "id": "geolocated",
+      "label": "Geolocated",
+      "definition": "A person vouched for the event and it meets the evidence floor."
+    },
+    {
+      "id": "closed",
+      "label": "Closed",
+      "definition": "The owner took the event back. A closed event keeps its close reason and the status it held before."
+    }
+  ]
+}

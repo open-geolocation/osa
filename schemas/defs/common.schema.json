@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://osa.vidit.app/schemas/v0/defs/common.schema.json",
+  "title": "Common scalar types",
+  "description": "Scalar types every OSA record shares: identifiers, instants, URLs, hashes and Wikidata items.",
+  "$defs": {
+    "id": {
+      "title": "Id",
+      "description": "A lowercase UUID version 4 that identifies one record across every tool.",
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "instant": {
+      "title": "Instant",
+      "description": "An RFC 3339 timestamp with an explicit offset or Z, for moments a tool records itself.",
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,6})?(Z|[+-](0[0-9]|1[0-4]):[0-5][0-9])$"
+    },
+    "url": {
+      "title": "Url",
+      "description": "An absolute http or https URL of at most 2000 characters.",
+      "type": "string",
+      "format": "uri",
+      "maxLength": 2000,
+      "pattern": "^https?://[^\\s/?#]+[^\\s]*$"
+    },
+    "sha256": {
+      "title": "Sha256",
+      "description": "The lowercase hexadecimal SHA-256 digest of a file's bytes.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "wikidata_item": {
+      "title": "WikidataItem",
+      "description": "A Wikidata item id, such as Q12345.",
+      "type": "string",
+      "pattern": "^Q[1-9][0-9]*$"
+    },
+    "tag": {
+      "title": "Tag",
+      "description": "A free-text label of 1 to 100 characters.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "title": {
+      "title": "Title",
+      "description": "A one-line name of 1 to 255 characters.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+    }
+  }
+}

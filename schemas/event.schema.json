@@ -1,0 +1,224 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://osa.vidit.app/schemas/v0/event.schema.json",
+  "title": "Event",
+  "description": "One geolocated act: where and when it happened, the sources it rests on and the proof that ties them to the place.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "id",
+    "title",
+    "status"
+  ],
+  "properties": {
+    "type": {
+      "description": "The record type.",
+      "const": "event"
+    },
+    "id": {
+      "$ref": "defs/common.schema.json#/$defs/id",
+      "description": "The event's id."
+    },
+    "title": {
+      "$ref": "defs/common.schema.json#/$defs/title",
+      "description": "A one-line name of 1 to 255 characters."
+    },
+    "status": {
+      "$ref": "defs/vocab.schema.json#/$defs/event_status",
+      "description": "Where the event stands in its lifecycle."
+    },
+    "location": {
+      "$ref": "defs/location.schema.json",
+      "description": "What the media shows: the point of the act. Required when the event is geolocated."
+    },
+    "time": {
+      "description": "Time statements about the act, each with its own role.",
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "$ref": "defs/time.schema.json"
+      }
+    },
+    "sources": {
+      "description": "The evidence the event rests on. None is the main one.",
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "$ref": "source.schema.json"
+      }
+    },
+    "proof": {
+      "$ref": "#/$defs/proof",
+      "description": "The author's reasoning and the images that show the match."
+    },
+    "conflicts": {
+      "description": "The armed conflicts the event belongs to, as Wikidata items.",
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 10,
+      "items": {
+        "$ref": "defs/common.schema.json#/$defs/wikidata_item"
+      }
+    },
+    "tags": {
+      "description": "Free-text labels on the event.",
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 100,
+      "items": {
+        "$ref": "defs/common.schema.json#/$defs/tag"
+      }
+    },
+    "authors": {
+      "description": "The people credited on the event. At most one is the owner.",
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "$ref": "defs/agent.schema.json#/$defs/author"
+      },
+      "contains": {
+        "properties": {
+          "role": {
+            "const": "owner"
+          }
+        }
+      },
+      "minContains": 0,
+      "maxContains": 1
+    },
+    "confidence": {
+      "$ref": "defs/vocab.schema.json#/$defs/confidence",
+      "description": "How sure the authors are of the geolocation. Absent means not assessed."
+    },
+    "close_reason": {
+      "description": "Why the event was closed. Present exactly when the status is closed.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "before_closed_status": {
+      "description": "The status the event held before it was closed: detected means rejected, geolocated means retracted. Present exactly when the status is closed.",
+      "type": "string",
+      "enum": [
+        "detected",
+        "geolocated"
+      ]
+    },
+    "version": {
+      "description": "Which version of the event this record is: 0 before publication, then 1 and up, one higher per correction.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "origin": {
+      "$ref": "defs/origin.schema.json",
+      "description": "Where the event came from in the producing tool."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "const": "geolocated"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "location",
+          "sources",
+          "proof"
+        ],
+        "properties": {
+          "sources": {
+            "contains": {
+              "required": [
+                "level",
+                "media"
+              ],
+              "properties": {
+                "level": {
+                  "enum": [
+                    "direct",
+                    "indirect"
+                  ]
+                }
+              }
+            }
+          },
+          "proof": {
+            "required": [
+              "media"
+            ],
+            "properties": {
+              "media": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "const": "closed"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "close_reason",
+          "before_closed_status"
+        ]
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "close_reason"
+              ]
+            },
+            {
+              "required": [
+                "before_closed_status"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "proof": {
+      "title": "Proof",
+      "description": "The reasoning that ties the sources to the place, and the images that show it.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "summary": {
+          "description": "The reasoning as plain text. Paragraphs are separated by blank lines.",
+          "type": "string",
+          "maxLength": 200000
+        },
+        "media": {
+          "description": "The proof images, such as annotated matches against satellite imagery.",
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "media.schema.json"
+          }
+        }
+      }
+    }
+  }
+}

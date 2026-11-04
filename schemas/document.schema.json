@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://osa.vidit.app/schemas/v0/document.schema.json",
+  "title": "Document",
+  "description": "The envelope every OSA exchange travels in: who wrote it, when, and the records it holds.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "osa_version",
+    "producer",
+    "created_at",
+    "items"
+  ],
+  "properties": {
+    "osa_version": {
+      "description": "The OSA release the document follows, as major.minor.patch.",
+      "type": "string",
+      "pattern": "^0\\.1\\.[0-9]+$"
+    },
+    "producer": {
+      "$ref": "#/$defs/producer",
+      "description": "The tool that wrote the document."
+    },
+    "created_at": {
+      "$ref": "defs/common.schema.json#/$defs/instant",
+      "description": "When the document was written."
+    },
+    "items": {
+      "description": "The records the document holds, each typed by its type field.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "event.schema.json"
+          },
+          {
+            "$ref": "source.schema.json"
+          },
+          {
+            "$ref": "request.schema.json"
+          }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "producer": {
+      "title": "Producer",
+      "description": "The tool that wrote a document.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tool",
+        "version"
+      ],
+      "properties": {
+        "tool": {
+          "description": "The tool's lowercase name, such as vidit or azimut.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,63}$"
+        },
+        "version": {
+          "description": "The tool's version.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      }
+    }
+  }
+}

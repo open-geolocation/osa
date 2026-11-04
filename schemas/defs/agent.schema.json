@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://osa.vidit.app/schemas/v0/defs/agent.schema.json",
+  "title": "Agent references",
+  "description": "References to the people behind a record, by public handle. A reference never carries contact details.",
+  "$defs": {
+    "agent": {
+      "title": "Agent",
+      "description": "A person or organization, by the public name they use.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "description": "The public handle or name, as the producing tool shows it.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "url": {
+          "$ref": "common.schema.json#/$defs/url",
+          "description": "The agent's public profile page."
+        }
+      }
+    },
+    "author": {
+      "title": "Author",
+      "description": "A person credited on an event, with what they did.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "role"
+      ],
+      "properties": {
+        "name": {
+          "description": "The public handle or name, as the producing tool shows it.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "role": {
+          "$ref": "vocab.schema.json#/$defs/author_role",
+          "description": "What the person did on the event."
+        },
+        "url": {
+          "$ref": "common.schema.json#/$defs/url",
+          "description": "The person's public profile page."
+        }
+      }
+    }
+  }
+}

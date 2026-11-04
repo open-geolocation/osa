@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://osa.vidit.app/schemas/v0/media.schema.json",
+  "title": "Media",
+  "description": "A reference to one file by its hash. A document never carries the bytes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "sha256",
+    "kind"
+  ],
+  "properties": {
+    "sha256": {
+      "$ref": "defs/common.schema.json#/$defs/sha256",
+      "description": "The SHA-256 digest of the file's bytes. Two references with the same digest name the same file."
+    },
+    "kind": {
+      "$ref": "defs/vocab.schema.json#/$defs/media_kind",
+      "description": "Whether the file is an image or a video."
+    },
+    "filename": {
+      "description": "The file's original name, which can trace it back to the post it came from.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+    },
+    "url": {
+      "$ref": "defs/common.schema.json#/$defs/url",
+      "description": "Where a reader can fetch the file. The digest stays the authority on which file it is."
+    },
+    "mime": {
+      "description": "The file's media type, such as image/jpeg or video/mp4.",
+      "type": "string",
+      "pattern": "^(image|video)/[a-z0-9][a-z0-9.+-]{0,126}$"
+    }
+  }
+}
