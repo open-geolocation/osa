@@ -1,0 +1,42 @@
+{
+  "osa_version": "0.1.0",
+  "producer": {
+    "tool": "vidit",
+    "version": "0.8.0"
+  },
+  "created_at": "2026-11-02T09:30:00Z",
+  "items": [
+    {
+      "type": "event",
+      "id": "0f54c700-c04e-4c24-9aa1-8b55b4d0fdb0",
+      "title": "Vehicle column on the coastal road",
+      "status": "detected",
+      "time": [
+        {
+          "value": "2026-08-14T07:20:00"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source",
+          "id": "abaf229f-066b-4858-b809-a3368376b8b4",
+          "level": "direct",
+          "kind": "unknown",
+          "media": {
+            "sha256": "82a7768199e14182185d7a6601cfa5cc6bdcc527576f674c8d4cf73ab8662050",
+            "kind": "video"
+          }
+        }
+      ],
+      "proof": {
+        "summary": "Column of eight vehicles heading east on the coastal road."
+      },
+      "version": 0,
+      "origin": {
+        "tool": "vidit",
+        "version": "0.8.0",
+        "local_id": "0f54c700-c04e-4c24-9aa1-8b55b4d0fdb0"
+      }
+    }
+  ]
+}

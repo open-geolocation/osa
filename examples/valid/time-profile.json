@@ -1,0 +1,55 @@
+{
+  "osa_version": "0.1.0",
+  "producer": {
+    "tool": "vidit",
+    "version": "0.8.0"
+  },
+  "created_at": "2026-11-02T10:00:00Z",
+  "items": [
+    {
+      "type": "event",
+      "id": "7d97481b-1fe6-4f4b-91db-90da7e794d9f",
+      "title": "Every shape of the time profile",
+      "status": "detected",
+      "time": [
+        {
+          "value": "2024",
+          "role": "valid"
+        },
+        {
+          "value": "2026-08~",
+          "role": "occurred"
+        },
+        {
+          "value": "2026-08-14?"
+        },
+        {
+          "value": "2026-08-14%"
+        },
+        {
+          "value": "2026-08-12/2026-08-14",
+          "role": "occurred"
+        },
+        {
+          "value": "2026-08-14T04:20:00Z",
+          "role": "observed"
+        },
+        {
+          "value": "2026-08-14T07:20:00.250+03:00"
+        },
+        {
+          "value": "2026-08-14T07:20:00",
+          "zone": "Europe/Kyiv"
+        },
+        {
+          "value": "2026-08-14T04:00:00Z/2026-08-14T05:00:00Z",
+          "role": "occurred"
+        },
+        {
+          "value": "2026-08-14",
+          "zone": "Asia/Tbilisi"
+        }
+      ]
+    }
+  ]
+}

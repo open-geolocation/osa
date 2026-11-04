@@ -1,0 +1,135 @@
+{
+  "osa_version": "0.1.0",
+  "producer": {
+    "tool": "vidit",
+    "version": "0.8.0"
+  },
+  "created_at": "2026-11-02T09:15:00Z",
+  "items": [
+    {
+      "type": "event",
+      "id": "ebcdb218-c657-454e-97fc-5b1782592f2e",
+      "title": "Drone strike on a warehouse east of the rail bridge",
+      "status": "geolocated",
+      "location": {
+        "lat": 49.71482,
+        "lng": 37.61935
+      },
+      "time": [
+        {
+          "value": "2026-08-14T04:20:00Z",
+          "role": "occurred"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source",
+          "id": "5251ae9b-460f-484a-aab9-194fe6d60c3a",
+          "title": "Strike footage, first angle",
+          "level": "direct",
+          "kind": "drone",
+          "links": [
+            {
+              "url": "https://t.me/example_frontline_feed/48213",
+              "posted_at": "2026-08-14T06:02:00Z",
+              "archive": {
+                "url": "https://web.archive.org/web/20260814063000/https://t.me/example_frontline_feed/48213",
+                "provider": "wayback",
+                "archived_at": "2026-08-14T06:31:12Z"
+              }
+            },
+            {
+              "url": "https://x.com/example_mirror/status/1956012345678901234",
+              "posted_at": "2026-08-14T07:45:00Z"
+            }
+          ],
+          "captured_at": {
+            "value": "2026-08-14T04:20:00Z",
+            "role": "observed"
+          },
+          "is_graphic": false,
+          "media": {
+            "sha256": "1fc93077771b1cef6084bae7dfaa564828584376a068cbec1602623613c07e03",
+            "kind": "video",
+            "filename": "strike_angle1.mp4",
+            "url": "https://media.vidit.example/sources/strike_angle1.mp4"
+          },
+          "tags": [
+            "fpv"
+          ]
+        },
+        {
+          "type": "source",
+          "id": "d7109e88-c38e-48f7-8edd-4569def814eb",
+          "title": "Aftermath, 15 August",
+          "level": "indirect",
+          "kind": "satellite",
+          "links": [
+            {
+              "url": "https://apps.sentinel-hub.example/eo-browser/?date=2026-08-15&lat=49.7148&lng=37.6193"
+            }
+          ],
+          "captured_at": {
+            "value": "2026-08-15T08:41:00Z",
+            "role": "observed"
+          },
+          "media": {
+            "sha256": "52496d1a6cbbce4691f2ce0ef661713ccae1e334ddcb03d0a65eea4ce8fab023",
+            "kind": "image",
+            "filename": "s2_20260815.png"
+          }
+        },
+        {
+          "type": "source",
+          "id": "b36e8ba9-330f-41ed-b627-8ac69d6c10f5",
+          "title": "Regional administration statement",
+          "level": "context",
+          "kind": "official_statement",
+          "links": [
+            {
+              "url": "https://news.example.org/2026/08/14/warehouse-fire",
+              "posted_at": "2026-08-14T10:00:00Z"
+            }
+          ]
+        }
+      ],
+      "proof": {
+        "summary": "The warehouse roofline and the two silos to the north match the drone frame at 0:07.\n\nThe rail bridge to the west fixes the heading.",
+        "media": [
+          {
+            "sha256": "c0f6cc1bd17a291e074dc769691af44e8a9e28913b507306affc8c2a9a5b9fd5",
+            "kind": "image",
+            "filename": "proof_roofline.jpg",
+            "url": "https://media.vidit.example/proof/proof_roofline.jpg"
+          }
+        ]
+      },
+      "conflicts": [
+        "Q110999040"
+      ],
+      "tags": [
+        "warehouse",
+        "logistics"
+      ],
+      "authors": [
+        {
+          "name": "kestrel_geo",
+          "role": "owner",
+          "url": "https://vidit.example/u/kestrel_geo"
+        },
+        {
+          "name": "northfield_osint",
+          "role": "owner",
+          "url": "https://vidit.example/u/northfield_osint"
+        }
+      ],
+      "version": 2,
+      "origin": {
+        "tool": "vidit",
+        "version": "0.8.0",
+        "local_id": "ebcdb218-c657-454e-97fc-5b1782592f2e",
+        "url": "https://vidit.example/events/ebcdb218-c657-454e-97fc-5b1782592f2e"
+      }
+    }
+  ]
+}
