@@ -21,7 +21,7 @@ This page maps each OSA field to Vidit's read schemas and models. Paths are rela
 | `time[]` | `occurred_date` and `occurred_time`, `backend/app/schemas/event.py:206` and `:208` | One statement with role `occurred`. A date alone gives `YYYY-MM-DD`. A date and a UTC time give `YYYY-MM-DDTHH:MM:00Z`. A time without a date has no OSA form. |
 | `sources[]` | `EventRead.sources`, `backend/app/schemas/event.py:203` | See [Source](#source). |
 | `proof.text` | `EventRead.proof`, `backend/app/schemas/event.py:205` | Vidit stores sanitized HTML. The export converts it to Markdown tag by tag, see [Proof text](#proof-text). Both cap the body at 200,000 characters, `_MAX_LENGTH` at `backend/app/services/sanitize.py:54`. |
-| `proof.media[]` | `media` rows with role `proof`, `backend/app/models/media.py:17` | The `img` sources of the proof body, each with its `sha256`. |
+| `proof.media[]` | `media` rows with role `proof`, `backend/app/models/media.py:17` | The `img` sources of the proof body, each with its `sha256` and, for a re-encoded image, its `original_sha256`. |
 | `conflicts[]` | `ConflictRead.wikidata_id`, `backend/app/schemas/conflict.py:19` | A conflict without a Wikidata id, such as `Other`, has no OSA form. Vidit refuses to publish an event without a conflict, `conflict_required` at `backend/app/services/events/errors.py:40`. OSA leaves this rule to Vidit. |
 | `tags[]` | `TagRead.name`, `backend/app/schemas/tag.py:20` | Names, not ids. At most 100 characters, `backend/app/models/tag.py:27`. |
 | `authors[]` role `owner` | `EventRead.owner`, `backend/app/schemas/event.py:232` | `name` is `AuthorRef.username`, `backend/app/schemas/user.py:142`. |
@@ -70,7 +70,9 @@ Raw HTML has no Vidit form beyond this table, because the OSA dialect carries no
 | `captured_at` | `SourceRead.captured_at`, `backend/app/schemas/source.py:147` | A UTC instant becomes a timestamp statement with role `observed`. |
 | `capture_position` | `SourceRead.capture_position`, `backend/app/schemas/source.py:148` | |
 | `is_graphic` | `SourceRead.is_graphic`, `backend/app/schemas/source.py:149` | |
-| `media` | `SourceRead.media`, `backend/app/schemas/source.py:154` | `sha256`, `kind` and `original_filename` from `MediaRead`, `backend/app/schemas/media.py:14` to `:18`. `url` is `storage_url`. `kind` is `image` or `video`. An import refuses `audio` and `document`. |
+| `media` | `SourceRead.media`, `backend/app/schemas/source.py:154` | `sha256`, `original_sha256`, `kind` and `original_filename` from `MediaRead`, `backend/app/schemas/media.py:14` to `:20`. `url` is `storage_url`. `kind` is `image` or `video`. An import refuses `audio` and `document`. |
+| `media.sha256` | `MediaRead.sha256` | The digest of the stored bytes. Vidit re-encodes every image on intake to strip its metadata, `prepare_media` at `backend/app/services/storage.py:477`, so an image's digest differs from the file the tool sent. A video is stored as sent. |
+| `media.original_sha256` | `MediaRead.original_sha256` | The digest of the file as uploaded, set only when the strip changed its bytes and absent on a file whose upload digest Vidit never recorded. An import matches a staged upload or a held file on either digest. |
 | `tags[]` | `SourceRead.tags`, `backend/app/schemas/source.py:152` | Names, not ids. |
 | `reliability` | none | Vidit grades no source. |
 | `account` | none | Vidit records no posting account. |

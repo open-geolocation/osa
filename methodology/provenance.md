@@ -6,7 +6,7 @@ Provenance says where a record came from, so a reader can trace it back and a to
 
 Every record has an `id`, a lowercase UUID version 4. The id stays the same when the record moves between tools. A tool that imports a record keeps its id, and a tool that creates a record mints a new one.
 
-A source embedded in an event or a request has an id that is local to that record. The id stays the same when the record moves between tools, and a copy of the source in another record gets a new id. To find the same evidence in two records, compare the artefact: `media.sha256` for a file and `links[].url` for a post. [Sources](sources.md#a-source-belongs-to-its-record) states the rule.
+A source embedded in an event or a request has an id that is local to that record. The id stays the same when the record moves between tools, and a copy of the source in another record gets a new id. To find the same evidence in two records, compare the artefact: the media digests for a file and `links[].url` for a post. [Sources](sources.md#a-source-belongs-to-its-record) states the rule.
 
 ## Origin
 
@@ -58,7 +58,20 @@ So nobody can claim the work of another analyst by naming them in a document, an
 
 ## Media
 
-Media travels by reference: a `sha256` digest and, optionally, a URL and the original filename. The digest proves which file a record means. A consumer that fetches the file checks the digest before it uses the bytes.
+Media travels by reference: a `sha256` digest and, optionally, a URL and the original filename. The digest proves which file a record means. A consumer that fetches the file checks `sha256` before it uses the bytes.
+
+### A re-encoded file keeps its digest
+
+A platform can re-encode a file on intake, for example to strip the metadata of an image. The stored bytes then have a new digest. The reference keeps both:
+
+| Field | Digest of |
+|---|---|
+| `sha256` | The bytes the producing tool holds and serves at `url`. |
+| `original_sha256` | The file as the tool received it, before the re-encoding. Present only when it differs from `sha256`. |
+
+A platform that re-encodes a file records the digest of the file it received and exports it as `original_sha256`. A tool that forwards a reference it did not produce keeps `original_sha256` as it came.
+
+Two references name the same file when a digest of one equals a digest of the other: `sha256` or `original_sha256` on either side. Match on both before you create a file, so a round trip through a platform that re-encodes adds no duplicate. A proof image in `proof.text` names its file by `sha256`.
 
 ## Licence
 

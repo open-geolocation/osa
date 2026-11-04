@@ -42,7 +42,7 @@ This page maps each OSA field to Azimut's case graph: the proof spec the compose
 | `links[].posted_at` | sidecar `source.upload_date`, `src/azimut/engine/media.py:1321` | A `YYYYMMDD` day, not an instant, so the export omits it. |
 | `links[].archive` | bookmark `archive_url`, `src/azimut/engine/entities.py:609` | `provider` is read from the host, `other` when unknown. Azimut records no `archived_at`. |
 | `captured_at` | the media's own dates in the temporal projection | Only when the file states one. |
-| `media.sha256` | sidecar `sha256`, `src/azimut/engine/media.py:407` | Same digest as Vidit. |
+| `media.sha256` | sidecar `sha256`, `src/azimut/engine/media.py:407` | The digest of the case file. Azimut stores a file as it receives it, so an export writes no `original_sha256`. An import reuses a case file whose digest equals the reference's `sha256` or `original_sha256`. |
 | `media.kind` | sidecar `kind`, `media_kind` at `src/azimut/engine/media.py:216` | `image`, `video` and `audio` map one to one. `file` maps to `document` when the file is a PDF or a saved web page, and otherwise has no OSA form. |
 | `media.filename` | sidecar `filename`, `src/azimut/engine/media.py:404` | |
 | `reliability` | bookmark or account `reliability`, `src/azimut/engine/entities.py:612` and `:484` | Same A to E letters, `:205`. The bookmark's grade wins when both exist. |

@@ -59,7 +59,7 @@ flowchart LR
 A document holds only OSA fields. The schemas close every record, so a field that OSA does not define fails validation.
 
 - **Required fields** are the minimum every tool reads and writes. They are the `required` lists in the schemas.
-- **Optional fields** are fields the consuming tools agreed on, such as `conflicts`, `tags`, `confidence`, `radius_m`, `footprint`, `license` and `account`. A tool that does not use an optional field ignores it and keeps it when it can.
+- **Optional fields** are fields the consuming tools agreed on, such as `conflicts`, `tags`, `confidence`, `radius_m`, `footprint`, `license`, `account` and `original_sha256`. A tool that does not use an optional field ignores it and keeps it when it can.
 - **A new field** enters OSA after the tools that consume OSA agree on it, through an issue in this repository. Until then, the field stays inside the tool and out of OSA documents.
 
 Profiles are separate from fields. `core` checks the shape of every document. `publishable` makes some optional fields required at publication, as the [evidence floor](methodology/evidence-floor.md) states. A platform's own publication rules, such as a required conflict, live in that platform's API and are not part of OSA.

@@ -334,7 +334,11 @@ class Media(BaseModel):
     )
     sha256: Sha256
     """
-    The SHA-256 digest of the file's bytes. Two references with the same digest name the same file, in any record and any tool.
+    The SHA-256 digest of the file's bytes as the producing tool holds them, which are the bytes served at url.
+    """
+    original_sha256: Sha256 | None = None
+    """
+    The SHA-256 digest of the file as the tool received it, before a platform re-encoded it. Present only when it differs from sha256. Two references name the same file when a digest of one equals a digest of the other.
     """
     kind: MediaKind
     """

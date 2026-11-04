@@ -325,6 +325,7 @@ export interface Archive {
  */
 export interface Media {
   sha256: Sha256;
+  original_sha256?: Sha256;
   kind: MediaKind;
   /**
    * The file's original name, which can trace it back to the post it came from.

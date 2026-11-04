@@ -12,7 +12,7 @@ A document can also hold a source as an item of its own, such as a bookmark that
 - When you copy a source into another record, mint a new id for the copy.
 - Two sources with the same id in two records are two citations, not one source.
 
-The artefact carries the identity across records and tools: `media.sha256` names the file, and `links[].url` names the post. Two records that cite the same footage hold two sources with different ids and the same digest. For example, the event that answers a request cites the request's footage anew, with a new source id and the same `sha256`.
+The artefact carries the identity across records and tools: the media digest names the file, and `links[].url` names the post. Two records that cite the same footage hold two sources with different ids and the same digest. For example, the event that answers a request cites the request's footage anew, with a new source id and the same `sha256`.
 
 ## Levels
 
@@ -42,7 +42,7 @@ A source holds up to 10 links, each the address of one post of the same media. A
 
 ## Media
 
-A source references its file by `sha256`, never by bytes. Two references with the same digest name the same file, in any record and any tool. Match evidence across records by the digest, or by a link's `url` when the source has no file. `url` says where to fetch the file, and the digest stays the authority on which file it is.
+A source references its file by `sha256`, never by bytes. `url` says where to fetch the file, and the digest stays the authority on which file it is. Match evidence across records by the digest, or by a link's `url` when the source has no file. [A re-encoded file keeps its digest](provenance.md#a-re-encoded-file-keeps-its-digest) states how a file keeps its identity through a re-encoding.
 
 The media `kind` is one of four terms in [`vocab/media-kind.json`](../vocab/media-kind.json):
 
