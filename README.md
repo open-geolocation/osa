@@ -84,6 +84,16 @@ osa.validate(document, profile="publishable")  # core plus the evidence floor
 
 `osa.models` holds Pydantic models generated from the schemas. The models check the shape of each record. `osa.validate` also checks the conditional rules, so run it before you trust a document.
 
+`osa.vocab` reads the controlled vocabularies bundled with the package, so a consuming tool can take them as the source of truth for its own enums and test that they agree:
+
+```python
+from osa import vocab
+
+vocab.terms("source-kind")  # ("smartphone", "camera", "static_camera", ...)
+```
+
+`vocab.names()` lists every vocabulary, and `vocab.load(name)` returns the full file. An unknown name raises `KeyError`.
+
 Any JSON Schema 2020-12 validator gives the same result when you register every file under `schemas/` by its `$id` and validate against `document.schema.json` or `profiles/publishable.schema.json`.
 
 ## Develop

@@ -3,6 +3,7 @@ import json
 import pytest
 
 from conftest import REPO, load
+from osa import vocab
 
 VOCAB = REPO / "vocab"
 DEFS = load(REPO / "schemas" / "defs" / "vocab.schema.json")["$defs"]
@@ -30,3 +31,19 @@ def test_context_names_every_vocabulary():
     context = json.loads((VOCAB / "context.jsonld").read_text(encoding="utf-8"))["@context"]
     for path in FILES:
         assert path.stem in json.dumps(context), path.stem
+
+
+def test_names_lists_every_vocabulary_file():
+    assert vocab.names() == [p.stem for p in FILES]
+
+
+@pytest.mark.parametrize("name", vocab.names())
+def test_package_vocabulary_equals_schema_enum(name):
+    assert vocab.load(name)["id"] == name
+    assert vocab.terms(name) == tuple(DEFS[name.replace("-", "_")]["enum"])
+
+
+def test_unknown_vocabulary_raises_key_error():
+    for read in (vocab.terms, vocab.load):
+        with pytest.raises(KeyError):
+            read("no-such-vocabulary")
