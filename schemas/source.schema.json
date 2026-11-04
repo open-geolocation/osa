@@ -78,6 +78,10 @@
     "origin": {
       "$ref": "defs/origin.schema.json",
       "description": "Where the source came from in the producing tool."
+    },
+    "extensions": {
+      "$ref": "defs/common.schema.json#/$defs/extensions",
+      "description": "Tool-specific data on the record, keyed by tool name. No geometry goes here."
     }
   },
   "allOf": [

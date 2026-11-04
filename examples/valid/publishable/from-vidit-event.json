@@ -94,7 +94,7 @@
         }
       ],
       "proof": {
-        "summary": "The warehouse roofline and the two silos to the north match the drone frame at 0:07.\n\nThe rail bridge to the west fixes the heading.",
+        "text": "## Match\n\nThe warehouse roofline and the two silos to the north match the drone frame at 0:07.\n\n![Roofline and silos against satellite imagery](osa:media/c0f6cc1bd17a291e074dc769691af44e8a9e28913b507306affc8c2a9a5b9fd5)\n\n## Heading\n\nThe rail bridge to the west fixes the heading. The ~~eastern~~ western span shows in both frames.",
         "media": [
           {
             "sha256": "c0f6cc1bd17a291e074dc769691af44e8a9e28913b507306affc8c2a9a5b9fd5",

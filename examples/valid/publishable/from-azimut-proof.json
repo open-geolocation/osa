@@ -59,7 +59,7 @@
         }
       ],
       "proof": {
-        "summary": "Elevator silhouette and the overpass railing match the frame at 0:12. The camera stood on the overpass.",
+        "text": "Elevator silhouette and the overpass railing match the frame at 0:12. The camera stood on the overpass.",
         "media": [
           {
             "sha256": "07df63ef1424bc98b26a5628a8aca470ec7668059a35354d7c1a2340f6f7bc42",
@@ -74,6 +74,79 @@
         "tool": "azimut",
         "version": "0.3.2",
         "local_id": "e_3f9a1c07b2"
+      },
+      "extensions": {
+        "azimut": {
+          "azimut_proof": 1,
+          "layout": "grid",
+          "panels": [
+            {
+              "id": "p1",
+              "src": "media/checkpoint_clip_0012.png",
+              "caption": "Frame at 0:12",
+              "row": 0,
+              "scale": 1,
+              "natural": [
+                1280,
+                720
+              ],
+              "crop": {
+                "x": 160,
+                "y": 40,
+                "w": 960,
+                "h": 640
+              }
+            },
+            {
+              "id": "p2",
+              "src": "captures/esri_20260904.png",
+              "caption": "Satellite, 4 September",
+              "row": 0,
+              "scale": 1,
+              "natural": [
+                1024,
+                1024
+              ]
+            }
+          ],
+          "pastes": [
+            {
+              "id": "a1",
+              "asset": "assets/overpass_detail.png",
+              "natural": [
+                400,
+                300
+              ],
+              "x": 880,
+              "y": 520,
+              "scale": 0.5
+            }
+          ],
+          "shapes": [
+            {
+              "id": "s1",
+              "kind": "arrow",
+              "panel": "p1",
+              "color": "#ffd400",
+              "points": [
+                210,
+                120,
+                340,
+                260
+              ]
+            },
+            {
+              "id": "s2",
+              "kind": "rect",
+              "panel": "p2",
+              "color": "#ffd400",
+              "x": 470,
+              "y": 468,
+              "w": 84,
+              "h": 60
+            }
+          ]
+        }
       }
     }
   ]

@@ -83,7 +83,7 @@
         }
       ],
       "proof": {
-        "summary": "The warehouse roofline and the two silos to the north match the drone frame at 0:07.\n\nThe rail bridge to the west fixes the heading.",
+        "text": "The warehouse roofline and the two silos to the north match the drone frame at 0:07.\n\nThe rail bridge to the west fixes the heading.",
         "media": [
           {
             "sha256": "c0f6cc1bd17a291e074dc769691af44e8a9e28913b507306affc8c2a9a5b9fd5",

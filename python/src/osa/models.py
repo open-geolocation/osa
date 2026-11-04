@@ -3,10 +3,18 @@
 
 from __future__ import annotations
 
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
-from pydantic import AnyUrl, AwareDatetime, BaseModel, ConfigDict, Field, RootModel
+from pydantic import (
+    AnyUrl,
+    AwareDatetime,
+    BaseModel,
+    ConfigDict,
+    Field,
+    RootModel,
+    StringConstraints,
+)
 
 
 class Instant(RootModel[AwareDatetime]):
@@ -55,6 +63,26 @@ class Title(RootModel[str]):
     root: Annotated[str, Field(max_length=255, min_length=1, title="Title")]
     """
     A one-line name of 1 to 255 characters.
+    """
+
+
+class Extensions(
+    RootModel[
+        dict[
+            Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9-]{0,63}$")],
+            dict[str, Any],
+        ]
+    ]
+):
+    root: Annotated[
+        dict[
+            Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9-]{0,63}$")],
+            dict[str, Any],
+        ],
+        Field(title="Extensions"),
+    ]
+    """
+    Data that one tool keeps on a record for itself, keyed by the tool's lowercase name. Other tools ignore it and preserve it when they can.
     """
 
 
@@ -369,13 +397,18 @@ class Proof(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    summary: Annotated[str | None, Field(max_length=200000)] = None
+    text: Annotated[
+        str | None,
+        Field(
+            json_schema_extra={"contentMediaType": "text/markdown"}, max_length=200000
+        ),
+    ] = None
     """
-    The reasoning as plain text. Paragraphs are separated by blank lines.
+    The reasoning in Markdown: CommonMark with GFM strikethrough, and no raw HTML, which a renderer shows as text. An image is written ![alt](osa:media/<sha256>), and every digest the text references appears in media.
     """
     media: Annotated[list[Media] | None, Field(max_length=100)] = None
     """
-    The proof images, such as annotated matches against satellite imagery.
+    The proof images, such as annotated matches against satellite imagery. The text places them by digest.
     """
 
 
@@ -549,6 +582,10 @@ class Source(BaseModel):
     """
     Where the source came from in the producing tool.
     """
+    extensions: Extensions | None = None
+    """
+    Tool-specific data on the record, keyed by tool name. No geometry goes here.
+    """
 
 
 class Request(BaseModel):
@@ -618,6 +655,10 @@ class Request(BaseModel):
     origin: Origin | None = None
     """
     Where the request came from in the producing tool.
+    """
+    extensions: Extensions | None = None
+    """
+    Tool-specific data on the record, keyed by tool name. No geometry goes here.
     """
 
 
@@ -692,6 +733,10 @@ class Event(BaseModel):
     origin: Origin | None = None
     """
     Where the event came from in the producing tool.
+    """
+    extensions: Extensions | None = None
+    """
+    Tool-specific data on the record, keyed by tool name. No geometry goes here.
     """
 
 

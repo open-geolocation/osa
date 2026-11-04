@@ -113,6 +113,10 @@
     "origin": {
       "$ref": "defs/origin.schema.json",
       "description": "Where the event came from in the producing tool."
+    },
+    "extensions": {
+      "$ref": "defs/common.schema.json#/$defs/extensions",
+      "description": "Tool-specific data on the record, keyed by tool name. No geometry goes here."
     }
   },
   "allOf": [
@@ -158,13 +162,14 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "summary": {
-          "description": "The reasoning as plain text. Paragraphs are separated by blank lines.",
+        "text": {
+          "description": "The reasoning in Markdown: CommonMark with GFM strikethrough, and no raw HTML, which a renderer shows as text. An image is written ![alt](osa:media/<sha256>), and every digest the text references appears in media.",
           "type": "string",
+          "contentMediaType": "text/markdown",
           "maxLength": 200000
         },
         "media": {
-          "description": "The proof images, such as annotated matches against satellite imagery.",
+          "description": "The proof images, such as annotated matches against satellite imagery. The text places them by digest.",
           "type": "array",
           "maxItems": 100,
           "items": {

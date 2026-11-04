@@ -12,6 +12,8 @@ from jsonschema import Draft202012Validator
 from jsonschema.exceptions import ValidationError, best_match
 from referencing import Registry, Resource
 
+from osa import _checks
+
 __all__ = ["PROFILES", "SCHEMA_ROOT", "ValidationError", "iter_errors", "validate"]
 
 SCHEMA_ROOT = "https://osa.vidit.app/schemas/v0/"
@@ -48,6 +50,7 @@ def _validator(profile: str) -> Draft202012Validator:
 def iter_errors(document: Any, profile: str = "core") -> Iterator[ValidationError]:
     """Yield every way ``document`` breaks the OSA ``profile``: ``core`` or ``publishable``."""
     yield from _validator(profile).iter_errors(document)
+    yield from _checks.iter_errors(document)
 
 
 def validate(document: Any, profile: str = "core") -> None:

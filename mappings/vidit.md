@@ -20,7 +20,7 @@ This page maps each OSA field to Vidit's read schemas and models. Paths are rela
 | `location` | `EventRead.coords`, `backend/app/schemas/event.py:201` | `{lat, lng}` maps one to one. Vidit stores no radius. |
 | `time[]` | `occurred_date` and `occurred_time`, `backend/app/schemas/event.py:206` and `:208` | One statement with role `occurred`. A date alone gives `YYYY-MM-DD`. A date and a UTC time give `YYYY-MM-DDTHH:MM:00Z`. A time without a date has no OSA form. |
 | `sources[]` | `EventRead.sources`, `backend/app/schemas/event.py:203` | See [Source](#source). |
-| `proof.summary` | `EventRead.proof`, `backend/app/schemas/event.py:205` | Vidit stores sanitized HTML. The export takes its plain-text projection, `sanitize.html_text` at `backend/app/services/sanitize.py:294`. |
+| `proof.text` | `EventRead.proof`, `backend/app/schemas/event.py:205` | Vidit stores sanitized HTML. The export converts it to Markdown tag by tag, see [Proof text](#proof-text). Both cap the body at 200,000 characters, `_MAX_LENGTH` at `backend/app/services/sanitize.py:54`. |
 | `proof.media[]` | `media` rows with role `proof`, `backend/app/models/media.py:17` | The `img` sources of the proof body, each with its `sha256`. |
 | `conflicts[]` | `ConflictRead.wikidata_id`, `backend/app/schemas/conflict.py:19` | A conflict without a Wikidata id, such as `Other`, has no OSA form. Vidit refuses to publish an event without a conflict, `conflict_required` at `backend/app/services/events/errors.py:40`. OSA leaves this rule to Vidit. |
 | `tags[]` | `TagRead.name`, `backend/app/schemas/tag.py:20` | Names, not ids. At most 100 characters, `backend/app/models/tag.py:27`. |
@@ -32,6 +32,30 @@ This page maps each OSA field to Vidit's read schemas and models. Paths are rela
 | `before_closed_status` | `EventRead.before_closed_status`, `backend/app/schemas/event.py:225` | `requested` leaves the event type: a withdrawn request is a `request` with status `withdrawn`. |
 | `version` | `EventRead.version_no`, `backend/app/schemas/event.py:221` | Same counting. |
 | `origin` | `id` and the event page URL | `local_id` repeats the id. |
+| `extensions.vidit` | `EventRead.detected_from_url` and `detected_via`, `backend/app/schemas/event.py:228` and `:231` | Machine provenance that only Vidit reads. Vidit has nowhere to keep the extensions of other tools, so an import drops them. |
+
+## Proof text
+
+Vidit's sanitizer allows the tags at `backend/app/services/sanitize.py:27` to `:45`, plus `img` in a proof, and only the attributes at `:47`. Each tag has one Markdown form:
+
+| Vidit HTML | OSA Markdown | Notes |
+|---|---|---|
+| `<p>` | A paragraph, separated by a blank line. | |
+| `<h2>`, `<h3>` | `## `, `### ` | An import maps `#` to `<h2>`, and `####` or deeper to `<h3>`. |
+| `<strong>` | `**text**` | |
+| `<em>` | `*text*` | |
+| `<s>` | `~~text~~` | GFM strikethrough. |
+| `<code>` | `` `text` `` | |
+| `<pre>` | A fenced code block. | |
+| `<a href>` | `[text](href)` | Vidit keeps only an `http` or `https` URL with a host, `safe_link_href` at `:129`. |
+| `<ul>`, `<li>` | `- item` | |
+| `<ol>`, `<li>` | `1. item` | |
+| `<blockquote>` | `> ` | |
+| `<hr>` | `***` on its own line. | |
+| `<br>` | A backslash at the end of the line. | A CommonMark hard line break. |
+| `<img src alt>` | `![alt](osa:media/<sha256>)` | The export reads the `sha256` of the proof media row the `src` points at. An import writes `src="placeholder://<filename>"` and sends the file in the same request, `PROOF_PLACEHOLDER_PREFIX` at `:24`. An image whose target is not `osa:media` has no Vidit form, and the import drops it. |
+
+Raw HTML has no Vidit form beyond this table, because the OSA dialect carries none.
 
 ## Source
 
@@ -83,8 +107,6 @@ Vidit has no API token yet, so a tool cannot authenticate an import outside a br
 - **No date window.** `occurred_date` is one day, so an export never writes an interval or a qualifier.
 - **No proposals.** A request has no answers, and fulfilling it rewrites the same row into a geolocated event.
 - **Conflicts without a Wikidata id.** Manual conflicts, `Other` included, have no Q-id, `backend/app/models/conflict.py:51`.
-- **Proof is HTML.** OSA carries plain text, so headings, emphasis and inline image placement are lost.
 - **No per-record licence.** Nothing states the terms a record or a file is shared under.
-- **No machine provenance field.** `detected_from_url` and `detected_via`, `backend/app/schemas/event.py:228` and `:231`, have no OSA field.
 - **No export or import endpoint.** No route reads or writes OSA documents.
 - **No API token auth.** The API authenticates by session cookie only, `backend/app/dependencies.py:64`, so a tool cannot push a document without a browser session.

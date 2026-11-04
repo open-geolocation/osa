@@ -22,8 +22,9 @@ This page maps each OSA field to Azimut's case graph: the proof spec the compose
 | `time[]` | `toSpec().when` and `whenZone`, `frontend/src/lib/composer.js:1316` and `:1319` | `when` maps to `value`, `whenZone` to `zone`. Role `observed`: `when` is when the material was taken, `src/azimut/engine/entities.py:549`. The grammars match, `src/azimut/engine/temporal.py:98` and `:103`. |
 | `sources[]` | `toSpec().sources` and `material`, `frontend/src/lib/composer.js:1331` and `:1340` | One source per stated address, holding the material file that address brought in. See [Source](#source-from-a-bookmark-and-a-media-sidecar). |
 | `sources[].capture_position` | a point with `pov: true`, `frontend/src/lib/composer.js:670` | The point where the camera stood. |
-| `proof.summary` | `toSpec().description`, `frontend/src/lib/composer.js:1320` | Plain text already. |
-| `proof.media[]` | the exported proof image | Hash the exported PNG with `sha256_file`, `src/azimut/engine/media.py:208`. |
+| `proof.text` | `toSpec().description`, `frontend/src/lib/composer.js:1320` | Plain text, which is valid Markdown. The export escapes a character that Markdown reads as formatting, such as a `*` or a `#` at the start of a line, with a backslash. |
+| `proof.media[]` | the rendered proof PNG | Hash the PNG with `sha256_file`, `src/azimut/engine/media.py:208`. The text references no image, because the PNG is the whole proof. |
+| `extensions.azimut` | the composition fields of `toSpec()`, `frontend/src/lib/composer.js:1292` | `panels` with their `crop`, `pastes` and `shapes`, `:1370` to `:1397`, plus `azimut_proof` and `layout`. Only Azimut reads them. Points and places never go here: they map to OSA fields. |
 | `confidence` | a `claim` `confidence` on the proof's place, `src/azimut/engine/entities.py:236` | Same four terms. Only when one claim states the geolocation. |
 | `authors[]` | none | A case is one analyst's workspace and names nobody. Azimut connects to no platform account, so it never fills `account`. |
 | `origin` | the proof entity id | `local_id` is the `e_` id. |

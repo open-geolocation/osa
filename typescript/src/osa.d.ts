@@ -172,6 +172,7 @@ export interface Event {
    */
   version?: number;
   origin?: Origin;
+  extensions?: Extensions;
 }
 /**
  * One WGS84 point in decimal degrees, with an optional precision radius.
@@ -241,6 +242,7 @@ export interface Source {
    */
   tags?: Tag[];
   origin?: Origin;
+  extensions?: Extensions;
 }
 /**
  * One address a source's media was posted at.
@@ -307,15 +309,23 @@ export interface Origin {
   url?: Url;
 }
 /**
+ * Data that one tool keeps on a record for itself, keyed by the tool's lowercase name. Other tools ignore it and preserve it when they can.
+ */
+export interface Extensions {
+  [k: string]: {
+    [k: string]: unknown;
+  };
+}
+/**
  * The reasoning that ties the sources to the place, and the images that show it.
  */
 export interface Proof {
   /**
-   * The reasoning as plain text. Paragraphs are separated by blank lines.
+   * The reasoning in Markdown: CommonMark with GFM strikethrough, and no raw HTML, which a renderer shows as text. An image is written ![alt](osa:media/<sha256>), and every digest the text references appears in media.
    */
-  summary?: string;
+  text?: string;
   /**
-   * The proof images, such as annotated matches against satellite imagery.
+   * The proof images, such as annotated matches against satellite imagery. The text places them by digest.
    *
    * @maxItems 100
    */
@@ -401,6 +411,7 @@ export interface Request {
    */
   close_reason?: string;
   origin?: Origin;
+  extensions?: Extensions;
 }
 /**
  * A person or organization, by the public name they use.

@@ -53,7 +53,7 @@
         }
       ],
       "proof": {
-        "summary": "Elevator silhouette matches the frame at 0:12. The proof image is not rendered yet."
+        "text": "Elevator silhouette matches the frame at 0:12. The proof image is not rendered yet."
       },
       "origin": {
         "tool": "azimut",

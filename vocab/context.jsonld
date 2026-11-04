@@ -181,7 +181,7 @@
     "proof": {
       "@id": "osa:proof",
       "@context": {
-        "summary": "osa:summary"
+        "text": "osa:proofText"
       }
     },
     "conflicts": {
@@ -271,6 +271,10 @@
         "version": "osa:toolVersion",
         "local_id": "osa:localId"
       }
+    },
+    "extensions": {
+      "@id": "osa:extensions",
+      "@type": "@json"
     }
   }
 }
