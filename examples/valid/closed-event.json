@@ -24,7 +24,7 @@
       "sources": [
         {
           "type": "source",
-          "id": "5251ae9b-460f-484a-aab9-194fe6d60c3a",
+          "id": "8e0b6f3a-2d47-4c19-b5a8-71f3e9c02d64",
           "title": "Strike footage, first angle",
           "level": "direct",
           "kind": "drone",
@@ -60,7 +60,7 @@
         },
         {
           "type": "source",
-          "id": "d7109e88-c38e-48f7-8edd-4569def814eb",
+          "id": "f2a9c741-0e5b-4d83-a6f7-3b8e1d5c9a20",
           "title": "Aftermath, 15 August",
           "level": "indirect",
           "kind": "satellite",
@@ -81,7 +81,7 @@
         },
         {
           "type": "source",
-          "id": "b36e8ba9-330f-41ed-b627-8ac69d6c10f5",
+          "id": "61d4e8b2-9c3f-47a0-8b15-e07a2f6c4d93",
           "title": "Regional administration statement",
           "level": "context",
           "kind": "official_statement",

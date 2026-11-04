@@ -50,7 +50,7 @@ flowchart LR
 
 - **Schemas** in [`schemas/`](schemas) are the single source of truth for the format. [`document.schema.json`](schemas/document.schema.json) is the envelope: `osa_version`, `producer`, `created_at` and `items`, a list of typed records. Each record type has its own schema, and shared shapes live in [`schemas/defs/`](schemas/defs).
 - **Vocabularies** in [`vocab/`](vocab) give every controlled value an `id`, a `label` and a `definition`, one file per vocabulary. Each schema enum mirrors one vocabulary, and a test keeps them equal. [`context.jsonld`](vocab/context.jsonld) maps OSA terms to linked-data IRIs.
-- **Methodology** in [`methodology/`](methodology) states the rules a record follows and why: the [evidence floor](methodology/evidence-floor.md), [source levels and kinds](methodology/sources.md), [time statements](methodology/time-statements.md), [location and precision](methodology/location.md) and [provenance](methodology/provenance.md).
+- **Methodology** in [`methodology/`](methodology) states the rules a record follows and why: the [evidence floor](methodology/evidence-floor.md), [sources](methodology/sources.md), [time statements](methodology/time-statements.md), [location and precision](methodology/location.md) and [provenance](methodology/provenance.md).
 
 [`mappings/`](mappings) maps each OSA field to [Vidit](mappings/vidit.md) and [Azimut](mappings/azimut.md), and lists what each tool lacks.
 

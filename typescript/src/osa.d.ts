@@ -134,7 +134,7 @@ export interface Event {
    */
   time?: TimeStatement[];
   /**
-   * The evidence the event rests on. None is the main one.
+   * The sources the event cites, credited to its authors. None is the main one.
    *
    * @maxItems 10
    */
@@ -153,7 +153,7 @@ export interface Event {
    */
   tags?: Tag[];
   /**
-   * The people credited on the event. At most one is the owner.
+   * The people credited on the event and on the sources it cites. At most one is the owner.
    *
    * @maxItems 50
    */
@@ -205,7 +205,7 @@ export interface TimeStatement {
   role?: TimeRole;
 }
 /**
- * One piece of evidence: at most one file, the addresses it was posted at, and what is known about its capture.
+ * A citation: the work of a record's authors on one artefact, with at most one file, the addresses it was posted at, and what they established about its capture. The record that holds it credits it, and no other record reuses it.
  */
 export interface Source {
   /**
@@ -331,6 +331,21 @@ export interface Author {
   name: string;
   role: AuthorRole;
   url?: Url;
+  account?: PlatformAccount;
+}
+/**
+ * A person's account on a platform instance that hosts records.
+ */
+export interface PlatformAccount {
+  instance: Url;
+  /**
+   * The account's id on that instance, in the instance's own format.
+   */
+  id: string;
+  /**
+   * The account's username on that instance.
+   */
+  username?: string;
 }
 /**
  * An open call to geolocate footage, and the answers proposed to it.
@@ -396,6 +411,7 @@ export interface Agent {
    */
   name: string;
   url?: Url;
+  account?: PlatformAccount;
 }
 /**
  * One event proposed as the answer to a request.

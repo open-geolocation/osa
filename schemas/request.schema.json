@@ -91,7 +91,7 @@
     },
     "requested_by": {
       "$ref": "defs/agent.schema.json#/$defs/agent",
-      "description": "Who opened the request."
+      "description": "Who opened the request, credited on the sources it cites."
     },
     "requested_at": {
       "$ref": "defs/common.schema.json#/$defs/instant",

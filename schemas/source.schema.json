@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://osa.vidit.app/schemas/v0/source.schema.json",
   "title": "Source",
-  "description": "One piece of evidence: at most one file, the addresses it was posted at, and what is known about its capture.",
+  "description": "A citation: the work of a record's authors on one artefact, with at most one file, the addresses it was posted at, and what they established about its capture. The record that holds it credits it, and no other record reuses it.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -18,7 +18,7 @@
     },
     "id": {
       "$ref": "defs/common.schema.json#/$defs/id",
-      "description": "The source's id."
+      "description": "The source's id. An embedded source's id is local to the record that holds it, and a copy in another record gets a new id."
     },
     "title": {
       "description": "An optional label of at most 255 characters.",

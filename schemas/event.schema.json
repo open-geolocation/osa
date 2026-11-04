@@ -41,7 +41,7 @@
       }
     },
     "sources": {
-      "description": "The evidence the event rests on. None is the main one.",
+      "description": "The sources the event cites, credited to its authors. None is the main one.",
       "type": "array",
       "maxItems": 10,
       "items": {
@@ -71,7 +71,7 @@
       }
     },
     "authors": {
-      "description": "The people credited on the event. At most one is the owner.",
+      "description": "The people credited on the event and on the sources it cites. At most one is the owner.",
       "type": "array",
       "maxItems": 50,
       "items": {

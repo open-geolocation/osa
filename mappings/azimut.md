@@ -25,7 +25,7 @@ This page maps each OSA field to Azimut's case graph: the proof spec the compose
 | `proof.summary` | `toSpec().description`, `frontend/src/lib/composer.js:1320` | Plain text already. |
 | `proof.media[]` | the exported proof image | Hash the exported PNG with `sha256_file`, `src/azimut/engine/media.py:208`. |
 | `confidence` | a `claim` `confidence` on the proof's place, `src/azimut/engine/entities.py:236` | Same four terms. Only when one claim states the geolocation. |
-| `authors[]` | none | A case is one analyst's workspace and names nobody. |
+| `authors[]` | none | A case is one analyst's workspace and names nobody. Azimut connects to no platform account, so it never fills `account`. |
 | `origin` | the proof entity id | `local_id` is the `e_` id. |
 
 ## Source, from a bookmark and a media sidecar

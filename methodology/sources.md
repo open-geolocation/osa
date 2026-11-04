@@ -1,6 +1,18 @@
-# Source levels and kinds
+# Sources
 
-A source is one piece of evidence: at most one file, the addresses it was posted at, and what is known about its capture. Two independent fields describe it. The level says how close it stands to the act. The kind says what captured it.
+A source is a citation: the work of a record's authors on one artefact. The artefact is a file, a post or a page that someone else made. The source holds what the authors established about it: its `level`, its `kind`, `captured_at`, `capture_position`, `is_graphic` and the `archive` of each link. Two independent fields describe it. The level says how close it stands to the act. The kind says what captured it.
+
+## A source belongs to its record
+
+A source is embedded in the record that cites it, in `event.sources[]` or `request.sources[]`. The people the record credits are credited for its sources: an event's `authors`, or a request's `requested_by`. No other record reuses a source.
+
+A document can also hold a source as an item of its own, such as a bookmark that no record cites yet. That source is its own record, with its own id.
+
+- A source's `id` is local to the record that holds it.
+- When you copy a source into another record, mint a new id for the copy.
+- Two sources with the same id in two records are two citations, not one source.
+
+The artefact carries the identity across records and tools: `media.sha256` names the file, and `links[].url` names the post. Two records that cite the same footage hold two sources with different ids and the same digest. For example, the event that answers a request cites the request's footage anew, with a new source id and the same `sha256`.
 
 ## Levels
 
@@ -30,4 +42,4 @@ A source holds up to 10 links, each the address of one post of the same media. A
 
 ## Media
 
-A source references its file by `sha256`, never by bytes. Two references with the same digest name the same file, which lets tools match evidence across exports. `url` says where to fetch the file, and the digest stays the authority on which file it is.
+A source references its file by `sha256`, never by bytes. Two references with the same digest name the same file, in any record and any tool. Match evidence across records by the digest, or by a link's `url` when the source has no file. `url` says where to fetch the file, and the digest stays the authority on which file it is.

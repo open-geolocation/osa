@@ -6,6 +6,8 @@ Provenance says where a record came from, so a reader can trace it back and a to
 
 Every record has an `id`, a lowercase UUID version 4. The id stays the same when the record moves between tools. A tool that imports a record keeps its id, and a tool that creates a record mints a new one.
 
+A source embedded in an event or a request has an id that is local to that record. The id stays the same when the record moves between tools, and a copy of the source in another record gets a new id. To find the same evidence in two records, compare the artefact: `media.sha256` for a file and `links[].url` for a post. [Sources](sources.md#a-source-belongs-to-its-record) states the rule.
+
 ## Origin
 
 `origin` keeps the record's identity in the tool that produced it:
@@ -23,9 +25,32 @@ The document envelope names the tool that wrote the whole document in `producer`
 
 ## People
 
-An event credits people in `authors`, each with a `role`: one `owner`, who vouches for the event, and any number of `geolocator`s, who share the credit. A request names who opened it in `requested_by`.
+An event credits people in `authors`, each with a `role`: one `owner`, who vouches for the event, and any number of `geolocator`s, who share the credit. A request names who opened it in `requested_by`. The same people are credited for the sources the record cites.
+
+When an event answers a request, the event cites the footage anew and credits its own authors. The requester keeps their credit in the request's `requested_by`, and the request links the event in `answers`.
 
 A reference carries the public handle a person chose and, optionally, a profile URL. It never carries an email address, a real name the person did not publish, or any other contact detail.
+
+### Platform accounts
+
+A reference in `authors` or `requested_by` can carry an `account`: the person's account on a platform that hosts records.
+
+| Field | Meaning |
+|---|---|
+| `instance` | The base URL of the platform instance, such as `https://vidit.example`. Required. |
+| `id` | The account's id on that instance, as a string. Required. |
+| `username` | The account's username on that instance. |
+
+A tool fills `account` when the analyst connected an account on that platform, and leaves it out otherwise.
+
+### Credit on import
+
+A receiving platform never grants credit from the `authors` or `requested_by` it reads:
+
+1. The platform sets the owner from the authenticated account that sends the document.
+2. The platform treats every other declared author as an invitation, which that person accepts or declines.
+
+So nobody can claim the work of another analyst by naming them in a document, and nobody can be credited without their consent.
 
 ## Versions
 

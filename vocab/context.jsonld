@@ -202,11 +202,35 @@
           "@context": {
             "@vocab": "https://osa.vidit.app/vocab/v0/author-role#"
           }
+        },
+        "account": {
+          "@id": "osa:platformAccount",
+          "@context": {
+            "instance": {
+              "@id": "osa:instance",
+              "@type": "@id"
+            },
+            "username": "osa:username"
+          }
         }
       }
     },
     "name": "schema:name",
-    "requested_by": "osa:requestedBy",
+    "requested_by": {
+      "@id": "osa:requestedBy",
+      "@context": {
+        "account": {
+          "@id": "osa:platformAccount",
+          "@context": {
+            "instance": {
+              "@id": "osa:instance",
+              "@type": "@id"
+            },
+            "username": "osa:username"
+          }
+        }
+      }
+    },
     "requested_at": {
       "@id": "osa:requestedAt",
       "@type": "xsd:dateTime"

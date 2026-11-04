@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://osa.vidit.app/schemas/v0/defs/agent.schema.json",
   "title": "Agent references",
-  "description": "References to the people behind a record, by public handle. A reference never carries contact details.",
+  "description": "References to the people behind a record, by public handle and, optionally, a platform account. A reference never carries contact details.",
   "$defs": {
     "agent": {
       "title": "Agent",
@@ -22,6 +22,10 @@
         "url": {
           "$ref": "common.schema.json#/$defs/url",
           "description": "The agent's public profile page."
+        },
+        "account": {
+          "$ref": "#/$defs/platform_account",
+          "description": "The person's account on the platform that hosts the record. A receiving platform never grants credit from it."
         }
       }
     },
@@ -48,6 +52,38 @@
         "url": {
           "$ref": "common.schema.json#/$defs/url",
           "description": "The person's public profile page."
+        },
+        "account": {
+          "$ref": "#/$defs/platform_account",
+          "description": "The person's account on the platform that hosts the record. A receiving platform never grants credit from it."
+        }
+      }
+    },
+    "platform_account": {
+      "title": "PlatformAccount",
+      "description": "A person's account on a platform instance that hosts records.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "instance",
+        "id"
+      ],
+      "properties": {
+        "instance": {
+          "$ref": "common.schema.json#/$defs/url",
+          "description": "The base URL of the platform instance, such as https://vidit.example."
+        },
+        "id": {
+          "description": "The account's id on that instance, in the instance's own format.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "username": {
+          "description": "The account's username on that instance.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
         }
       }
     }

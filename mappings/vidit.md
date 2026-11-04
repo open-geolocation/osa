@@ -24,8 +24,9 @@ This page maps each OSA field to Vidit's read schemas and models. Paths are rela
 | `proof.media[]` | `media` rows with role `proof`, `backend/app/models/media.py:17` | The `img` sources of the proof body, each with its `sha256`. |
 | `conflicts[]` | `ConflictRead.wikidata_id`, `backend/app/schemas/conflict.py:19` | A conflict without a Wikidata id, such as `Other`, has no OSA form. |
 | `tags[]` | `TagRead.name`, `backend/app/schemas/tag.py:20` | Names, not ids. At most 100 characters, `backend/app/models/tag.py:27`. |
-| `authors[]` role `owner` | `EventRead.owner`, `backend/app/schemas/event.py:232` | `AuthorRef.username`, `backend/app/schemas/user.py:141`. |
+| `authors[]` role `owner` | `EventRead.owner`, `backend/app/schemas/event.py:232` | `name` is `AuthorRef.username`, `backend/app/schemas/user.py:142`. |
 | `authors[]` role `geolocator` | `EventRead.geolocators`, `backend/app/schemas/event.py:236` | Every active geolocator except the owner. |
+| `authors[].account` | `AuthorRef.id` and `AuthorRef.username`, `backend/app/schemas/user.py:141` and `:142` | `instance` is the instance's base URL, `id` the user's UUID as a string. |
 | `confidence` | none | Vidit has no confidence field. |
 | `close_reason` | `EventRead.close_reason`, `backend/app/schemas/event.py:223` | At most 2000 characters, `backend/app/schemas/event.py:84`. |
 | `before_closed_status` | `EventRead.before_closed_status`, `backend/app/schemas/event.py:225` | `requested` leaves the event type: a withdrawn request is a `request` with status `withdrawn`. |
@@ -36,7 +37,7 @@ This page maps each OSA field to Vidit's read schemas and models. Paths are rela
 
 | OSA | Vidit | Notes |
 |---|---|---|
-| `id` | `SourceRead.id`, `backend/app/schemas/source.py:143` | |
+| `id` | `SourceRead.id`, `backend/app/schemas/source.py:143` | A Vidit source belongs to one event, `ck_sources_one_owner` at `backend/app/models/source.py:164`, so its id is already local to that event. |
 | `title` | `SourceRead.title`, `backend/app/schemas/source.py:144` | Vidit writes `""` for no title. The export omits the field instead. |
 | `level` | `SourceRead.level`, `backend/app/schemas/source.py:145` | Same three terms, `backend/app/models/source.py:28`. |
 | `kind` | `SourceRead.kind`, `backend/app/schemas/source.py:146` | Same twelve terms, `backend/app/models/source.py:39`. |
@@ -60,10 +61,20 @@ This page maps each OSA field to Vidit's read schemas and models. Paths are rela
 | `location_guess` | `EventRead.coords`, `backend/app/schemas/event.py:201` | Optional on a request, `backend/app/models/event.py:263`. |
 | `time[]` | `occurred_date`, `occurred_time` | As for an event. |
 | `status` | `status` and `before_closed_status` | `requested` gives `open`. `closed` with `before_closed_status: requested` gives `withdrawn`. A fulfilled request is a `geolocated` event; its request state is not kept as a separate row. |
-| `requested_by` | `EventRead.requested_by`, `backend/app/schemas/event.py:234` | |
+| `requested_by` | `EventRead.requested_by`, `backend/app/schemas/event.py:234` | `account` as for an author. |
 | `requested_at` | `EventList.requested_at`, `backend/app/schemas/event.py:267` | `EventRead` does not serve it. |
 | `answers[]` | none | Vidit has no proposals yet. |
 | `close_reason` | `EventRead.close_reason`, `backend/app/schemas/event.py:223` | |
+
+## Credit on import
+
+An import into Vidit applies the [credit rule](../methodology/provenance.md#credit-on-import):
+
+- The owner of each imported event is the account the import authenticates as. The declared `owner` grants nothing.
+- Every other declared author whose `account.instance` is the instance's own URL becomes a co-geolocator invitation for `account.username`. `geolocator_credit.invite_on_publish`, `backend/app/services/geolocator_credit.py:163`, takes usernames. The analyst accepts or declines the invitation, and only an accepted one is credit.
+- A declared author without an account on the instance gets no invitation and no credit.
+
+Vidit has no API token yet, so a tool cannot authenticate an import outside a browser session. See [Gaps](#gaps).
 
 ## Gaps
 

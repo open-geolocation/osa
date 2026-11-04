@@ -47,7 +47,12 @@
       "status": "open",
       "requested_by": {
         "name": "lark_watch",
-        "url": "https://vidit.example/u/lark_watch"
+        "url": "https://vidit.example/u/lark_watch",
+        "account": {
+          "instance": "https://vidit.example",
+          "id": "c8e25b14-7a09-4f3d-9e62-b5d10a4f8c37",
+          "username": "lark_watch"
+        }
       },
       "requested_at": "2026-10-30T16:05:00Z",
       "answers": [

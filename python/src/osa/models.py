@@ -247,7 +247,7 @@ class Media(BaseModel):
     )
     sha256: Sha256
     """
-    The SHA-256 digest of the file's bytes. Two references with the same digest name the same file.
+    The SHA-256 digest of the file's bytes. Two references with the same digest name the same file, in any record and any tool.
     """
     kind: MediaKind
     """
@@ -339,43 +339,25 @@ class Account(BaseModel):
     """
 
 
-class Author(BaseModel):
+class PlatformAccount(BaseModel):
     """
-    A person credited on an event, with what they did.
-    """
-
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    name: Annotated[str, Field(max_length=200, min_length=1)]
-    """
-    The public handle or name, as the producing tool shows it.
-    """
-    role: AuthorRole
-    """
-    What the person did on the event.
-    """
-    url: Url | None = None
-    """
-    The person's public profile page.
-    """
-
-
-class Agent(BaseModel):
-    """
-    A person or organization, by the public name they use.
+    A person's account on a platform instance that hosts records.
     """
 
     model_config = ConfigDict(
         extra="forbid",
     )
-    name: Annotated[str, Field(max_length=200, min_length=1)]
+    instance: Url
     """
-    The public handle or name, as the producing tool shows it.
+    The base URL of the platform instance, such as https://vidit.example.
     """
-    url: Url | None = None
+    id: Annotated[str, Field(max_length=200, min_length=1)]
     """
-    The agent's public profile page.
+    The account's id on that instance, in the instance's own format.
+    """
+    username: Annotated[str | None, Field(max_length=200, min_length=1)] = None
+    """
+    The account's username on that instance.
     """
 
 
@@ -455,9 +437,57 @@ class Link(BaseModel):
     """
 
 
+class Author(BaseModel):
+    """
+    A person credited on an event, with what they did.
+    """
+
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    name: Annotated[str, Field(max_length=200, min_length=1)]
+    """
+    The public handle or name, as the producing tool shows it.
+    """
+    role: AuthorRole
+    """
+    What the person did on the event.
+    """
+    url: Url | None = None
+    """
+    The person's public profile page.
+    """
+    account: PlatformAccount | None = None
+    """
+    The person's account on the platform that hosts the record. A receiving platform never grants credit from it.
+    """
+
+
+class Agent(BaseModel):
+    """
+    A person or organization, by the public name they use.
+    """
+
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    name: Annotated[str, Field(max_length=200, min_length=1)]
+    """
+    The public handle or name, as the producing tool shows it.
+    """
+    url: Url | None = None
+    """
+    The agent's public profile page.
+    """
+    account: PlatformAccount | None = None
+    """
+    The person's account on the platform that hosts the record. A receiving platform never grants credit from it.
+    """
+
+
 class Source(BaseModel):
     """
-    One piece of evidence: at most one file, the addresses it was posted at, and what is known about its capture.
+    A citation: the work of a record's authors on one artefact, with at most one file, the addresses it was posted at, and what they established about its capture. The record that holds it credits it, and no other record reuses it.
     """
 
     model_config = ConfigDict(
@@ -469,7 +499,7 @@ class Source(BaseModel):
     """
     id: Id
     """
-    The source's id.
+    The source's id. An embedded source's id is local to the record that holds it, and a copy in another record gets a new id.
     """
     title: Annotated[str | None, Field(max_length=255)] = None
     """
@@ -571,7 +601,7 @@ class Request(BaseModel):
     """
     requested_by: Agent | None = None
     """
-    Who opened the request.
+    Who opened the request, credited on the sources it cites.
     """
     requested_at: Instant
     """
@@ -625,7 +655,7 @@ class Event(BaseModel):
     """
     sources: Annotated[list[Source] | None, Field(max_length=10)] = None
     """
-    The evidence the event rests on. None is the main one.
+    The sources the event cites, credited to its authors. None is the main one.
     """
     proof: Proof | None = None
     """
@@ -641,7 +671,7 @@ class Event(BaseModel):
     """
     authors: Annotated[list[Author] | None, Field(max_length=50)] = None
     """
-    The people credited on the event. At most one is the owner.
+    The people credited on the event and on the sources it cites. At most one is the owner.
     """
     confidence: Confidence | None = None
     """

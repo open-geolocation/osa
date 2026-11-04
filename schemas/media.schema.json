@@ -12,7 +12,7 @@
   "properties": {
     "sha256": {
       "$ref": "defs/common.schema.json#/$defs/sha256",
-      "description": "The SHA-256 digest of the file's bytes. Two references with the same digest name the same file."
+      "description": "The SHA-256 digest of the file's bytes. Two references with the same digest name the same file, in any record and any tool."
     },
     "kind": {
       "$ref": "defs/vocab.schema.json#/$defs/media_kind",
