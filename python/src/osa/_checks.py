@@ -40,8 +40,6 @@ def _proof_media(items: list[Any]) -> Iterator[ValidationError]:
 def _locations(node: Any, path: list[Any]) -> Iterator[tuple[dict[str, Any], list[Any]]]:
     if isinstance(node, dict):
         for key, value in node.items():
-            if key == "extensions":
-                continue
             if key in _LOCATION_KEYS and isinstance(value, dict):
                 yield value, [*path, key]
             else:

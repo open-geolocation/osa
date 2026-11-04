@@ -30,7 +30,7 @@ Each event has one location. When footage shows several impacts, state the one t
 | `landmark` | A place the proof matches to fix the location, such as a building, a junction or another impact. |
 | `proposed` | A candidate place that a person or a tool put forward and nobody has confirmed. |
 
-The conclusion is never a proof point: it is the event's `location`. The camera is never a proof point either: it is the source's `capture_position`. Geometry never goes in `extensions`.
+The conclusion is never a proof point: it is the event's `location`. The camera is never a proof point either: it is the source's `capture_position`.
 
 ## Precision
 

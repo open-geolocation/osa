@@ -208,7 +208,6 @@ export interface Event {
   version?: number;
   license?: License;
   origin?: Origin;
-  extensions?: Extensions;
 }
 /**
  * One WGS84 point in decimal degrees, with an optional precision radius and an optional footprint. An event's location, a source's capture position and a request's location guess share it (methodology/location.md).
@@ -304,7 +303,6 @@ export interface Source {
   tags?: Tag[];
   license?: License;
   origin?: Origin;
-  extensions?: Extensions;
 }
 /**
  * One address a source's media was posted at.
@@ -369,14 +367,6 @@ export interface Origin {
    */
   local_id: string;
   url?: Url;
-}
-/**
- * Data that one tool keeps on a record for itself, keyed by the tool's lowercase name. Other tools ignore it and preserve it when they can.
- */
-export interface Extensions {
-  [k: string]: {
-    [k: string]: unknown;
-  };
 }
 /**
  * The reasoning that ties the sources to the place, and the images that show it.
@@ -492,7 +482,6 @@ export interface Request {
   close_reason?: string;
   license?: License;
   origin?: Origin;
-  extensions?: Extensions;
 }
 /**
  * A person or organization, by the public name they use.

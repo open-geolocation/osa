@@ -87,8 +87,3 @@ def test_capture_position_footprint_is_checked():
     footprint = {"type": "Polygon", "coordinates": [square(35.1619, 47.8387)[:-1] + [[35.162, 47.8387]]]}
     assert check_names(with_footprint(footprint, where="capture_position")) == ["osa_ring_closed"]
 
-
-def test_extensions_are_not_checked():
-    document = copy.deepcopy(AZIMUT)
-    document["items"][0]["extensions"]["azimut"]["location"] = {"footprint": {"type": "Polygon", "coordinates": [[[0, 0], [1, 1]]]}}
-    osa.validate(document)

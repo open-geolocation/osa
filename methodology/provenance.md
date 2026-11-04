@@ -23,15 +23,6 @@ An importer matches on `origin.tool` and `origin.local_id` before it creates a r
 
 The document envelope names the tool that wrote the whole document in `producer`. A record's `origin` can name another tool, for example when Vidit exports an event it imported from Azimut.
 
-## Extensions
-
-`extensions` keeps data that one tool holds on a record for itself, such as the layout of a proof composition. Every record type can carry it.
-
-- Each key is a tool's lowercase name, in the same form as `origin.tool`, such as `azimut`.
-- Each value is an object whose content that tool defines.
-- Other tools ignore an extension, and preserve it when they store the record and can keep it.
-- Geometry never goes in an extension. Points, locations and footprints use the OSA fields in [Location and precision](location.md).
-
 ## People
 
 An event credits people in `authors`, each with a `role`: one `owner`, who vouches for the event, and any number of `geolocator`s, who share the credit. A request names who opened it in `requested_by`. The same people are credited for the sources the record cites.

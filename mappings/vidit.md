@@ -32,7 +32,6 @@ This page maps each OSA field to Vidit's read schemas and models. Paths are rela
 | `before_closed_status` | `EventRead.before_closed_status`, `backend/app/schemas/event.py:225` | `requested` leaves the event type: a withdrawn request is a `request` with status `withdrawn`. |
 | `version` | `EventRead.version_no`, `backend/app/schemas/event.py:221` | Same counting. |
 | `origin` | `id` and the event page URL | `local_id` repeats the id. |
-| `extensions.vidit` | `EventRead.detected_from_url` and `detected_via`, `backend/app/schemas/event.py:228` and `:231` | Machine provenance that only Vidit reads. Vidit has nowhere to keep the extensions of other tools, so an import drops them. |
 
 ## Proof text
 
@@ -106,6 +105,7 @@ Vidit has no API token yet, so a tool cannot authenticate an import outside a br
 - **No precision radius or footprint.** `coords` is a bare point, so every export omits `radius_m` and `footprint`, and an import drops them.
 - **No proof points.** Vidit keeps one point per event, so an export writes no `proof.points`, and an import drops them.
 - **No date window.** `occurred_date` is one day, so an export never writes an interval or a qualifier.
+- **Machine provenance.** `EventRead.detected_via` and `detected_from_url`, `backend/app/schemas/event.py:228` and `:231`, have no OSA form.
 - **No proposals.** A request has no answers, and fulfilling it rewrites the same row into a geolocated event.
 - **Conflicts without a Wikidata id.** Manual conflicts, `Other` included, have no Q-id, `backend/app/models/conflict.py:51`.
 - **No licence.** Vidit states no licence on a record, so an export omits `license`.

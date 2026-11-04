@@ -286,10 +286,6 @@
         "local_id": "osa:localId"
       }
     },
-    "extensions": {
-      "@id": "osa:extensions",
-      "@type": "@json"
-    },
     "footprint": {
       "@id": "osa:footprint",
       "@type": "@json"

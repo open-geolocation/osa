@@ -26,7 +26,6 @@ This page maps each OSA field to Azimut's case graph: the proof spec the compose
 | `proof.text` | `toSpec().description`, `frontend/src/lib/composer.js:1320` | Plain text, which is valid Markdown. The export escapes a character that Markdown reads as formatting, such as a `*` or a `#` at the start of a line, with a backslash. |
 | `proof.points[]` | every other entry of `spec.points` | A point with `proposed: true`, `frontend/src/lib/composer.js:640`, takes role `proposed`. Every other point takes role `landmark`. The point's `label` maps to `label`. A proof states at most 15 points, `:604`. |
 | `proof.media[]` | the rendered proof PNG | Hash the PNG with `sha256_file`, `src/azimut/engine/media.py:208`. The text references no image, because the PNG is the whole proof. |
-| `extensions.azimut` | the composition fields of `toSpec()`, `frontend/src/lib/composer.js:1292` | `panels` with their `crop`, `pastes` and `shapes`, `:1370` to `:1397`, plus `azimut_proof` and `layout`. Only Azimut reads them. Points and places never go here: they map to OSA fields. |
 | `confidence` | a `claim` `confidence` on the proof's place, `src/azimut/engine/entities.py:236` | Same four terms. Only when one claim states the geolocation. |
 | `authors[]` | none | A case is one analyst's workspace and names nobody. Azimut connects to no platform account, so it never fills `account`. |
 | `origin` | the proof entity id | `local_id` is the `e_` id. |
@@ -59,6 +58,7 @@ This page maps each OSA field to Azimut's case graph: the proof spec the compose
 - **No authors.** A case names no analyst, so `authors` stays empty.
 - **No graphic flag.** Every exported source has `is_graphic` false.
 - **Verbatim and method.** `place.verbatim` and `place.method`, `src/azimut/engine/entities.py:643` and `:645`, have no OSA field.
+- **Composition.** The composer spec, with its panels, crop, pastes, shapes and layout, stays in Azimut and has no OSA form.
 - **Other files.** A `file` that is neither a PDF nor a saved web page has no OSA form.
 - **No licence.** A case states no licence, so an export omits `license`.
 - **Review status.** Azimut marks tool proposals `suggested`, `docs/ONTOLOGY.md:1267`. OSA has no review status apart from `detected`.

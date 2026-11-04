@@ -52,18 +52,6 @@
       "minLength": 1,
       "maxLength": 255
     },
-    "extensions": {
-      "title": "Extensions",
-      "description": "Data that one tool keeps on a record for itself, keyed by the tool's lowercase name. Other tools ignore it and preserve it when they can.",
-      "type": "object",
-      "propertyNames": {
-        "pattern": "^[a-z][a-z0-9-]{0,63}$"
-      },
-      "additionalProperties": {
-        "type": "object",
-        "additionalProperties": true
-      }
-    },
     "license": {
       "title": "License",
       "description": "The licence of a record's data: its title, location, classification and proof text, never its media. An SPDX license identifier, such as CC0-1.0, or the http or https URL of the licence text.",
