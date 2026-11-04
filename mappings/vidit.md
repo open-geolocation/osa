@@ -1,0 +1,79 @@
+# Vidit mapping
+
+This page maps each OSA field to Vidit's read schemas and models. Paths are relative to the root of the `vidithq/vidit` repository. [`from-vidit-event.json`](../examples/valid/from-vidit-event.json) and [`vidit-request.json`](../examples/valid/vidit-request.json) show the result.
+
+## Document
+
+| OSA | Vidit | Notes |
+|---|---|---|
+| `producer.tool` | none | Always `vidit`. |
+| `producer.version` | `backend/pyproject.toml:3` | The backend version. |
+| `items[]` | `EventRead` rows, `backend/app/schemas/event.py:195` | A `requested` row becomes a `request` item. Every other row becomes an `event` item. |
+
+## Event
+
+| OSA | Vidit | Notes |
+|---|---|---|
+| `id` | `EventRead.id`, `backend/app/schemas/event.py:196` | Vidit ids are UUID v4 already, so OSA keeps them. |
+| `title` | `EventRead.title`, `backend/app/schemas/event.py:197` | 1 to 255 characters, `TITLE_MAX_LENGTH` at `backend/app/models/event.py:73`. |
+| `status` | `EventRead.status`, `backend/app/schemas/event.py:218` | `detected`, `geolocated` and `closed` map one to one. `requested` leaves the event type. |
+| `location` | `EventRead.coords`, `backend/app/schemas/event.py:201` | `{lat, lng}` maps one to one. Vidit stores no radius. |
+| `time[]` | `occurred_date` and `occurred_time`, `backend/app/schemas/event.py:206` and `:208` | One statement with role `occurred`. A date alone gives `YYYY-MM-DD`. A date and a UTC time give `YYYY-MM-DDTHH:MM:00Z`. A time without a date has no OSA form. |
+| `sources[]` | `EventRead.sources`, `backend/app/schemas/event.py:203` | See [Source](#source). |
+| `proof.summary` | `EventRead.proof`, `backend/app/schemas/event.py:205` | Vidit stores sanitized HTML. The export takes its plain-text projection, `sanitize.html_text` at `backend/app/services/sanitize.py:294`. |
+| `proof.media[]` | `media` rows with role `proof`, `backend/app/models/media.py:17` | The `img` sources of the proof body, each with its `sha256`. |
+| `conflicts[]` | `ConflictRead.wikidata_id`, `backend/app/schemas/conflict.py:19` | A conflict without a Wikidata id, such as `Other`, has no OSA form. |
+| `tags[]` | `TagRead.name`, `backend/app/schemas/tag.py:20` | Names, not ids. At most 100 characters, `backend/app/models/tag.py:27`. |
+| `authors[]` role `owner` | `EventRead.owner`, `backend/app/schemas/event.py:232` | `AuthorRef.username`, `backend/app/schemas/user.py:141`. |
+| `authors[]` role `geolocator` | `EventRead.geolocators`, `backend/app/schemas/event.py:236` | Every active geolocator except the owner. |
+| `confidence` | none | Vidit has no confidence field. |
+| `close_reason` | `EventRead.close_reason`, `backend/app/schemas/event.py:223` | At most 2000 characters, `backend/app/schemas/event.py:84`. |
+| `before_closed_status` | `EventRead.before_closed_status`, `backend/app/schemas/event.py:225` | `requested` leaves the event type: a withdrawn request is a `request` with status `withdrawn`. |
+| `version` | `EventRead.version_no`, `backend/app/schemas/event.py:221` | Same counting. |
+| `origin` | `id` and the event page URL | `local_id` repeats the id. |
+
+## Source
+
+| OSA | Vidit | Notes |
+|---|---|---|
+| `id` | `SourceRead.id`, `backend/app/schemas/source.py:143` | |
+| `title` | `SourceRead.title`, `backend/app/schemas/source.py:144` | Vidit writes `""` for no title. The export omits the field instead. |
+| `level` | `SourceRead.level`, `backend/app/schemas/source.py:145` | Same three terms, `backend/app/models/source.py:28`. |
+| `kind` | `SourceRead.kind`, `backend/app/schemas/source.py:146` | Same twelve terms, `backend/app/models/source.py:39`. |
+| `links[]` | `SourceRead.links`, `backend/app/schemas/source.py:151` | 0 to 10, `backend/app/models/source.py:67`. URLs up to 2000 characters, `:69`. |
+| `links[].posted_at` | `SourceLinkRead.posted_at`, `backend/app/schemas/source.py:123` | UTC instant. |
+| `links[].archive` | `SourceLinkRead.archived`, `backend/app/schemas/source.py:125` | `provider` uses the three Vidit terms, `backend/app/models/source.py:61`. |
+| `captured_at` | `SourceRead.captured_at`, `backend/app/schemas/source.py:147` | A UTC instant becomes a timestamp statement with role `observed`. |
+| `capture_position` | `SourceRead.capture_position`, `backend/app/schemas/source.py:148` | |
+| `is_graphic` | `SourceRead.is_graphic`, `backend/app/schemas/source.py:149` | |
+| `media` | `SourceRead.media`, `backend/app/schemas/source.py:154` | `sha256`, `kind` and `original_filename` from `MediaRead`, `backend/app/schemas/media.py:14` to `:18`. `url` is `storage_url`. |
+| `tags[]` | `SourceRead.tags`, `backend/app/schemas/source.py:152` | Names, not ids. |
+| `reliability` | none | Vidit grades no source. |
+| `account` | none | Vidit records no posting account. |
+
+## Request
+
+| OSA | Vidit | Notes |
+|---|---|---|
+| `id`, `title`, `sources[]`, `conflicts[]`, `tags[]` | Same fields on the `requested` `EventRead` row | As for an event. |
+| `question` | `EventRead.proof`, `backend/app/schemas/event.py:205` | The request's proof body, as plain text. Images in that body have no OSA field. |
+| `location_guess` | `EventRead.coords`, `backend/app/schemas/event.py:201` | Optional on a request, `backend/app/models/event.py:263`. |
+| `time[]` | `occurred_date`, `occurred_time` | As for an event. |
+| `status` | `status` and `before_closed_status` | `requested` gives `open`. `closed` with `before_closed_status: requested` gives `withdrawn`. A fulfilled request is a `geolocated` event; its request state is not kept as a separate row. |
+| `requested_by` | `EventRead.requested_by`, `backend/app/schemas/event.py:234` | |
+| `requested_at` | `EventList.requested_at`, `backend/app/schemas/event.py:267` | `EventRead` does not serve it. |
+| `answers[]` | none | Vidit has no proposals yet. |
+| `close_reason` | `EventRead.close_reason`, `backend/app/schemas/event.py:223` | |
+
+## Gaps
+
+- **No confidence, reliability or account.** Vidit grades neither events nor sources and records no posting account.
+- **No precision radius.** `coords` is a bare point, so every export omits `radius_m`.
+- **No date window.** `occurred_date` is one day, so an export never writes an interval or a qualifier.
+- **No proposals.** A request has no answers, and fulfilling it rewrites the same row into a geolocated event.
+- **Conflicts without a Wikidata id.** Manual conflicts, `Other` included, have no Q-id, `backend/app/models/conflict.py:51`.
+- **Proof is HTML.** OSA carries plain text, so headings, emphasis and inline image placement are lost.
+- **No per-record licence.** Nothing states the terms a record or a file is shared under.
+- **No machine provenance field.** `detected_from_url` and `detected_via`, `backend/app/schemas/event.py:228` and `:231`, have no OSA field.
+- **No export or import endpoint.** No route reads or writes OSA documents.
+- **No API token auth.** The API authenticates by session cookie only, `backend/app/dependencies.py:64`, so a tool cannot push a document without a browser session.

@@ -1,0 +1,63 @@
+# Azimut mapping
+
+This page maps each OSA field to Azimut's case graph: the proof spec the composer saves, the `place` the save files, and the media sidecars. Paths are relative to the root of the Azimut repository. [`from-azimut-proof.json`](../examples/valid/from-azimut-proof.json) and [`source-bookmark.json`](../examples/valid/source-bookmark.json) show the result.
+
+## Document
+
+| OSA | Azimut | Notes |
+|---|---|---|
+| `producer.tool` | none | Always `azimut`. |
+| `producer.version` | the package version, `pyproject.toml:9` | Dynamic, read from the tag. |
+| `items[]` | `proof`, `bookmark` and `media` entities | A proof becomes an `event`. A bookmark alone becomes a `source`. Azimut has no request. |
+
+## Event, from a proof
+
+| OSA | Azimut | Notes |
+|---|---|---|
+| `id` | none | Minted at export. Entity ids are `<prefix>_<10 hex>`, `src/azimut/workspace.py:157`, and go to `origin.local_id`. |
+| `title` | `toSpec().title`, `frontend/src/lib/composer.js:1296` | Truncated to 255 characters. |
+| `status` | none | `geolocated` when the proof is saved and meets the floor. A proof always states the analyst's own answer, so it is never `detected`. |
+| `location` | first entry of `spec.points`, `frontend/src/lib/composer.js:665` | The first point is the conclusion. `coords` text is split into `lat` and `lon`. |
+| `location.radius_m` | `place.radius_m`, `src/azimut/engine/entities.py:636` | Azimut floors it at 1 m and caps it at 5,000 km, `:171`. |
+| `time[]` | `toSpec().when` and `whenZone`, `frontend/src/lib/composer.js:1316` and `:1319` | `when` maps to `value`, `whenZone` to `zone`. Role `observed`: `when` is when the material was taken, `src/azimut/engine/entities.py:549`. The grammars match, `src/azimut/engine/temporal.py:98` and `:103`. |
+| `sources[]` | `toSpec().sources` and `material`, `frontend/src/lib/composer.js:1331` and `:1340` | One source per stated address, holding the material file that address brought in. See [Source](#source-from-a-bookmark-and-a-media-sidecar). |
+| `sources[].capture_position` | a point with `pov: true`, `frontend/src/lib/composer.js:670` | The point where the camera stood. |
+| `proof.summary` | `toSpec().description`, `frontend/src/lib/composer.js:1320` | Plain text already. |
+| `proof.media[]` | the exported proof image | Hash the exported PNG with `sha256_file`, `src/azimut/engine/media.py:208`. |
+| `confidence` | a `claim` `confidence` on the proof's place, `src/azimut/engine/entities.py:236` | Same four terms. Only when one claim states the geolocation. |
+| `authors[]` | none | A case is one analyst's workspace and names nobody. |
+| `origin` | the proof entity id | `local_id` is the `e_` id. |
+
+## Source, from a bookmark and a media sidecar
+
+| OSA | Azimut | Notes |
+|---|---|---|
+| `id` | none | Minted at export. |
+| `title` | the entity label | |
+| `level` | none | The analyst chooses it at export. A cited material file defaults to `direct`, a bookmark to `context`. |
+| `kind` | none | `unknown` unless the analyst names it. A bookmark of a news page is `article`. |
+| `links[].url` | the bookmark `url`, or `source.url` in the media sidecar, `src/azimut/engine/media.py:410` | Azimut accepts URLs up to 4000 characters, `src/azimut/api/ingest.py:449`. Longer than 2000 has no OSA form. |
+| `links[].posted_at` | sidecar `source.upload_date`, `src/azimut/engine/media.py:1321` | A `YYYYMMDD` day, not an instant, so the export omits it. |
+| `links[].archive` | bookmark `archive_url`, `src/azimut/engine/entities.py:609` | `provider` is read from the host, `other` when unknown. Azimut records no `archived_at`. |
+| `captured_at` | the media's own dates in the temporal projection | Only when the file states one. |
+| `media.sha256` | sidecar `sha256`, `src/azimut/engine/media.py:407` | Same digest as Vidit. |
+| `media.kind` | sidecar `kind`, `src/azimut/engine/media.py:216` | `image` and `video` map one to one. `audio` and `file` have no OSA form. |
+| `media.filename` | sidecar `filename`, `src/azimut/engine/media.py:404` | |
+| `reliability` | bookmark or account `reliability`, `src/azimut/engine/entities.py:612` and `:484` | Same A to E letters, `:205`. The bookmark's grade wins when both exist. |
+| `account` | the `account` entity linked by `posted`, `src/azimut/engine/entities.py:469` | Its label is `handle`, with `platform` and `url`, `:477` and `:478`. |
+| `is_graphic` | none | Azimut has no graphic flag. |
+| `origin` | the bookmark or media entity id | |
+
+## Gaps
+
+- **No request.** Azimut has no record for an open call to geolocate, and no answers.
+- **No conflicts or tags on a proof.** The export cannot fill `conflicts` or `tags`.
+- **No source level or kind.** A cited file or page carries neither, so an analyst or a default supplies them at export.
+- **No authors.** A case names no analyst, so `authors` stays empty.
+- **No graphic flag.** Every exported source has `is_graphic` false.
+- **Several points per proof.** A proof states up to 15 points, `src/azimut/engine/satellite.py:702`. OSA keeps the first as `location` and the first `pov` point as `capture_position`. The others have no field.
+- **Footprints.** `place.footprint`, `src/azimut/engine/entities.py:641`, is a GeoJSON polygon. OSA carries only a point and a radius.
+- **Verbatim and method.** `place.verbatim` and `place.method`, `src/azimut/engine/entities.py:643` and `:645`, have no OSA field.
+- **Audio and other files.** Media kinds `audio` and `file` have no OSA form.
+- **Review status.** Azimut marks tool proposals `suggested`, `docs/ONTOLOGY.md:1267`. OSA has no review status apart from `detected`.
+- **No JSON export.** Azimut exports case bundles, `src/azimut/engine/bundles.py:1`, and no OSA document.
