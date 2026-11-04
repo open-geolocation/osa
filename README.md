@@ -17,7 +17,7 @@ flowchart LR
   end
 
   schemas["`**schemas/**
-  JSON Schema 2020-12: document, event, source, request, media, and the publishable profile`"]:::layer
+  JSON Schema 2020-12: required and optional fields of the document, event, source, request and media, and the publishable profile`"]:::layer
   vocab["`**vocab/**
   controlled vocabularies and the JSON-LD context`"]:::layer
   method["`**methodology/**
@@ -53,6 +53,16 @@ flowchart LR
 - **Methodology** in [`methodology/`](methodology) states the rules a record follows and why: the [evidence floor](methodology/evidence-floor.md), [sources](methodology/sources.md), the [proof](methodology/proof.md), [time statements](methodology/time-statements.md), [location and precision](methodology/location.md) and [provenance](methodology/provenance.md).
 
 [`mappings/`](mappings) maps each OSA field to [Vidit](mappings/vidit.md) and [Azimut](mappings/azimut.md), and lists what each tool lacks.
+
+## Required and optional fields
+
+A document holds only OSA fields. The schemas close every record, so a field that OSA does not define fails validation.
+
+- **Required fields** are the minimum every tool reads and writes. They are the `required` lists in the schemas.
+- **Optional fields** are fields the consuming tools agreed on, such as `conflicts`, `tags`, `confidence`, `radius_m`, `footprint`, `license` and `account`. A tool that does not use an optional field ignores it and keeps it when it can.
+- **A new field** enters OSA after the tools that consume OSA agree on it, through an issue in this repository. Until then, the field stays inside the tool and out of OSA documents.
+
+Profiles are separate from fields. `core` checks the shape of every document. `publishable` makes some optional fields required at publication, as the [evidence floor](methodology/evidence-floor.md) states. A platform's own publication rules, such as a required conflict, live in that platform's API and are not part of OSA.
 
 ## Validate a document
 
