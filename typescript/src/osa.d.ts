@@ -17,6 +17,32 @@ export type Title = string;
  */
 export type EventStatus = "detected" | "geolocated" | "closed";
 /**
+ * Latitude in WGS84 decimal degrees, from -90 to 90 inclusive.
+ */
+export type Latitude = number;
+/**
+ * Longitude in WGS84 decimal degrees, from -180 to 180 inclusive.
+ */
+export type Longitude = number;
+/**
+ * A GeoJSON Polygon or MultiPolygon of at most 4096 positions in all. The osa validator checks the total.
+ */
+export type Footprint = Polygon | MultiPolygon;
+/**
+ * A closed ring of at least four positions, whose last position repeats the first. The osa validator checks the closure.
+ *
+ * @minItems 4
+ * @maxItems 4096
+ */
+export type LinearRing = [Position, Position, Position, Position, ...Position[]];
+/**
+ * One GeoJSON position: longitude first, then latitude, the reverse of the lat and lng fields.
+ *
+ * @minItems 2
+ * @maxItems 2
+ */
+export type Position = [Longitude, Latitude];
+/**
  * Which question a time statement answers. The same instant can mean different things, and the role keeps them apart. Terms and definitions: vocab/time-role.json.
  */
 export type TimeRole = "occurred" | "observed" | "valid";
@@ -64,6 +90,10 @@ export type Reliability = "A" | "B" | "C" | "D" | "E";
  * A free-text label of 1 to 100 characters.
  */
 export type Tag = string;
+/**
+ * What a point in a proof stands for. The conclusion is the event's location and the camera is the source's capture position, so neither is a role. Terms and definitions: vocab/point-role.json.
+ */
+export type PointRole = "landmark" | "proposed";
 /**
  * A Wikidata item id, such as Q12345.
  */
@@ -175,21 +205,46 @@ export interface Event {
   extensions?: Extensions;
 }
 /**
- * One WGS84 point in decimal degrees, with an optional precision radius.
+ * One WGS84 point in decimal degrees, with an optional precision radius and an optional footprint. An event's location, a source's capture position and a request's location guess share it (methodology/location.md).
  */
 export interface Location {
+  lat: Latitude;
+  lng: Longitude;
   /**
-   * Latitude in decimal degrees, from -90 to 90 inclusive.
-   */
-  lat: number;
-  /**
-   * Longitude in decimal degrees, from -180 to 180 inclusive.
-   */
-  lng: number;
-  /**
-   * Radius in metres of the smallest circle that contains the whole location. Absent means the precision is not stated.
+   * Radius in metres of the smallest circle around the point that contains the whole location. Absent means the precision is not stated.
    */
   radius_m?: number;
+  footprint?: Footprint;
+}
+/**
+ * A GeoJSON Polygon (RFC 7946).
+ */
+export interface Polygon {
+  /**
+   * The GeoJSON geometry type.
+   */
+  type: "Polygon";
+  /**
+   * The exterior ring first, then any holes.
+   *
+   * @minItems 1
+   */
+  coordinates: [LinearRing, ...LinearRing[]];
+}
+/**
+ * A GeoJSON MultiPolygon (RFC 7946).
+ */
+export interface MultiPolygon {
+  /**
+   * The GeoJSON geometry type.
+   */
+  type: "MultiPolygon";
+  /**
+   * The polygons, each with its exterior ring first, then any holes.
+   *
+   * @minItems 1
+   */
+  coordinates: [[LinearRing, ...LinearRing[]], ...[LinearRing, ...LinearRing[]][]];
 }
 /**
  * A statement of when something happened, was observed or held, in the OSA time profile (methodology/time-statements.md).
@@ -330,6 +385,24 @@ export interface Proof {
    * @maxItems 100
    */
   media?: Media[];
+  /**
+   * Other places the proof shows. The conclusion stays in the event's location, and the camera in the source's capture position.
+   *
+   * @maxItems 100
+   */
+  points?: ProofPoint[];
+}
+/**
+ * One place a proof shows, apart from the conclusion and the camera position.
+ */
+export interface ProofPoint {
+  lat: Latitude;
+  lng: Longitude;
+  role: PointRole;
+  /**
+   * A short name for the point, such as the landmark it marks.
+   */
+  label?: string;
 }
 /**
  * A person credited on an event, with what they did.

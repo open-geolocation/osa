@@ -17,12 +17,14 @@ This page maps each OSA field to Azimut's case graph: the proof spec the compose
 | `id` | none | Minted at export. Entity ids are `<prefix>_<10 hex>`, `src/azimut/workspace.py:157`, and go to `origin.local_id`. |
 | `title` | `toSpec().title`, `frontend/src/lib/composer.js:1296` | Truncated to 255 characters. |
 | `status` | none | `geolocated` when the proof is saved. The export checks the `publishable` profile and lists what the proof still misses. A proof always states the analyst's own answer, so it is never `detected`. |
-| `location` | first entry of `spec.points`, `frontend/src/lib/composer.js:665` | The first point is the conclusion. `coords` text is split into `lat` and `lon`. |
+| `location` | first entry of `spec.points`, `specPoints` at `frontend/src/lib/composer.js:631` | The first point is the conclusion. Its `coords` text is split into `lat` and `lng`. |
 | `location.radius_m` | `place.radius_m`, `src/azimut/engine/entities.py:636` | Azimut floors it at 1 m and caps it at 5,000 km, `:171`. |
+| `location.footprint` | `place.footprint`, `src/azimut/engine/entities.py:641` | The same GeoJSON `Polygon` or `MultiPolygon`, with the same cap of 4,096 positions, `:174`. Azimut holds a radius or a footprint, never both, `:1030`, and requires the footprint to contain the point, `:1042`. OSA requires neither, so a document can carry both where Azimut holds one. |
 | `time[]` | `toSpec().when` and `whenZone`, `frontend/src/lib/composer.js:1316` and `:1319` | `when` maps to `value`, `whenZone` to `zone`. Role `observed`: `when` is when the material was taken, `src/azimut/engine/entities.py:549`. The grammars match, `src/azimut/engine/temporal.py:98` and `:103`. |
 | `sources[]` | `toSpec().sources` and `material`, `frontend/src/lib/composer.js:1331` and `:1340` | One source per stated address, holding the material file that address brought in. See [Source](#source-from-a-bookmark-and-a-media-sidecar). |
-| `sources[].capture_position` | a point with `pov: true`, `frontend/src/lib/composer.js:670` | The point where the camera stood. |
+| `sources[].capture_position` | the point with `pov: true`, `frontend/src/lib/composer.js:651` | The point where the camera stood, on the source that holds the filmed material. When the first point carries `pov`, it gives both `location` and `capture_position`. |
 | `proof.text` | `toSpec().description`, `frontend/src/lib/composer.js:1320` | Plain text, which is valid Markdown. The export escapes a character that Markdown reads as formatting, such as a `*` or a `#` at the start of a line, with a backslash. |
+| `proof.points[]` | every other entry of `spec.points` | A point with `proposed: true`, `frontend/src/lib/composer.js:640`, takes role `proposed`. Every other point takes role `landmark`. The point's `label` maps to `label`. A proof states at most 15 points, `:604`. |
 | `proof.media[]` | the rendered proof PNG | Hash the PNG with `sha256_file`, `src/azimut/engine/media.py:208`. The text references no image, because the PNG is the whole proof. |
 | `extensions.azimut` | the composition fields of `toSpec()`, `frontend/src/lib/composer.js:1292` | `panels` with their `crop`, `pastes` and `shapes`, `:1370` to `:1397`, plus `azimut_proof` and `layout`. Only Azimut reads them. Points and places never go here: they map to OSA fields. |
 | `confidence` | a `claim` `confidence` on the proof's place, `src/azimut/engine/entities.py:236` | Same four terms. Only when one claim states the geolocation. |
@@ -56,8 +58,6 @@ This page maps each OSA field to Azimut's case graph: the proof spec the compose
 - **No source level or kind.** A cited file or page carries neither, so an analyst or a default supplies them at export.
 - **No authors.** A case names no analyst, so `authors` stays empty.
 - **No graphic flag.** Every exported source has `is_graphic` false.
-- **Several points per proof.** A proof states up to 15 points, `src/azimut/engine/satellite.py:702`. OSA keeps the first as `location` and the first `pov` point as `capture_position`. The others have no field.
-- **Footprints.** `place.footprint`, `src/azimut/engine/entities.py:641`, is a GeoJSON polygon. OSA carries only a point and a radius.
 - **Verbatim and method.** `place.verbatim` and `place.method`, `src/azimut/engine/entities.py:643` and `:645`, have no OSA field.
 - **Audio and other files.** Media kinds `audio` and `file` have no OSA form.
 - **Review status.** Azimut marks tool proposals `suggested`, `docs/ONTOLOGY.md:1267`. OSA has no review status apart from `detected`.

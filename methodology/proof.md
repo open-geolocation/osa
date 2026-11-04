@@ -1,6 +1,6 @@
 # Proof
 
-An event's `proof` holds the authors' reasoning and the images that show the match. `proof.text` is the reasoning, and `proof.media` lists the images.
+An event's `proof` holds the authors' reasoning and the images that show the match. `proof.text` is the reasoning, `proof.media` lists the images, and `proof.points` lists the other places the proof shows, as [Location and precision](location.md#proof-points) describes.
 
 ## Text
 

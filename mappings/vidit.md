@@ -17,7 +17,7 @@ This page maps each OSA field to Vidit's read schemas and models. Paths are rela
 | `id` | `EventRead.id`, `backend/app/schemas/event.py:196` | Vidit ids are UUID v4 already, so OSA keeps them. |
 | `title` | `EventRead.title`, `backend/app/schemas/event.py:197` | 1 to 255 characters, `TITLE_MAX_LENGTH` at `backend/app/models/event.py:73`. |
 | `status` | `EventRead.status`, `backend/app/schemas/event.py:218` | `detected`, `geolocated` and `closed` map one to one. `requested` leaves the event type. |
-| `location` | `EventRead.coords`, `backend/app/schemas/event.py:201` | `{lat, lng}` maps one to one. Vidit stores no radius. |
+| `location` | `EventRead.coords`, `backend/app/schemas/event.py:201` | `{lat, lng}` maps one to one. Vidit stores no radius and no footprint. |
 | `time[]` | `occurred_date` and `occurred_time`, `backend/app/schemas/event.py:206` and `:208` | One statement with role `occurred`. A date alone gives `YYYY-MM-DD`. A date and a UTC time give `YYYY-MM-DDTHH:MM:00Z`. A time without a date has no OSA form. |
 | `sources[]` | `EventRead.sources`, `backend/app/schemas/event.py:203` | See [Source](#source). |
 | `proof.text` | `EventRead.proof`, `backend/app/schemas/event.py:205` | Vidit stores sanitized HTML. The export converts it to Markdown tag by tag, see [Proof text](#proof-text). Both cap the body at 200,000 characters, `_MAX_LENGTH` at `backend/app/services/sanitize.py:54`. |
@@ -103,7 +103,8 @@ Vidit has no API token yet, so a tool cannot authenticate an import outside a br
 ## Gaps
 
 - **No confidence, reliability or account.** Vidit grades neither events nor sources and records no posting account.
-- **No precision radius.** `coords` is a bare point, so every export omits `radius_m`.
+- **No precision radius or footprint.** `coords` is a bare point, so every export omits `radius_m` and `footprint`, and an import drops them.
+- **No proof points.** Vidit keeps one point per event, so an export writes no `proof.points`, and an import drops them.
 - **No date window.** `occurred_date` is one day, so an export never writes an interval or a qualifier.
 - **No proposals.** A request has no answers, and fulfilling it rewrites the same row into a geolocated event.
 - **Conflicts without a Wikidata id.** Manual conflicts, `Other` included, have no Q-id, `backend/app/models/conflict.py:51`.

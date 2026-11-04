@@ -124,6 +124,15 @@
         "image",
         "video"
       ]
+    },
+    "point_role": {
+      "title": "PointRole",
+      "description": "What a point in a proof stands for. The conclusion is the event's location and the camera is the source's capture position, so neither is a role. Terms and definitions: vocab/point-role.json.",
+      "type": "string",
+      "enum": [
+        "landmark",
+        "proposed"
+      ]
     }
   }
 }

@@ -14,7 +14,33 @@
       "location": {
         "lat": 47.83911,
         "lng": 35.16277,
-        "radius_m": 25
+        "footprint": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                35.1624,
+                47.8388
+              ],
+              [
+                35.1632,
+                47.8388
+              ],
+              [
+                35.1632,
+                47.8394
+              ],
+              [
+                35.1624,
+                47.8394
+              ],
+              [
+                35.1624,
+                47.8388
+              ]
+            ]
+          ]
+        }
       },
       "time": [
         {
@@ -66,6 +92,20 @@
             "kind": "image",
             "filename": "Checkpoint by the grain elevator.png",
             "mime": "image/png"
+          }
+        ],
+        "points": [
+          {
+            "lat": 47.83958,
+            "lng": 35.16341,
+            "role": "landmark",
+            "label": "Grain elevator"
+          },
+          {
+            "lat": 47.83702,
+            "lng": 35.15876,
+            "role": "proposed",
+            "label": "Second checkpoint, south road"
           }
         ]
       },

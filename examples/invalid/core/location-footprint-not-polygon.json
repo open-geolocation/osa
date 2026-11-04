@@ -1,0 +1,173 @@
+{
+  "osa_version": "0.1.0",
+  "producer": {
+    "tool": "azimut",
+    "version": "0.3.2"
+  },
+  "created_at": "2026-11-03T18:40:00Z",
+  "items": [
+    {
+      "type": "event",
+      "id": "cf5e73e4-7046-4900-bbeb-80595f4ee8e4",
+      "title": "Checkpoint by the grain elevator",
+      "status": "geolocated",
+      "location": {
+        "lat": 47.83911,
+        "lng": 35.16277,
+        "footprint": {
+          "type": "Point",
+          "coordinates": [
+            35.16277,
+            47.83911
+          ]
+        }
+      },
+      "time": [
+        {
+          "value": "2026-09-02~",
+          "zone": "Europe/Kyiv",
+          "role": "observed"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source",
+          "id": "d0ab602d-b047-45b3-86d9-58242d4b4698",
+          "title": "Clip from the posting channel",
+          "level": "direct",
+          "kind": "unknown",
+          "links": [
+            {
+              "url": "https://t.me/example_city_watch/9912"
+            }
+          ],
+          "capture_position": {
+            "lat": 47.83874,
+            "lng": 35.1619
+          },
+          "media": {
+            "sha256": "eea8cdf89ee21362f58fe9f85925cd2bf1850b5a3c58edaf5c34af82514eb361",
+            "kind": "video",
+            "filename": "checkpoint_clip.mp4",
+            "mime": "video/mp4"
+          },
+          "reliability": "C",
+          "account": {
+            "handle": "example_city_watch",
+            "platform": "telegram",
+            "url": "https://t.me/example_city_watch"
+          },
+          "origin": {
+            "tool": "azimut",
+            "version": "0.3.2",
+            "local_id": "e_7c41d09a2b"
+          }
+        }
+      ],
+      "proof": {
+        "text": "Elevator silhouette and the overpass railing match the frame at 0:12. The camera stood on the overpass.",
+        "media": [
+          {
+            "sha256": "07df63ef1424bc98b26a5628a8aca470ec7668059a35354d7c1a2340f6f7bc42",
+            "kind": "image",
+            "filename": "Checkpoint by the grain elevator.png",
+            "mime": "image/png"
+          }
+        ],
+        "points": [
+          {
+            "lat": 47.83958,
+            "lng": 35.16341,
+            "role": "landmark",
+            "label": "Grain elevator"
+          },
+          {
+            "lat": 47.83702,
+            "lng": 35.15876,
+            "role": "proposed",
+            "label": "Second checkpoint, south road"
+          }
+        ]
+      },
+      "confidence": "probable",
+      "origin": {
+        "tool": "azimut",
+        "version": "0.3.2",
+        "local_id": "e_3f9a1c07b2"
+      },
+      "extensions": {
+        "azimut": {
+          "azimut_proof": 1,
+          "layout": "grid",
+          "panels": [
+            {
+              "id": "p1",
+              "src": "media/checkpoint_clip_0012.png",
+              "caption": "Frame at 0:12",
+              "row": 0,
+              "scale": 1,
+              "natural": [
+                1280,
+                720
+              ],
+              "crop": {
+                "x": 160,
+                "y": 40,
+                "w": 960,
+                "h": 640
+              }
+            },
+            {
+              "id": "p2",
+              "src": "captures/esri_20260904.png",
+              "caption": "Satellite, 4 September",
+              "row": 0,
+              "scale": 1,
+              "natural": [
+                1024,
+                1024
+              ]
+            }
+          ],
+          "pastes": [
+            {
+              "id": "a1",
+              "asset": "assets/overpass_detail.png",
+              "natural": [
+                400,
+                300
+              ],
+              "x": 880,
+              "y": 520,
+              "scale": 0.5
+            }
+          ],
+          "shapes": [
+            {
+              "id": "s1",
+              "kind": "arrow",
+              "panel": "p1",
+              "color": "#ffd400",
+              "points": [
+                210,
+                120,
+                340,
+                260
+              ]
+            },
+            {
+              "id": "s2",
+              "kind": "rect",
+              "panel": "p2",
+              "color": "#ffd400",
+              "x": 470,
+              "y": 468,
+              "w": 84,
+              "h": 60
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

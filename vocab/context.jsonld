@@ -181,7 +181,21 @@
     "proof": {
       "@id": "osa:proof",
       "@context": {
-        "text": "osa:proofText"
+        "text": "osa:proofText",
+        "points": {
+          "@id": "osa:proofPoint",
+          "@container": "@set",
+          "@context": {
+            "role": {
+              "@id": "osa:pointRole",
+              "@type": "@vocab",
+              "@context": {
+                "@vocab": "https://osa.vidit.app/vocab/v0/point-role#"
+              }
+            },
+            "label": "osa:pointLabel"
+          }
+        }
       }
     },
     "conflicts": {
@@ -274,6 +288,10 @@
     },
     "extensions": {
       "@id": "osa:extensions",
+      "@type": "@json"
+    },
+    "footprint": {
+      "@id": "osa:footprint",
       "@type": "@json"
     }
   }

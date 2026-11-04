@@ -211,25 +211,95 @@ class MediaKind(RootModel[Literal["image", "video"]]):
     """
 
 
-class Location(BaseModel):
+class PointRole(RootModel[Literal["landmark", "proposed"]]):
+    root: Annotated[Literal["landmark", "proposed"], Field(title="PointRole")]
     """
-    One WGS84 point in decimal degrees, with an optional precision radius.
+    What a point in a proof stands for. The conclusion is the event's location and the camera is the source's capture position, so neither is a role. Terms and definitions: vocab/point-role.json.
+    """
+
+
+class Latitude(RootModel[float]):
+    root: Annotated[float, Field(ge=-90.0, le=90.0, title="Latitude")]
+    """
+    Latitude in WGS84 decimal degrees, from -90 to 90 inclusive.
+    """
+
+
+class Longitude(RootModel[float]):
+    root: Annotated[float, Field(ge=-180.0, le=180.0, title="Longitude")]
+    """
+    Longitude in WGS84 decimal degrees, from -180 to 180 inclusive.
+    """
+
+
+class Position(RootModel[tuple[Longitude, Latitude]]):
+    """
+    One GeoJSON position: longitude first, then latitude, the reverse of the lat and lng fields.
+    """
+
+    root: Annotated[tuple[Longitude, Latitude], Field(title="Position")]
+    """
+    One GeoJSON position: longitude first, then latitude, the reverse of the lat and lng fields.
+    """
+
+
+class LinearRing(RootModel[list[Position]]):
+    """
+    A closed ring of at least four positions, whose last position repeats the first. The osa validator checks the closure.
+    """
+
+    root: Annotated[
+        list[Position], Field(max_length=4096, min_length=4, title="LinearRing")
+    ]
+    """
+    A closed ring of at least four positions, whose last position repeats the first. The osa validator checks the closure.
+    """
+
+
+class Polygon(BaseModel):
+    """
+    A GeoJSON Polygon (RFC 7946).
     """
 
     model_config = ConfigDict(
         extra="forbid",
     )
-    lat: Annotated[float, Field(ge=-90.0, le=90.0)]
+    type: Literal["Polygon"]
     """
-    Latitude in decimal degrees, from -90 to 90 inclusive.
+    The GeoJSON geometry type.
     """
-    lng: Annotated[float, Field(ge=-180.0, le=180.0)]
+    coordinates: Annotated[list[LinearRing], Field(min_length=1)]
     """
-    Longitude in decimal degrees, from -180 to 180 inclusive.
+    The exterior ring first, then any holes.
     """
-    radius_m: Annotated[float | None, Field(gt=0.0, le=5000000.0)] = None
+
+
+class Coordinate(RootModel[list[LinearRing]]):
+    root: Annotated[list[LinearRing], Field(min_length=1)]
+
+
+class MultiPolygon(BaseModel):
     """
-    Radius in metres of the smallest circle that contains the whole location. Absent means the precision is not stated.
+    A GeoJSON MultiPolygon (RFC 7946).
+    """
+
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    type: Literal["MultiPolygon"]
+    """
+    The GeoJSON geometry type.
+    """
+    coordinates: Annotated[list[Coordinate], Field(min_length=1)]
+    """
+    The polygons, each with its exterior ring first, then any holes.
+    """
+
+
+class Footprint(RootModel[Polygon | MultiPolygon]):
+    root: Annotated[Polygon | MultiPolygon, Field(title="Footprint")]
+    """
+    A GeoJSON Polygon or MultiPolygon of at most 4096 positions in all. The osa validator checks the total.
     """
 
 
@@ -389,26 +459,29 @@ class PlatformAccount(BaseModel):
     """
 
 
-class Proof(BaseModel):
+class ProofPoint(BaseModel):
     """
-    The reasoning that ties the sources to the place, and the images that show it.
+    One place a proof shows, apart from the conclusion and the camera position.
     """
 
     model_config = ConfigDict(
         extra="forbid",
     )
-    text: Annotated[
-        str | None,
-        Field(
-            json_schema_extra={"contentMediaType": "text/markdown"}, max_length=200000
-        ),
-    ] = None
+    lat: Latitude
     """
-    The reasoning in Markdown: CommonMark with GFM strikethrough, and no raw HTML, which a renderer shows as text. An image is written ![alt](osa:media/<sha256>), and every digest the text references appears in media.
+    Latitude of the point.
     """
-    media: Annotated[list[Media] | None, Field(max_length=100)] = None
+    lng: Longitude
     """
-    The proof images, such as annotated matches against satellite imagery. The text places them by digest.
+    Longitude of the point.
+    """
+    role: PointRole
+    """
+    What the point stands for.
+    """
+    label: Annotated[str | None, Field(max_length=200, min_length=1)] = None
+    """
+    A short name for the point, such as the landmark it marks.
     """
 
 
@@ -445,6 +518,32 @@ class Producer(BaseModel):
     version: Annotated[str, Field(max_length=64, min_length=1)]
     """
     The tool's version.
+    """
+
+
+class Location(BaseModel):
+    """
+    One WGS84 point in decimal degrees, with an optional precision radius and an optional footprint. An event's location, a source's capture position and a request's location guess share it (methodology/location.md).
+    """
+
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    lat: Latitude
+    """
+    Latitude of the point. For an event, the point is the conclusion.
+    """
+    lng: Longitude
+    """
+    Longitude of the point.
+    """
+    radius_m: Annotated[float | None, Field(gt=0.0, le=5000000.0)] = None
+    """
+    Radius in metres of the smallest circle around the point that contains the whole location. Absent means the precision is not stated.
+    """
+    footprint: Footprint | None = None
+    """
+    The area of the location, for a place a circle describes badly.
     """
 
 
@@ -515,6 +614,33 @@ class Agent(BaseModel):
     account: PlatformAccount | None = None
     """
     The person's account on the platform that hosts the record. A receiving platform never grants credit from it.
+    """
+
+
+class Proof(BaseModel):
+    """
+    The reasoning that ties the sources to the place, and the images that show it.
+    """
+
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    text: Annotated[
+        str | None,
+        Field(
+            json_schema_extra={"contentMediaType": "text/markdown"}, max_length=200000
+        ),
+    ] = None
+    """
+    The reasoning in Markdown: CommonMark with GFM strikethrough, and no raw HTML, which a renderer shows as text. An image is written ![alt](osa:media/<sha256>), and every digest the text references appears in media.
+    """
+    media: Annotated[list[Media] | None, Field(max_length=100)] = None
+    """
+    The proof images, such as annotated matches against satellite imagery. The text places them by digest.
+    """
+    points: Annotated[list[ProofPoint] | None, Field(max_length=100)] = None
+    """
+    Other places the proof shows. The conclusion stays in the event's location, and the camera in the source's capture position.
     """
 
 
@@ -688,7 +814,7 @@ class Event(BaseModel):
     """
     location: Location | None = None
     """
-    What the media shows: the point of the act. The publishable profile requires it on a geolocated event.
+    The conclusion: the point of the act the media shows, not where the camera stood. The publishable profile requires it on a geolocated event.
     """
     time: Annotated[list[TimeStatement] | None, Field(max_length=10)] = None
     """

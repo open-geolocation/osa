@@ -18,6 +18,12 @@ function prepare(node, isPropertyMap = false) {
   if (!isPropertyMap) {
     if ("$ref" in node) delete node.description;
     for (const key of VALIDATION_ONLY) delete node[key];
+    // json2ts reads tuples in the draft-07 form only.
+    if ("prefixItems" in node) {
+      node.items = node.prefixItems;
+      node.additionalItems = false;
+      delete node.prefixItems;
+    }
   }
   for (const [key, value] of Object.entries(node)) {
     prepare(value, !isPropertyMap && (key === "properties" || key === "$defs"));
