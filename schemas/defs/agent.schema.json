@@ -71,7 +71,7 @@
       "properties": {
         "instance": {
           "$ref": "common.schema.json#/$defs/url",
-          "description": "The base URL of the platform instance, such as https://vidit.example."
+          "description": "The base URL of the platform instance, such as https://platform.example."
         },
         "id": {
           "description": "The account's id on that instance, in the instance's own format.",

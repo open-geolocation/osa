@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://osa.vidit.app/schemas/v0/defs/location.schema.json",
   "title": "Location",
-  "description": "One WGS84 point in decimal degrees, with an optional precision radius and an optional footprint. An event's location, a source's capture position and a request's location guess share it (methodology/location.md).",
+  "description": "One WGS84 point in decimal degrees, with an optional precision radius and an optional footprint. An event's location, a source's capture position and a request's location guess share it.",
   "type": "object",
   "additionalProperties": false,
   "required": [

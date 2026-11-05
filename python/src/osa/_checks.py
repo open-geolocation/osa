@@ -1,4 +1,4 @@
-"""Rules that JSON Schema cannot express, run under every profile."""
+"""Shape rules that JSON Schema cannot express."""
 
 from __future__ import annotations
 

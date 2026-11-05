@@ -52,7 +52,7 @@
             "sha256": "1fc93077771b1cef6084bae7dfaa564828584376a068cbec1602623613c07e03",
             "kind": "video",
             "filename": "strike_angle1.mp4",
-            "url": "https://media.vidit.example/sources/strike_angle1.mp4"
+            "url": "https://media.platform.example/sources/strike_angle1.mp4"
           },
           "tags": [
             "fpv"
@@ -204,7 +204,7 @@
             "sha256": "c0f6cc1bd17a291e074dc769691af44e8a9e28913b507306affc8c2a9a5b9fd5",
             "kind": "image",
             "filename": "proof_roofline.jpg",
-            "url": "https://media.vidit.example/proof/proof_roofline.jpg"
+            "url": "https://media.platform.example/proof/proof_roofline.jpg"
           }
         ]
       },
@@ -219,12 +219,12 @@
         {
           "name": "kestrel_geo",
           "role": "owner",
-          "url": "https://vidit.example/u/kestrel_geo"
+          "url": "https://platform.example/u/kestrel_geo"
         },
         {
           "name": "northfield_osint",
           "role": "geolocator",
-          "url": "https://vidit.example/u/northfield_osint"
+          "url": "https://platform.example/u/northfield_osint"
         }
       ],
       "version": 2,
@@ -232,7 +232,7 @@
         "tool": "vidit",
         "version": "0.8.0",
         "local_id": "ebcdb218-c657-454e-97fc-5b1782592f2e",
-        "url": "https://vidit.example/events/ebcdb218-c657-454e-97fc-5b1782592f2e"
+        "url": "https://platform.example/events/ebcdb218-c657-454e-97fc-5b1782592f2e"
       }
     }
   ]

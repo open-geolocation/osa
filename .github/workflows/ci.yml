@@ -23,5 +23,5 @@ jobs:
         run: |
           cd python && uv sync --frozen
           cd ../typescript && npm ci
-      - name: Drift check, examples, vocabularies and models
+      - name: Drift check, examples and models
         run: make check

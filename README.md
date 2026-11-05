@@ -1,121 +1,113 @@
 # OSA
 
-OSA holds the shared formats for open-source geolocation evidence. Vidit and Azimut read and write the same records through it: **events**, **sources** and **requests**.
+OSA defines the data formats that tools use to exchange open-source geolocation evidence. A tool writes its records into an OSA document, and another tool reads them back. OSA holds JSON Schemas, bindings generated from them, example documents and a validator.
 
 ```mermaid
 flowchart LR
-  classDef layer fill:#0f7b7a,stroke:#083f3e,stroke-width:3px,color:#ffffff
-  classDef artifact fill:#e3f2f1,stroke:#0f7b7a,color:#0b5c5b
-  classDef consumer fill:#eef1fb,stroke:#4a5fa5,color:#33417a
+  classDef envelope fill:#0f7b7a,stroke:#083f3e,stroke-width:3px,color:#ffffff
+  classDef item fill:#e3f2f1,stroke:#0f7b7a,color:#0b5c5b
+  classDef reference fill:#eef1fb,stroke:#4a5fa5,color:#33417a
 
   subgraph legend [Legend]
     direction LR
-    l1["`an OSA layer`"]:::layer
-    l2["`what the layer ships`"]:::artifact
-    l3["`a tool that consumes OSA`"]:::consumer
+    l1["`the document`"]:::envelope
+    l2["`an item type`"]:::item
+    l3["`a reference inside an item`"]:::reference
     l1 ~~~ l2 ~~~ l3
   end
 
-  schemas["`**schemas/**
-  JSON Schema 2020-12: required and optional fields of the document, event, source, request and media, and the publishable profile`"]:::layer
-  vocab["`**vocab/**
-  controlled vocabularies and the JSON-LD context`"]:::layer
-  method["`**methodology/**
-  evidence floor, levels, time, location, provenance`"]:::layer
+  document["`**document**
+  osa_version, producer, created_at, items`"]:::envelope
+  event["`**event**
+  a geolocated act`"]:::item
+  source["`**source**
+  a citation of one artefact`"]:::item
+  request["`**request**
+  a call to geolocate footage`"]:::item
+  media["`**media**
+  a file named by its SHA-256`"]:::reference
 
-  examples["`**examples/**
-  valid and invalid documents`"]:::artifact
-  python["`**python/** osa
-  validate(profile) and generated Pydantic models`"]:::artifact
-  ts["`**typescript/** @vidithq/osa
-  generated types`"]:::artifact
-
-  vidit["`**Vidit**
-  web archive of geolocated events`"]:::consumer
-  azimut["`**Azimut**
-  local OSINT workspace`"]:::consumer
-
-  vocab -->|enum values| schemas
-  method -->|rules the schemas enforce| schemas
-  schemas --> examples
-  schemas --> python
-  schemas --> ts
-  python --> vidit
-  python --> azimut
-  ts --> vidit
-  ts --> azimut
+  document -->|items| event
+  document -->|items| source
+  document -->|items| request
+  event -->|sources| source
+  request -->|sources| source
+  request -->|answers| event
+  event -->|proof.media| media
+  source -->|media| media
 ```
 
-## Layers
+## Documents and items
 
-- **Schemas** in [`schemas/`](schemas) are the single source of truth for the format. [`document.schema.json`](schemas/document.schema.json) is the envelope: `osa_version`, `producer`, `created_at` and `items`, a list of typed records. Each record type has its own schema, and shared shapes live in [`schemas/defs/`](schemas/defs). [`schemas/profiles/`](schemas/profiles) holds the `publishable` profile, which adds the evidence floor to the document schema.
-- **Vocabularies** in [`vocab/`](vocab) give every controlled value an `id`, a `label` and a `definition`, one file per vocabulary. Each schema enum mirrors one vocabulary, and a test keeps them equal. [`context.jsonld`](vocab/context.jsonld) maps OSA terms to linked-data IRIs.
-- **Methodology** in [`methodology/`](methodology) states the rules a record follows and why: the [evidence floor](methodology/evidence-floor.md), [sources](methodology/sources.md), the [proof](methodology/proof.md), [time statements](methodology/time-statements.md), [location and precision](methodology/location.md) and [provenance](methodology/provenance.md).
+A document is a JSON object that [`schemas/document.schema.json`](schemas/document.schema.json) defines. It holds `osa_version`, the `producer` that wrote it, `created_at`, an optional `license`, and `items`, a list of one or more records. The `type` field of each item selects its schema:
 
-[`mappings/`](mappings) maps each OSA field to [Vidit](mappings/vidit.md) and [Azimut](mappings/azimut.md), and lists what each tool lacks.
+| Item type | Schema | What it holds |
+|---|---|---|
+| `event` | [`event.schema.json`](schemas/event.schema.json) | One geolocated act: its location, its time statements, the sources it rests on and the proof that ties them to the place. |
+| `source` | [`source.schema.json`](schemas/source.schema.json) | A citation of one artefact: its level and kind, the links it was posted at, its capture position and at most one file. |
+| `request` | [`request.schema.json`](schemas/request.schema.json) | A call to geolocate footage, with its sources and the events proposed as answers. |
+
+A **media** reference, defined in [`media.schema.json`](schemas/media.schema.json), names one file by its SHA-256 digest. Sources and proofs carry media references. A document never carries the file itself.
+
+Shared shapes live in [`schemas/defs/`](schemas/defs): locations, time statements, origins, agent references and common values. [`defs/vocab.schema.json`](schemas/defs/vocab.schema.json) holds the allowed values of every controlled field, one enum per field.
 
 ## Required and optional fields
 
-A document holds only OSA fields. The schemas close every record, so a field that OSA does not define fails validation.
+The schemas close every record, so a field that OSA does not define fails validation.
 
-- **Required fields** are the minimum every tool reads and writes. They are the `required` lists in the schemas.
-- **Optional fields** are fields the consuming tools agreed on, such as `conflicts`, `tags`, `confidence`, `radius_m`, `footprint`, `license`, `account` and `original_sha256`. A tool that does not use an optional field ignores it and keeps it when it can.
-- **A new field** enters OSA after the tools that consume OSA agree on it, through an issue in this repository. Until then, the field stays inside the tool and out of OSA documents.
+- Required fields are the `required` lists in the schemas. Every tool reads and writes them.
+- Optional fields, such as `conflicts`, `tags`, `confidence`, `radius_m`, `footprint`, `license`, `account` and `original_sha256`, carry data that some tools hold. A tool that does not use an optional field ignores it.
+- A new field enters OSA through an issue in this repository. Until OSA defines it, the field stays inside the tool and out of OSA documents.
 
-Profiles are separate from fields. `core` checks the shape of every document. `publishable` makes some optional fields required at publication, as the [evidence floor](methodology/evidence-floor.md) states. A platform's own publication rules, such as a required conflict, live in that platform's API and are not part of OSA.
+## Validate a document in Python
 
-## Validate a document
-
-The Python package validates a document against the bundled schemas, under a profile:
+The `osa` package validates a document against the bundled schemas:
 
 ```python
 import json
 
 import osa
 
-with open("examples/valid/publishable/from-vidit-event.json") as file:
+with open("examples/valid/core/geolocated-event.json") as file:
     document = json.load(file)
 
-osa.validate(document)  # core: the shape of every record
-osa.validate(document, profile="publishable")  # core plus the evidence floor
+osa.validate(document)
 ```
 
-`osa.validate` raises `osa.ValidationError`. `osa.iter_errors(document, profile)` yields every error instead of the best one. Use `core` for every exchange, drafts included, and `publishable` before a tool presents a record as a geolocation. The [evidence floor](methodology/evidence-floor.md) page lists what each profile checks.
+`osa.validate` raises `osa.ValidationError` for the most relevant error. `osa.iter_errors(document)` yields every error.
 
-`osa.models` holds Pydantic models generated from the schemas. The models check the shape of each record. `osa.validate` also checks the conditional rules, so run it before you trust a document.
+Besides the schemas, `osa.validate` checks two rules that JSON Schema cannot express:
 
-`osa.vocab` reads the controlled vocabularies bundled with the package, so a consuming tool can take them as the source of truth for its own enums and test that they agree:
+- Every image that `proof.text` places by `osa:media/<sha256>` is in `proof.media`.
+- Every footprint ring ends on its first position, and a footprint holds at most 4,096 positions.
 
-```python
-from osa import vocab
+`osa.models` holds Pydantic models generated from the schemas. The models check the shape of each record but not the conditional rules, so run `osa.validate` before you trust a document.
 
-vocab.terms("source-kind")  # ("smartphone", "camera", "static_camera", ...)
+## Validate a document in TypeScript
+
+The `@vidithq/osa` package exports types generated from the schemas, with `Document` as the root type:
+
+```ts
+import type { Document } from "@vidithq/osa";
 ```
 
-`vocab.names()` lists every vocabulary, and `vocab.load(name)` returns the full file. An unknown name raises `KeyError`.
+The types carry no runtime check. To validate a document, use a JSON Schema 2020-12 validator: register every file under `schemas/` by its `$id`, then validate against `https://osa.vidit.app/schemas/v0/document.schema.json`. A schema validator does not check the two rules that only `osa.validate` checks.
 
-Any JSON Schema 2020-12 validator gives the same result when you register every file under `schemas/` by its `$id` and validate against `document.schema.json` or `profiles/publishable.schema.json`.
-
-## Develop
+## Regenerate the bindings
 
 You need `uv` and Node.js 22 or later.
 
 | Command | What it does |
 |---|---|
 | `make gen` | Regenerates `python/src/osa/models.py` and `typescript/src/osa.d.ts` from the schemas. |
-| `make test` | Runs every example against the schemas, checks the vocabularies, and type-checks the TypeScript output. |
+| `make test` | Runs every example against the validator and the models, and type-checks the TypeScript output. |
 | `make check` | Runs `make gen`, fails if the generated files differ from the committed ones, and runs `make test`. CI runs this target. |
 
-The examples are sorted by the strictest profile they meet or break:
+Run `make gen` after every schema change and commit the generated files with it.
 
-| Folder | Meets `core` | Meets `publishable` |
-|---|---|---|
-| `examples/valid/publishable/` | Yes | Yes |
-| `examples/valid/core/` | Yes | No: a draft that misses the floor. |
-| `examples/invalid/publishable/` | Yes | No: breaks exactly one floor rule. |
-| `examples/invalid/core/` | No: breaks exactly one shape rule. | No |
+## Examples
 
-The filename of each invalid example names the rule it breaks. When you add a rule, add a valid example that meets it and an invalid one that breaks it, in the folder of its profile.
+[`examples/valid/core/`](examples/valid/core) holds documents that pass validation. [`examples/invalid/core/`](examples/invalid/core) holds documents that each break exactly one rule, and the filename names that rule. When you add a rule, add a valid example that meets it and an invalid one that breaks it.
 
 ## Versioning
 
@@ -125,7 +117,7 @@ OSA follows semantic versioning. A document states the release it follows in `os
 - While the major version is 0, a minor release can break compatibility. A document schema accepts only its own minor version, so `0.1.x` documents validate against the `0.1` schemas.
 - A patch release fixes descriptions, examples or tooling and changes no rule.
 
-The `osa.vidit.app` host in every `$id` is a placeholder identifier. It does not serve the schemas, and validators resolve them from this repository.
+The `osa.vidit.app` host in every `$id` is an identifier. It does not serve the schemas, and validators resolve them from this repository.
 
 Release history is in [`CHANGELOG.md`](CHANGELOG.md).
 

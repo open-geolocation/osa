@@ -78,7 +78,7 @@ class EventStatus(RootModel[Literal["detected", "geolocated", "closed"]]):
         Literal["detected", "geolocated", "closed"], Field(title="EventStatus")
     ]
     """
-    Where an event stands in its lifecycle. A request is a separate record with its own status. Terms and definitions: vocab/event-status.json.
+    Where an event stands in its lifecycle. A request is a separate record with its own status.
     """
 
 
@@ -87,7 +87,7 @@ class SourceLevel(RootModel[Literal["direct", "indirect", "context"]]):
         Literal["direct", "indirect", "context"], Field(title="SourceLevel")
     ]
     """
-    How close a source stands to the act it documents. Terms and definitions: vocab/source-level.json.
+    How close a source stands to the act it documents.
     """
 
 
@@ -127,7 +127,7 @@ class SourceKind(
         Field(title="SourceKind"),
     ]
     """
-    What captured a source, or the kind of document it is. Whether its file is an image, a video, an audio recording or a document is the media kind. Terms and definitions: vocab/source-kind.json.
+    What captured a source, or the kind of document it is. Whether its file is an image, a video, an audio recording or a document is the media kind.
     """
 
 
@@ -136,7 +136,7 @@ class RequestStatus(RootModel[Literal["open", "answered", "withdrawn"]]):
         Literal["open", "answered", "withdrawn"], Field(title="RequestStatus")
     ]
     """
-    Where a request to geolocate stands. Terms and definitions: vocab/request-status.json.
+    Where a request to geolocate stands.
     """
 
 
@@ -145,14 +145,14 @@ class AnswerState(RootModel[Literal["proposed", "accepted", "declined"]]):
         Literal["proposed", "accepted", "declined"], Field(title="AnswerState")
     ]
     """
-    Where one proposed answer to a request stands. Terms and definitions: vocab/answer-state.json.
+    Where one proposed answer to a request stands.
     """
 
 
 class AuthorRole(RootModel[Literal["owner", "geolocator"]]):
     root: Annotated[Literal["owner", "geolocator"], Field(title="AuthorRole")]
     """
-    What a person did on an event. Terms and definitions: vocab/author-role.json.
+    What a person did on an event.
     """
 
 
@@ -161,21 +161,21 @@ class Confidence(RootModel[Literal["certain", "probable", "possible", "refuted"]
         Literal["certain", "probable", "possible", "refuted"], Field(title="Confidence")
     ]
     """
-    How sure the author is of a statement. Absent means not assessed. Confidence applies to the statement, never to its sources. Terms and definitions: vocab/confidence.json.
+    How sure the author is of a statement. Absent means not assessed. Confidence applies to the statement, never to its sources.
     """
 
 
 class Reliability(RootModel[Literal["A", "B", "C", "D", "E"]]):
     root: Annotated[Literal["A", "B", "C", "D", "E"], Field(title="Reliability")]
     """
-    How much a source is worth in general, on the Admiralty letter scale. Absent means not judged, so the scale omits F. Terms and definitions: vocab/reliability.json.
+    How much a source is worth in general, on the Admiralty letter scale. Absent means not judged, so the scale omits F.
     """
 
 
 class TimeRole(RootModel[Literal["occurred", "observed", "valid"]]):
     root: Annotated[Literal["occurred", "observed", "valid"], Field(title="TimeRole")]
     """
-    Which question a time statement answers. The same instant can mean different things, and the role keeps them apart. Terms and definitions: vocab/time-role.json.
+    Which question a time statement answers. The same instant can mean different things, and the role keeps them apart.
     """
 
 
@@ -187,7 +187,7 @@ class ArchiveProvider(
         Field(title="ArchiveProvider"),
     ]
     """
-    Which service holds the archived copy of a link. Terms and definitions: vocab/archive-provider.json.
+    Which service holds the archived copy of a link.
     """
 
 
@@ -196,14 +196,14 @@ class MediaKind(RootModel[Literal["image", "video", "audio", "document"]]):
         Literal["image", "video", "audio", "document"], Field(title="MediaKind")
     ]
     """
-    What kind of file a media reference names. There is no generic file kind. Terms and definitions: vocab/media-kind.json.
+    What kind of file a media reference names. There is no generic file kind.
     """
 
 
 class PointRole(RootModel[Literal["landmark", "proposed"]]):
     root: Annotated[Literal["landmark", "proposed"], Field(title="PointRole")]
     """
-    What a point in a proof stands for. The conclusion is the event's location and the camera is the source's capture position, so neither is a role. Terms and definitions: vocab/point-role.json.
+    What a point in a proof stands for. The conclusion is the event's location and the camera is the source's capture position, so neither is a role.
     """
 
 
@@ -294,7 +294,7 @@ class Footprint(RootModel[Polygon | MultiPolygon]):
 
 class TimeStatement(BaseModel):
     """
-    A statement of when something happened, was observed or held, in the OSA time profile (methodology/time-statements.md).
+    A statement of when something happened, was observed or held.
     """
 
     model_config = ConfigDict(
@@ -373,7 +373,7 @@ class Origin(BaseModel):
     )
     tool: Annotated[str, Field(pattern="^[a-z][a-z0-9-]{0,63}$")]
     """
-    The producing tool's lowercase name, such as vidit or azimut.
+    The producing tool's lowercase name.
     """
     version: Annotated[str, Field(max_length=64, min_length=1)]
     """
@@ -443,7 +443,7 @@ class PlatformAccount(BaseModel):
     )
     instance: Url
     """
-    The base URL of the platform instance, such as https://vidit.example.
+    The base URL of the platform instance, such as https://platform.example.
     """
     id: Annotated[str, Field(max_length=200, min_length=1)]
     """
@@ -509,7 +509,7 @@ class Producer(BaseModel):
     )
     tool: Annotated[str, Field(pattern="^[a-z][a-z0-9-]{0,63}$")]
     """
-    The tool's lowercase name, such as vidit or azimut.
+    The tool's lowercase name.
     """
     version: Annotated[str, Field(max_length=64, min_length=1)]
     """
@@ -519,7 +519,7 @@ class Producer(BaseModel):
 
 class Location(BaseModel):
     """
-    One WGS84 point in decimal degrees, with an optional precision radius and an optional footprint. An event's location, a source's capture position and a request's location guess share it (methodology/location.md).
+    One WGS84 point in decimal degrees, with an optional precision radius and an optional footprint. An event's location, a source's capture position and a request's location guess share it.
     """
 
     model_config = ConfigDict(
@@ -736,7 +736,7 @@ class Request(BaseModel):
     """
     sources: Annotated[list[Source], Field(max_length=10, min_length=1)]
     """
-    The footage to geolocate, credited to the requester. The publishable profile requires a direct or indirect source with media.
+    The footage to geolocate, credited to the requester.
     """
     location_guess: Location | None = None
     """
@@ -810,7 +810,7 @@ class Event(BaseModel):
     """
     location: Location | None = None
     """
-    The conclusion: the point of the act the media shows, not where the camera stood. The publishable profile requires it on a geolocated event.
+    The conclusion: the point of the act the media shows, not where the camera stood.
     """
     time: Annotated[list[TimeStatement] | None, Field(max_length=10)] = None
     """

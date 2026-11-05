@@ -17,7 +17,7 @@ export type Id = string;
  */
 export type Title = string;
 /**
- * Where an event stands in its lifecycle. A request is a separate record with its own status. Terms and definitions: vocab/event-status.json.
+ * Where an event stands in its lifecycle. A request is a separate record with its own status.
  */
 export type EventStatus = "detected" | "geolocated" | "closed";
 /**
@@ -47,15 +47,15 @@ export type LinearRing = [Position, Position, Position, Position, ...Position[]]
  */
 export type Position = [Longitude, Latitude];
 /**
- * Which question a time statement answers. The same instant can mean different things, and the role keeps them apart. Terms and definitions: vocab/time-role.json.
+ * Which question a time statement answers. The same instant can mean different things, and the role keeps them apart.
  */
 export type TimeRole = "occurred" | "observed" | "valid";
 /**
- * How close a source stands to the act it documents. Terms and definitions: vocab/source-level.json.
+ * How close a source stands to the act it documents.
  */
 export type SourceLevel = "direct" | "indirect" | "context";
 /**
- * What captured a source, or the kind of document it is. Whether its file is an image, a video, an audio recording or a document is the media kind. Terms and definitions: vocab/source-kind.json.
+ * What captured a source, or the kind of document it is. Whether its file is an image, a video, an audio recording or a document is the media kind.
  */
 export type SourceKind =
   | "smartphone"
@@ -75,7 +75,7 @@ export type SourceKind =
  */
 export type Url = string;
 /**
- * Which service holds the archived copy of a link. Terms and definitions: vocab/archive-provider.json.
+ * Which service holds the archived copy of a link.
  */
 export type ArchiveProvider = "wayback" | "archive_today" | "ghostarchive" | "other";
 /**
@@ -83,11 +83,11 @@ export type ArchiveProvider = "wayback" | "archive_today" | "ghostarchive" | "ot
  */
 export type Sha256 = string;
 /**
- * What kind of file a media reference names. There is no generic file kind. Terms and definitions: vocab/media-kind.json.
+ * What kind of file a media reference names. There is no generic file kind.
  */
 export type MediaKind = "image" | "video" | "audio" | "document";
 /**
- * How much a source is worth in general, on the Admiralty letter scale. Absent means not judged, so the scale omits F. Terms and definitions: vocab/reliability.json.
+ * How much a source is worth in general, on the Admiralty letter scale. Absent means not judged, so the scale omits F.
  */
 export type Reliability = "A" | "B" | "C" | "D" | "E";
 /**
@@ -95,7 +95,7 @@ export type Reliability = "A" | "B" | "C" | "D" | "E";
  */
 export type Tag = string;
 /**
- * What a point in a proof stands for. The conclusion is the event's location and the camera is the source's capture position, so neither is a role. Terms and definitions: vocab/point-role.json.
+ * What a point in a proof stands for. The conclusion is the event's location and the camera is the source's capture position, so neither is a role.
  */
 export type PointRole = "landmark" | "proposed";
 /**
@@ -103,19 +103,19 @@ export type PointRole = "landmark" | "proposed";
  */
 export type WikidataItem = string;
 /**
- * What a person did on an event. Terms and definitions: vocab/author-role.json.
+ * What a person did on an event.
  */
 export type AuthorRole = "owner" | "geolocator";
 /**
- * How sure the author is of a statement. Absent means not assessed. Confidence applies to the statement, never to its sources. Terms and definitions: vocab/confidence.json.
+ * How sure the author is of a statement. Absent means not assessed. Confidence applies to the statement, never to its sources.
  */
 export type Confidence = "certain" | "probable" | "possible" | "refuted";
 /**
- * Where a request to geolocate stands. Terms and definitions: vocab/request-status.json.
+ * Where a request to geolocate stands.
  */
 export type RequestStatus = "open" | "answered" | "withdrawn";
 /**
- * Where one proposed answer to a request stands. Terms and definitions: vocab/answer-state.json.
+ * Where one proposed answer to a request stands.
  */
 export type AnswerState = "proposed" | "accepted" | "declined";
 
@@ -142,7 +142,7 @@ export interface Document {
  */
 export interface Producer {
   /**
-   * The tool's lowercase name, such as vidit or azimut.
+   * The tool's lowercase name.
    */
   tool: string;
   /**
@@ -210,7 +210,7 @@ export interface Event {
   origin?: Origin;
 }
 /**
- * One WGS84 point in decimal degrees, with an optional precision radius and an optional footprint. An event's location, a source's capture position and a request's location guess share it (methodology/location.md).
+ * One WGS84 point in decimal degrees, with an optional precision radius and an optional footprint. An event's location, a source's capture position and a request's location guess share it.
  */
 export interface Location {
   lat: Latitude;
@@ -252,7 +252,7 @@ export interface MultiPolygon {
   coordinates: [[LinearRing, ...LinearRing[]], ...[LinearRing, ...LinearRing[]][]];
 }
 /**
- * A statement of when something happened, was observed or held, in the OSA time profile (methodology/time-statements.md).
+ * A statement of when something happened, was observed or held.
  */
 export interface TimeStatement {
   /**
@@ -356,7 +356,7 @@ export interface Account {
  */
 export interface Origin {
   /**
-   * The producing tool's lowercase name, such as vidit or azimut.
+   * The producing tool's lowercase name.
    */
   tool: string;
   /**
@@ -443,7 +443,7 @@ export interface Request {
    */
   question?: string;
   /**
-   * The footage to geolocate, credited to the requester. The publishable profile requires a direct or indirect source with media.
+   * The footage to geolocate, credited to the requester.
    *
    * @minItems 1
    * @maxItems 10

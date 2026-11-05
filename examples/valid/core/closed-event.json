@@ -8,9 +8,13 @@
   "items": [
     {
       "type": "event",
-      "id": "ebcdb218-c657-454e-97fc-5b1782592f2e",
+      "id": "349e6863-3072-4975-902e-9ef4f939a5ac",
       "title": "Drone strike on a warehouse east of the rail bridge",
-      "status": "geolocated",
+      "status": "closed",
+      "location": {
+        "lat": 49.71482,
+        "lng": 37.61935
+      },
       "time": [
         {
           "value": "2026-08-14T04:20:00Z",
@@ -20,7 +24,7 @@
       "sources": [
         {
           "type": "source",
-          "id": "5251ae9b-460f-484a-aab9-194fe6d60c3a",
+          "id": "8e0b6f3a-2d47-4c19-b5a8-71f3e9c02d64",
           "title": "Strike footage, first angle",
           "level": "direct",
           "kind": "drone",
@@ -48,7 +52,7 @@
             "sha256": "1fc93077771b1cef6084bae7dfaa564828584376a068cbec1602623613c07e03",
             "kind": "video",
             "filename": "strike_angle1.mp4",
-            "url": "https://media.vidit.example/sources/strike_angle1.mp4"
+            "url": "https://media.platform.example/sources/strike_angle1.mp4"
           },
           "tags": [
             "fpv"
@@ -56,7 +60,7 @@
         },
         {
           "type": "source",
-          "id": "d7109e88-c38e-48f7-8edd-4569def814eb",
+          "id": "f2a9c741-0e5b-4d83-a6f7-3b8e1d5c9a20",
           "title": "Aftermath, 15 August",
           "level": "indirect",
           "kind": "satellite",
@@ -77,7 +81,7 @@
         },
         {
           "type": "source",
-          "id": "b36e8ba9-330f-41ed-b627-8ac69d6c10f5",
+          "id": "61d4e8b2-9c3f-47a0-8b15-e07a2f6c4d93",
           "title": "Regional administration statement",
           "level": "context",
           "kind": "official_statement",
@@ -96,7 +100,7 @@
             "sha256": "c0f6cc1bd17a291e074dc769691af44e8a9e28913b507306affc8c2a9a5b9fd5",
             "kind": "image",
             "filename": "proof_roofline.jpg",
-            "url": "https://media.vidit.example/proof/proof_roofline.jpg"
+            "url": "https://media.platform.example/proof/proof_roofline.jpg"
           }
         ]
       },
@@ -111,21 +115,23 @@
         {
           "name": "kestrel_geo",
           "role": "owner",
-          "url": "https://vidit.example/u/kestrel_geo"
+          "url": "https://platform.example/u/kestrel_geo"
         },
         {
           "name": "northfield_osint",
           "role": "geolocator",
-          "url": "https://vidit.example/u/northfield_osint"
+          "url": "https://platform.example/u/northfield_osint"
         }
       ],
-      "version": 2,
+      "version": 3,
       "origin": {
         "tool": "vidit",
         "version": "0.8.0",
-        "local_id": "ebcdb218-c657-454e-97fc-5b1782592f2e",
-        "url": "https://vidit.example/events/ebcdb218-c657-454e-97fc-5b1782592f2e"
-      }
+        "local_id": "349e6863-3072-4975-902e-9ef4f939a5ac",
+        "url": "https://platform.example/events/349e6863-3072-4975-902e-9ef4f939a5ac"
+      },
+      "close_reason": "The footage was published in 2023; the strike is not new.",
+      "before_closed_status": "geolocated"
     }
   ]
 }

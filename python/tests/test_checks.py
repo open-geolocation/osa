@@ -6,7 +6,7 @@ import osa
 
 from conftest import EXAMPLES, load
 
-DOCUMENT = load(EXAMPLES / "valid" / "publishable" / "from-vidit-event.json")
+DOCUMENT = load(EXAMPLES / "valid" / "core" / "geolocated-event.json")
 PROOF_IMAGE = DOCUMENT["items"][0]["proof"]["media"][0]["sha256"]
 OTHER = "f" * 64
 
@@ -17,21 +17,19 @@ def with_proof_text(text: str):
     return document
 
 
-def check_names(document, profile: str = "core") -> list[str]:
-    return [error.validator for error in osa.iter_errors(document, profile)]
+def check_names(document) -> list[str]:
+    return [error.validator for error in osa.iter_errors(document)]
 
 
-@pytest.mark.parametrize("profile", osa.PROFILES)
-def test_referenced_proof_image_passes(profile: str):
-    osa.validate(with_proof_text(f"Match.\n\n![Roofline](osa:media/{PROOF_IMAGE})"), profile=profile)
+def test_referenced_proof_image_passes():
+    osa.validate(with_proof_text(f"Match.\n\n![Roofline](osa:media/{PROOF_IMAGE})"))
 
 
-@pytest.mark.parametrize("profile", osa.PROFILES)
-def test_unheld_proof_image_fails(profile: str):
+def test_unheld_proof_image_fails():
     document = with_proof_text(f"![Roofline](osa:media/{PROOF_IMAGE}) ![Other](osa:media/{OTHER})")
-    assert check_names(document, profile) == ["osa_proof_media"]
+    assert check_names(document) == ["osa_proof_media"]
     with pytest.raises(osa.ValidationError, match=OTHER):
-        osa.validate(document, profile=profile)
+        osa.validate(document)
 
 
 def test_malformed_media_reference_fails():
@@ -48,7 +46,7 @@ def test_link_to_media_is_not_an_image():
     osa.validate(with_proof_text(f"See [the match](osa:media/{OTHER})."))
 
 
-AZIMUT = load(EXAMPLES / "valid" / "publishable" / "from-azimut-proof.json")
+FOOTPRINT = load(EXAMPLES / "valid" / "core" / "proof-points-and-footprint.json")
 
 
 def square(lng: float, lat: float) -> list[list[float]]:
@@ -56,7 +54,7 @@ def square(lng: float, lat: float) -> list[list[float]]:
 
 
 def with_footprint(footprint, where: str = "location"):
-    document = copy.deepcopy(AZIMUT)
+    document = copy.deepcopy(FOOTPRINT)
     event = document["items"][0]
     target = event["location"] if where == "location" else event["sources"][0]["capture_position"]
     target["footprint"] = footprint

@@ -30,7 +30,7 @@
     },
     "location": {
       "$ref": "defs/location.schema.json",
-      "description": "The conclusion: the point of the act the media shows, not where the camera stood. The publishable profile requires it on a geolocated event."
+      "description": "The conclusion: the point of the act the media shows, not where the camera stood."
     },
     "time": {
       "description": "Time statements about the act, each with its own role.",

@@ -47,9 +47,9 @@
       "status": "open",
       "requested_by": {
         "name": "lark_watch",
-        "url": "https://vidit.example/u/lark_watch",
+        "url": "https://platform.example/u/lark_watch",
         "account": {
-          "instance": "https://vidit.example",
+          "instance": "https://platform.example",
           "id": "c8e25b14-7a09-4f3d-9e62-b5d10a4f8c37",
           "username": "lark_watch"
         }
@@ -69,7 +69,7 @@
         "tool": "vidit",
         "version": "0.8.0",
         "local_id": "73955ac2-9715-4b14-9dbf-c7790b30e703",
-        "url": "https://vidit.example/events/73955ac2-9715-4b14-9dbf-c7790b30e703"
+        "url": "https://platform.example/events/73955ac2-9715-4b14-9dbf-c7790b30e703"
       }
     }
   ]

@@ -33,7 +33,7 @@
       "maxLength": 20000
     },
     "sources": {
-      "description": "The footage to geolocate, credited to the requester. The publishable profile requires a direct or indirect source with media.",
+      "description": "The footage to geolocate, credited to the requester.",
       "type": "array",
       "minItems": 1,
       "maxItems": 10,

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://osa.vidit.app/schemas/v0/defs/time.schema.json",
   "title": "TimeStatement",
-  "description": "A statement of when something happened, was observed or held, in the OSA time profile (methodology/time-statements.md).",
+  "description": "A statement of when something happened, was observed or held.",
   "type": "object",
   "additionalProperties": false,
   "required": [

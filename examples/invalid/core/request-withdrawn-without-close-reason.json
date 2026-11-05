@@ -47,7 +47,7 @@
       "status": "withdrawn",
       "requested_by": {
         "name": "lark_watch",
-        "url": "https://vidit.example/u/lark_watch"
+        "url": "https://platform.example/u/lark_watch"
       },
       "requested_at": "2026-10-30T16:05:00Z",
       "answers": [
@@ -64,7 +64,7 @@
         "tool": "vidit",
         "version": "0.8.0",
         "local_id": "73955ac2-9715-4b14-9dbf-c7790b30e703",
-        "url": "https://vidit.example/events/73955ac2-9715-4b14-9dbf-c7790b30e703"
+        "url": "https://platform.example/events/73955ac2-9715-4b14-9dbf-c7790b30e703"
       }
     }
   ]

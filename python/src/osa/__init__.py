@@ -1,4 +1,4 @@
-"""Validate OSA documents against the bundled JSON Schemas and profiles."""
+"""Validate OSA documents against the bundled JSON Schemas."""
 
 from __future__ import annotations
 
@@ -14,47 +14,37 @@ from referencing import Registry, Resource
 
 from osa import _checks
 
-__all__ = ["PROFILES", "SCHEMA_ROOT", "ValidationError", "iter_errors", "validate"]
+__all__ = ["SCHEMA_ROOT", "ValidationError", "iter_errors", "validate"]
 
 SCHEMA_ROOT = "https://osa.vidit.app/schemas/v0/"
-PROFILES = {
-    "core": SCHEMA_ROOT + "document.schema.json",
-    "publishable": SCHEMA_ROOT + "profiles/publishable.schema.json",
-}
+_DOCUMENT = SCHEMA_ROOT + "document.schema.json"
 
 
 @cache
-def _registry() -> Registry:
+def _validator() -> Draft202012Validator:
     resources = []
     root = files("osa") / "schemas"
-    for folder in (root, root / "defs", root / "profiles"):
+    for folder in (root, root / "defs"):
         for entry in folder.iterdir():
             if entry.name.endswith(".schema.json"):
                 contents = json.loads(entry.read_text(encoding="utf-8"))
                 resources.append((contents["$id"], Resource.from_contents(contents)))
-    return Registry().with_resources(resources)
-
-
-@cache
-def _validator(profile: str) -> Draft202012Validator:
-    if profile not in PROFILES:
-        raise ValueError(f"Unknown profile {profile!r}: choose one of {', '.join(PROFILES)}")
-    registry = _registry()
+    registry = Registry().with_resources(resources)
     return Draft202012Validator(
-        registry.contents(PROFILES[profile]),
+        registry.contents(_DOCUMENT),
         registry=registry,
         format_checker=Draft202012Validator.FORMAT_CHECKER,
     )
 
 
-def iter_errors(document: Any, profile: str = "core") -> Iterator[ValidationError]:
-    """Yield every way ``document`` breaks the OSA ``profile``: ``core`` or ``publishable``."""
-    yield from _validator(profile).iter_errors(document)
+def iter_errors(document: Any) -> Iterator[ValidationError]:
+    """Yield every way ``document`` breaks the OSA schemas."""
+    yield from _validator().iter_errors(document)
     yield from _checks.iter_errors(document)
 
 
-def validate(document: Any, profile: str = "core") -> None:
-    """Raise ``ValidationError`` when ``document`` does not meet the OSA ``profile``."""
-    error = best_match(iter_errors(document, profile))
+def validate(document: Any) -> None:
+    """Raise ``ValidationError`` when ``document`` is not a valid OSA document."""
+    error = best_match(iter_errors(document))
     if error is not None:
         raise error

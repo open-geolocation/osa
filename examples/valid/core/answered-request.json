@@ -47,9 +47,9 @@
       "status": "answered",
       "requested_by": {
         "name": "lark_watch",
-        "url": "https://vidit.example/u/lark_watch",
+        "url": "https://platform.example/u/lark_watch",
         "account": {
-          "instance": "https://vidit.example",
+          "instance": "https://platform.example",
           "id": "c8e25b14-7a09-4f3d-9e62-b5d10a4f8c37",
           "username": "lark_watch"
         }
@@ -69,7 +69,7 @@
         "tool": "vidit",
         "version": "0.8.0",
         "local_id": "bef43a30-845a-41a8-a7dd-32f6f7a9de3b",
-        "url": "https://vidit.example/events/bef43a30-845a-41a8-a7dd-32f6f7a9de3b"
+        "url": "https://platform.example/events/bef43a30-845a-41a8-a7dd-32f6f7a9de3b"
       }
     },
     {
@@ -118,7 +118,7 @@
             "sha256": "9b1d3e57a0c4f28e6d71b5a93c0e4f8217d6a5b2c9e03f14a8d7b6c5e2f1a094",
             "kind": "image",
             "filename": "proof_dome.jpg",
-            "url": "https://media.vidit.example/proof/proof_dome.jpg"
+            "url": "https://media.platform.example/proof/proof_dome.jpg"
           }
         ]
       },
@@ -129,9 +129,9 @@
         {
           "name": "kestrel_geo",
           "role": "owner",
-          "url": "https://vidit.example/u/kestrel_geo",
+          "url": "https://platform.example/u/kestrel_geo",
           "account": {
-            "instance": "https://vidit.example",
+            "instance": "https://platform.example",
             "id": "3d0c9a52-8f61-4b7e-a2d4-6c1e9f07b835",
             "username": "kestrel_geo"
           }
@@ -142,7 +142,7 @@
         "tool": "vidit",
         "version": "0.8.0",
         "local_id": "ea7c4c62-73ca-4f2d-8321-52c1e8320d00",
-        "url": "https://vidit.example/events/ea7c4c62-73ca-4f2d-8321-52c1e8320d00"
+        "url": "https://platform.example/events/ea7c4c62-73ca-4f2d-8321-52c1e8320d00"
       }
     }
   ]
