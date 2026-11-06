@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 from typing import Annotated, Literal
-from uuid import UUID
 
 from pydantic import AnyUrl, AwareDatetime, BaseModel, ConfigDict, Field, RootModel
 
@@ -12,49 +11,63 @@ from pydantic import AnyUrl, AwareDatetime, BaseModel, ConfigDict, Field, RootMo
 class Instant(RootModel[AwareDatetime]):
     root: Annotated[AwareDatetime, Field(title="Instant")]
     """
-    An RFC 3339 timestamp with an explicit offset or Z, for moments a tool records itself.
+    An RFC 3339 instant with seconds and an offset or Z.
     """
 
 
-class Id(RootModel[UUID]):
-    root: Annotated[UUID, Field(title="Id")]
+class Id(RootModel[str]):
+    root: Annotated[
+        str,
+        Field(
+            pattern="^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            title="Id",
+        ),
+    ]
     """
-    A lowercase UUID version 4 that identifies one record across every tool.
+    A lowercase UUID version 4. The tool that creates a record creates its id once, and every tool keeps it.
     """
 
 
 class Url(RootModel[AnyUrl]):
     root: Annotated[AnyUrl, Field(title="Url")]
     """
-    An absolute http or https URL of at most 2000 characters.
+    An absolute http or https URL.
     """
 
 
 class Sha256(RootModel[str]):
     root: Annotated[str, Field(pattern="^[0-9a-f]{64}$", title="Sha256")]
     """
-    The lowercase hexadecimal SHA-256 digest of a file's bytes.
+    The lowercase hexadecimal SHA-256 digest of a file.
     """
 
 
-class WikidataItem(RootModel[str]):
-    root: Annotated[str, Field(pattern="^Q[1-9][0-9]*$", title="WikidataItem")]
+class Tool(RootModel[str]):
+    root: Annotated[str, Field(pattern="^[a-z][a-z0-9_]{0,63}$", title="Tool")]
     """
-    A Wikidata item id, such as Q12345.
-    """
-
-
-class Tag(RootModel[str]):
-    root: Annotated[str, Field(max_length=100, min_length=1, title="Tag")]
-    """
-    A free-text label of 1 to 100 characters.
+    The lowercase name of a tool. An extension field takes it as its prefix.
     """
 
 
 class Title(RootModel[str]):
     root: Annotated[str, Field(max_length=255, min_length=1, title="Title")]
     """
-    A one-line name of 1 to 255 characters.
+    A name of 1 to 255 characters.
+    """
+
+
+class Tag(RootModel[str]):
+    root: Annotated[str, Field(min_length=1)]
+
+
+class Tags(RootModel[list[Tag]]):
+    """
+    Free labels.
+    """
+
+    root: Annotated[list[Tag], Field(title="Tags")]
+    """
+    Free labels.
     """
 
 
@@ -62,97 +75,11 @@ class License(RootModel[str]):
     root: Annotated[
         str,
         Field(
-            max_length=2000,
-            min_length=1,
-            pattern="^([A-Za-z0-9.+-]+|https?://[^\\s/?#]+[^\\s]*)$",
-            title="License",
+            pattern="^([A-Za-z0-9.+-]+|https?://[^\\s/?#]+[^\\s]*)$", title="License"
         ),
     ]
     """
-    The licence of a record's data: its title, location, classification and proof text, never its media. An SPDX license identifier, such as CC0-1.0, or the http or https URL of the licence text.
-    """
-
-
-class EventStatus(RootModel[Literal["detected", "geolocated", "closed"]]):
-    root: Annotated[
-        Literal["detected", "geolocated", "closed"], Field(title="EventStatus")
-    ]
-    """
-    Where an event stands in its lifecycle. A request is a separate record with its own status.
-    """
-
-
-class SourceLevel(RootModel[Literal["direct", "indirect", "context"]]):
-    root: Annotated[
-        Literal["direct", "indirect", "context"], Field(title="SourceLevel")
-    ]
-    """
-    How close a source stands to the act it documents.
-    """
-
-
-class SourceKind(
-    RootModel[
-        Literal[
-            "smartphone",
-            "camera",
-            "static_camera",
-            "drone",
-            "aircraft",
-            "satellite",
-            "dashcam",
-            "body_cam",
-            "article",
-            "official_statement",
-            "other",
-            "unknown",
-        ]
-    ]
-):
-    root: Annotated[
-        Literal[
-            "smartphone",
-            "camera",
-            "static_camera",
-            "drone",
-            "aircraft",
-            "satellite",
-            "dashcam",
-            "body_cam",
-            "article",
-            "official_statement",
-            "other",
-            "unknown",
-        ],
-        Field(title="SourceKind"),
-    ]
-    """
-    What captured a source, or the kind of document it is. Whether its file is an image, a video, an audio recording or a document is the media kind.
-    """
-
-
-class RequestStatus(RootModel[Literal["open", "answered", "withdrawn"]]):
-    root: Annotated[
-        Literal["open", "answered", "withdrawn"], Field(title="RequestStatus")
-    ]
-    """
-    Where a request to geolocate stands.
-    """
-
-
-class AnswerState(RootModel[Literal["proposed", "accepted", "declined"]]):
-    root: Annotated[
-        Literal["proposed", "accepted", "declined"], Field(title="AnswerState")
-    ]
-    """
-    Where one proposed answer to a request stands.
-    """
-
-
-class AuthorRole(RootModel[Literal["owner", "geolocator"]]):
-    root: Annotated[Literal["owner", "geolocator"], Field(title="AuthorRole")]
-    """
-    What a person did on an event.
+    An SPDX license identifier, such as CC-BY-4.0, or the http or https URL of the licence text. It covers data, never files.
     """
 
 
@@ -161,87 +88,65 @@ class Confidence(RootModel[Literal["certain", "probable", "possible", "refuted"]
         Literal["certain", "probable", "possible", "refuted"], Field(title="Confidence")
     ]
     """
-    How sure the author is of a statement. Absent means not assessed. Confidence applies to the statement, never to its sources.
+    How sure the authors are: certain, probable, possible, or refuted when they ruled the statement out.
     """
 
 
-class Reliability(RootModel[Literal["A", "B", "C", "D", "E"]]):
-    root: Annotated[Literal["A", "B", "C", "D", "E"], Field(title="Reliability")]
+class Origin(BaseModel):
     """
-    How much a source is worth in general, on the Admiralty letter scale. Absent means not judged, so the scale omits F.
+    Where a record was created. It never changes, even after several exchanges between tools.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    tool: Tool
+    """
+    The lowercase name of the tool that created the record.
+    """
+    url: Url | None = None
+    """
+    The record's URL in that tool.
     """
 
 
-class TimeRole(RootModel[Literal["occurred", "observed", "valid"]]):
-    root: Annotated[Literal["occurred", "observed", "valid"], Field(title="TimeRole")]
-    """
-    Which question a time statement answers. The same instant can mean different things, and the role keeps them apart.
-    """
-
-
-class ArchiveProvider(
-    RootModel[Literal["wayback", "archive_today", "ghostarchive", "other"]]
-):
-    root: Annotated[
-        Literal["wayback", "archive_today", "ghostarchive", "other"],
-        Field(title="ArchiveProvider"),
-    ]
-    """
-    Which service holds the archived copy of a link.
-    """
-
-
-class MediaKind(RootModel[Literal["image", "video", "audio", "document"]]):
-    root: Annotated[
-        Literal["image", "video", "audio", "document"], Field(title="MediaKind")
-    ]
-    """
-    What kind of file a media reference names. There is no generic file kind.
-    """
-
-
-class PointRole(RootModel[Literal["landmark", "proposed"]]):
-    root: Annotated[Literal["landmark", "proposed"], Field(title="PointRole")]
-    """
-    What a point in a proof stands for. The conclusion is the event's location and the camera is the source's capture position, so neither is a role.
-    """
+class Topic(RootModel[str]):
+    root: Annotated[str, Field(pattern="^Q[1-9][0-9]*$")]
 
 
 class Latitude(RootModel[float]):
     root: Annotated[float, Field(ge=-90.0, le=90.0, title="Latitude")]
     """
-    Latitude in WGS84 decimal degrees, from -90 to 90 inclusive.
+    A WGS84 latitude in decimal degrees, from -90 to 90.
     """
 
 
 class Longitude(RootModel[float]):
     root: Annotated[float, Field(ge=-180.0, le=180.0, title="Longitude")]
     """
-    Longitude in WGS84 decimal degrees, from -180 to 180 inclusive.
+    A WGS84 longitude in decimal degrees, from -180 to 180.
     """
 
 
 class Position(RootModel[tuple[Longitude, Latitude]]):
     """
-    One GeoJSON position: longitude first, then latitude, the reverse of the lat and lng fields.
+    A GeoJSON position: longitude first, then latitude.
     """
 
     root: Annotated[tuple[Longitude, Latitude], Field(title="Position")]
     """
-    One GeoJSON position: longitude first, then latitude, the reverse of the lat and lng fields.
+    A GeoJSON position: longitude first, then latitude.
     """
 
 
 class LinearRing(RootModel[list[Position]]):
     """
-    A closed ring of at least four positions, whose last position repeats the first. The osa validator checks the closure.
+    A closed ring of at least four positions whose last position repeats the first.
     """
 
-    root: Annotated[
-        list[Position], Field(max_length=4096, min_length=4, title="LinearRing")
-    ]
+    root: Annotated[list[Position], Field(min_length=4, title="LinearRing")]
     """
-    A closed ring of at least four positions, whose last position repeats the first. The osa validator checks the closure.
+    A closed ring of at least four positions whose last position repeats the first.
     """
 
 
@@ -251,7 +156,7 @@ class Polygon(BaseModel):
     """
 
     model_config = ConfigDict(
-        extra="forbid",
+        extra="allow",
     )
     type: Literal["Polygon"]
     """
@@ -273,7 +178,7 @@ class MultiPolygon(BaseModel):
     """
 
     model_config = ConfigDict(
-        extra="forbid",
+        extra="allow",
     )
     type: Literal["MultiPolygon"]
     """
@@ -281,127 +186,167 @@ class MultiPolygon(BaseModel):
     """
     coordinates: Annotated[list[Coordinate], Field(min_length=1)]
     """
-    The polygons, each with its exterior ring first, then any holes.
-    """
-
-
-class Footprint(RootModel[Polygon | MultiPolygon]):
-    root: Annotated[Polygon | MultiPolygon, Field(title="Footprint")]
-    """
-    A GeoJSON Polygon or MultiPolygon of at most 4096 positions in all. The osa validator checks the total.
+    The polygons, each as its exterior ring first, then any holes.
     """
 
 
 class TimeStatement(BaseModel):
     """
-    A statement of when something happened, was observed or held.
+    One dated statement about the event.
     """
 
     model_config = ConfigDict(
-        extra="forbid",
+        extra="allow",
     )
-    value: Annotated[
-        str,
-        Field(
-            pattern="^(([0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?[~?%]?)(/([0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?[~?%]?))?|([0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,6})?(Z|[+-](0[0-9]|1[0-3]):[0-5][0-9]|[+-]14:00)?)(/([0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,6})?(Z|[+-](0[0-9]|1[0-3]):[0-5][0-9]|[+-]14:00)?))?)$"
-        ),
-    ]
+    value: Annotated[str, Field(min_length=1)]
     """
-    A reduced ISO 8601 date (YYYY, YYYY-MM, YYYY-MM-DD) with an optional final ~, ? or % qualifier, a timestamp to the second, or an interval of two dates or two timestamps joined by /.
+    A date (2026, 2026-03, 2026-03-14), an interval (2026-03-14/2026-03-16), an open bound (../2026-03-14) or an RFC 3339 instant with offset (2026-03-14T08:30:00Z). The suffix ~ marks an approximate value and ? an uncertain one. A date without a time reads in the local time of the place. The osa validator checks the grammar.
     """
-    zone: Annotated[
-        str | None,
-        Field(
-            max_length=64, min_length=1, pattern="^(UTC|[A-Za-z]+(/[A-Za-z0-9_+-]+)+)$"
-        ),
-    ] = None
+    role: Literal["occurred", "observed", "valid"] | None = "occurred"
     """
-    The IANA time zone the value was stated in, such as Europe/Kyiv. A date then spans that zone's civil days. Required when a timestamp carries no offset.
+    occurred: when the event happened. observed: when a source shows it, such as a video capture or a satellite image. valid: when a state held, such as a building still intact.
     """
-    role: TimeRole | None = None
+    source: Id | None = None
     """
-    Which question the value answers: when it occurred, when it was observed, or when a state was valid.
+    The id of the source that shows the event, in the document's sources. Required with the observed role.
+    """
+    confidence: Confidence | None = None
+    """
+    How sure the authors are of the statement.
+    """
+
+
+class CitedSource(BaseModel):
+    """
+    A source the event cites, and the role it plays in this event.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    id: Id
+    """
+    The id of the source, in the document's sources.
+    """
+    role: Literal["direct", "indirect", "context"] | None = None
+    """
+    direct: the source shows the event. indirect: it reports the event. context: it helps place or date the event. Absent: not assessed. One source can play a different role in another event.
+    """
+
+
+class Author(BaseModel):
+    """
+    A person, a pseudonym or an organisation that answers for the geolocation.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    name: Annotated[str, Field(min_length=1)]
+    """
+    The name of a person, a pseudonym or an organisation.
+    """
+    url: Url | None = None
+    """
+    An address that identifies the author.
+    """
+
+
+class Withdrawal(BaseModel):
+    """
+    When and why the authors took the event back.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    at: Instant
+    """
+    When the authors withdrew the event.
+    """
+    reason: Annotated[str, Field(min_length=1)]
+    """
+    Why the authors withdrew the event.
     """
 
 
 class Media(BaseModel):
     """
-    A reference to one file by its hash. A document never carries the bytes, and OSA never assigns the file a licence.
+    A file, by reference. A source's media and a proof image share this shape.
     """
 
     model_config = ConfigDict(
-        extra="forbid",
+        extra="allow",
     )
     sha256: Sha256
     """
-    The SHA-256 digest of the file's bytes as the producing tool holds them, which are the bytes served at url.
+    The SHA-256 digest of the file as the producer holds it. It identifies the file.
     """
     original_sha256: Sha256 | None = None
     """
-    The SHA-256 digest of the file as the tool received it, before a platform re-encoded it. Present only when it differs from sha256. Two references name the same file when a digest of one equals a digest of the other.
+    The digest of the file before a platform re-encoded it. Two references name the same file when any of their digests match.
     """
-    kind: MediaKind
+    mime: Annotated[str, Field(pattern="^[a-z]+/[A-Za-z0-9][A-Za-z0-9.+_-]*$")]
     """
-    Whether the file is an image, a video, an audio recording or a document.
+    The media type of the file, such as video/mp4, image/jpeg or application/pdf. Its first part tells how to open the file.
     """
-    filename: Annotated[str | None, Field(max_length=255, min_length=1)] = None
+    filename: Annotated[str | None, Field(min_length=1)] = None
     """
-    The file's original name, which can trace it back to the post it came from.
+    The original file name. It can lead back to the original post.
     """
     url: Url | None = None
     """
-    Where a reader can fetch the file. The digest stays the authority on which file it is.
-    """
-    mime: Annotated[
-        str | None,
-        Field(
-            pattern="^(image|video|audio|application|text|multipart)/[a-z0-9][a-z0-9.+-]{0,126}$"
-        ),
-    ] = None
-    """
-    The file's media type, such as image/jpeg, video/mp4, audio/ogg or application/pdf.
+    A URL that serves exactly these bytes.
     """
 
 
-class Origin(BaseModel):
+class ProofPoint(BaseModel):
     """
-    Where a record came from in the tool that produced it, so its local id and address survive the exchange.
+    One place a proof shows.
     """
 
     model_config = ConfigDict(
-        extra="forbid",
+        extra="allow",
     )
-    tool: Annotated[str, Field(pattern="^[a-z][a-z0-9-]{0,63}$")]
+    lat: Latitude
     """
-    The producing tool's lowercase name.
+    The latitude of the point.
     """
-    version: Annotated[str, Field(max_length=64, min_length=1)]
+    lng: Longitude
     """
-    The producing tool's version when it wrote the record.
+    The longitude of the point.
     """
-    local_id: Annotated[str, Field(max_length=200, min_length=1)]
+    role: Literal["landmark", "candidate", "camera"]
     """
-    The record's id inside the producing tool, in that tool's own format.
+    landmark: a feature used for the match. candidate: another place considered during the analysis. camera: where a source was filmed from.
     """
-    url: Url | None = None
+    label: Annotated[str | None, Field(min_length=1)] = None
     """
-    Where the record reads in the producing tool, when it has a public address.
+    A short name for the point, such as the landmark it marks.
+    """
+    source: Id | None = None
+    """
+    The id of a source in the document's sources. Required with the camera role, where it names the source filmed from this point.
+    """
+    confidence: Confidence | None = None
+    """
+    How sure the authors are of the point.
     """
 
 
 class Archive(BaseModel):
     """
-    An archived copy of one link, which outlives the original page.
+    An archived copy of a link.
     """
 
     model_config = ConfigDict(
-        extra="forbid",
+        extra="allow",
     )
     url: Url
     """
-    The address of the archived copy.
+    The URL of the archived copy.
     """
-    provider: ArchiveProvider
+    provider: Literal["wayback", "archive_today", "ghostarchive", "other"]
     """
     The service that holds the copy.
     """
@@ -411,91 +356,25 @@ class Archive(BaseModel):
     """
 
 
-class Account(BaseModel):
+class Publisher(BaseModel):
     """
-    The account that posted a source, by its public handle.
+    The account, channel, outlet or agency that published a source.
     """
 
     model_config = ConfigDict(
-        extra="forbid",
+        extra="allow",
     )
-    handle: Annotated[str, Field(max_length=200, min_length=1)]
+    name: Annotated[str, Field(min_length=1)]
     """
-    The account's handle as the platform shows it.
+    The publisher's name or handle, as it shows.
     """
-    platform: Annotated[str | None, Field(max_length=64, min_length=1)] = None
+    platform: Annotated[str | None, Field(min_length=1)] = None
     """
-    The platform the account is on, such as x or telegram.
+    The platform the publisher is on, such as telegram.
     """
     url: Url | None = None
     """
-    The account's profile page.
-    """
-
-
-class PlatformAccount(BaseModel):
-    """
-    A person's account on a platform instance that hosts records.
-    """
-
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    instance: Url
-    """
-    The base URL of the platform instance, such as https://platform.example.
-    """
-    id: Annotated[str, Field(max_length=200, min_length=1)]
-    """
-    The account's id on that instance, in the instance's own format.
-    """
-    username: Annotated[str | None, Field(max_length=200, min_length=1)] = None
-    """
-    The account's username on that instance.
-    """
-
-
-class ProofPoint(BaseModel):
-    """
-    One place a proof shows, apart from the conclusion and the camera position.
-    """
-
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    lat: Latitude
-    """
-    Latitude of the point.
-    """
-    lng: Longitude
-    """
-    Longitude of the point.
-    """
-    role: PointRole
-    """
-    What the point stands for.
-    """
-    label: Annotated[str | None, Field(max_length=200, min_length=1)] = None
-    """
-    A short name for the point, such as the landmark it marks.
-    """
-
-
-class Answer(BaseModel):
-    """
-    One event proposed as the answer to a request.
-    """
-
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    event_id: Id
-    """
-    The id of the proposed event.
-    """
-    state: AnswerState
-    """
-    Where the answer stands.
+    The publisher's page.
     """
 
 
@@ -505,374 +384,235 @@ class Producer(BaseModel):
     """
 
     model_config = ConfigDict(
-        extra="forbid",
+        extra="allow",
     )
-    tool: Annotated[str, Field(pattern="^[a-z][a-z0-9-]{0,63}$")]
+    tool: Tool
     """
-    The tool's lowercase name.
+    The lowercase name of the tool.
     """
-    version: Annotated[str, Field(max_length=64, min_length=1)]
+    version: Annotated[str, Field(min_length=1)]
     """
-    The tool's version.
+    The version of the tool.
     """
 
 
 class Location(BaseModel):
     """
-    One WGS84 point in decimal degrees, with an optional precision radius and an optional footprint. An event's location, a source's capture position and a request's location guess share it.
+    The concluded place of an event.
     """
 
     model_config = ConfigDict(
-        extra="forbid",
+        extra="allow",
     )
     lat: Latitude
     """
-    Latitude of the point. For an event, the point is the conclusion.
+    The latitude of the place.
     """
     lng: Longitude
     """
-    Longitude of the point.
+    The longitude of the place.
     """
-    radius_m: Annotated[float | None, Field(gt=0.0, le=5000000.0)] = None
+    confidence: Confidence | None = None
     """
-    Radius in metres of the smallest circle around the point that contains the whole location. Absent means the precision is not stated.
+    How sure the authors are of the place. Absent: not assessed. Refuted: the authors ruled this place out, for example in a correction, and readers do not show it as a valid place.
     """
-    footprint: Footprint | None = None
+    radius_m: Annotated[float | None, Field(gt=0.0)] = None
     """
-    The area of the location, for a place a circle describes badly.
+    The radius in metres of the smallest circle around the point that contains the place.
     """
-
-
-class Link(BaseModel):
+    footprint: Polygon | MultiPolygon | None = None
     """
-    One address a source's media was posted at.
-    """
-
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    url: Url
-    """
-    The address of the post or page.
-    """
-    posted_at: Instant | None = None
-    """
-    When the media was posted at this address.
-    """
-    archive: Archive | None = None
-    """
-    The archived copy of this address.
-    """
-
-
-class Author(BaseModel):
-    """
-    A person credited on an event, with what they did.
-    """
-
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    name: Annotated[str, Field(max_length=200, min_length=1)]
-    """
-    The public handle or name, as the producing tool shows it.
-    """
-    role: AuthorRole
-    """
-    What the person did on the event.
-    """
-    url: Url | None = None
-    """
-    The person's public profile page.
-    """
-    account: PlatformAccount | None = None
-    """
-    The person's account on the platform that hosts the record. A receiving platform never grants credit from it.
-    """
-
-
-class Agent(BaseModel):
-    """
-    A person or organization, by the public name they use.
-    """
-
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    name: Annotated[str, Field(max_length=200, min_length=1)]
-    """
-    The public handle or name, as the producing tool shows it.
-    """
-    url: Url | None = None
-    """
-    The agent's public profile page.
-    """
-    account: PlatformAccount | None = None
-    """
-    The person's account on the platform that hosts the record. A receiving platform never grants credit from it.
+    The outline of a place that a circle describes poorly, as a GeoJSON Polygon or MultiPolygon in [lng, lat].
     """
 
 
 class Proof(BaseModel):
     """
-    The reasoning that ties the sources to the place, and the images that show it.
+    The reasoning that leads to the conclusion.
     """
 
     model_config = ConfigDict(
-        extra="forbid",
+        extra="allow",
     )
     text: Annotated[
-        str | None,
-        Field(
-            json_schema_extra={"contentMediaType": "text/markdown"}, max_length=200000
-        ),
+        str | None, Field(json_schema_extra={"contentMediaType": "text/markdown"})
     ] = None
     """
-    The reasoning in Markdown: CommonMark with GFM strikethrough, and no raw HTML, which a renderer shows as text. An image is written ![alt](osa:media/<sha256>), and every digest the text references appears in media.
+    Markdown (CommonMark with GFM strikethrough, no HTML) that explains the match and the weight of each source.
     """
-    media: Annotated[list[Media] | None, Field(max_length=100)] = None
+    media: Annotated[list[Media] | None, Field(min_length=1)] = None
     """
-    The proof images, such as annotated matches against satellite imagery. The text places them by digest.
+    The annotated matches, as one or more images.
     """
-    points: Annotated[list[ProofPoint] | None, Field(max_length=100)] = None
+    points: Annotated[list[ProofPoint] | None, Field(min_length=1)] = None
     """
-    Other places the proof shows. The conclusion stays in the event's location, and the camera in the source's capture position.
-    """
-
-
-class Source(BaseModel):
-    """
-    A citation: the work of a record's authors on one artefact, with at most one file, the addresses it was posted at, and what they established about its capture. The record that holds it credits it, and no other record reuses it.
-    """
-
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    type: Literal["source"]
-    """
-    The record type.
-    """
-    id: Id
-    """
-    The source's id. An embedded source's id is local to the record that holds it, and a copy in another record gets a new id.
-    """
-    title: Annotated[str | None, Field(max_length=255)] = None
-    """
-    An optional label of at most 255 characters.
-    """
-    level: SourceLevel
-    """
-    How close the source stands to the act.
-    """
-    kind: SourceKind
-    """
-    What captured the source, or the kind of document it is.
-    """
-    links: Annotated[list[Link] | None, Field(max_length=10)] = None
-    """
-    The addresses the source was posted at, in the order the producer holds them.
-    """
-    captured_at: TimeStatement | None = None
-    """
-    When the source's media was captured.
-    """
-    capture_position: Location | None = None
-    """
-    Where the capture was taken from. A document kind carries none.
-    """
-    is_graphic: bool | None = False
-    """
-    Whether the media shows death, injury or human remains.
-    """
-    media: Media | None = None
-    """
-    The source's file, by reference.
-    """
-    reliability: Reliability | None = None
-    """
-    How much the source is worth in general. Absent means not judged.
-    """
-    account: Account | None = None
-    """
-    The account that posted the source.
-    """
-    tags: Annotated[list[Tag] | None, Field(max_length=100)] = None
-    """
-    Free-text labels on the source.
-    """
-    license: License | None = None
-    """
-    The licence of the record's data. It overrides the document's licence and never covers the media.
-    """
-    origin: Origin | None = None
-    """
-    Where the source came from in the producing tool.
+    Places the proof shows besides the conclusion.
     """
 
 
-class Request(BaseModel):
+class Link(BaseModel):
     """
-    An open call to geolocate footage, and the answers proposed to it.
+    An address where the content was published.
     """
 
     model_config = ConfigDict(
-        extra="forbid",
+        extra="allow",
     )
-    type: Literal["request"]
+    url: Url
     """
-    The record type.
+    The URL of the post or page.
     """
-    id: Id
+    posted_at: Instant | None = None
     """
-    The request's id.
+    When the content was published at this address.
     """
-    title: Title
+    archive: Archive | None = None
     """
-    A one-line name of 1 to 255 characters.
-    """
-    question: Annotated[str | None, Field(max_length=20000, min_length=1)] = None
-    """
-    What the requester asks, as plain text.
-    """
-    sources: Annotated[list[Source], Field(max_length=10, min_length=1)]
-    """
-    The footage to geolocate, credited to the requester.
-    """
-    location_guess: Location | None = None
-    """
-    Where the requester thinks the footage was taken. A guess, never a conclusion.
-    """
-    time: Annotated[list[TimeStatement] | None, Field(max_length=10)] = None
-    """
-    What the requester knows about when the act happened.
-    """
-    conflicts: Annotated[list[WikidataItem] | None, Field(max_length=10)] = None
-    """
-    The armed conflicts the footage is believed to belong to, as Wikidata items.
-    """
-    tags: Annotated[list[Tag] | None, Field(max_length=100)] = None
-    """
-    Free-text labels on the request.
-    """
-    status: RequestStatus
-    """
-    Where the request stands.
-    """
-    requested_by: Agent | None = None
-    """
-    Who opened the request, credited on the sources it cites.
-    """
-    requested_at: Instant
-    """
-    When the request was opened.
-    """
-    answers: Annotated[list[Answer] | None, Field(max_length=100)] = None
-    """
-    The events proposed as answers, each with its state.
-    """
-    close_reason: Annotated[str | None, Field(max_length=2000, min_length=1)] = None
-    """
-    Why the requester withdrew the request. Present exactly when the status is withdrawn.
-    """
-    license: License | None = None
-    """
-    The licence of the record's data. It overrides the document's licence and never covers the media.
-    """
-    origin: Origin | None = None
-    """
-    Where the request came from in the producing tool.
+    An archived copy of this address.
     """
 
 
 class Event(BaseModel):
     """
-    One geolocated act: where and when it happened, the sources it rests on and the proof that ties them to the place.
+    A signed conclusion: where and when something happened, with what confidence, on which sources, and who states it.
     """
 
     model_config = ConfigDict(
-        extra="forbid",
+        extra="allow",
     )
-    type: Literal["event"]
-    """
-    The record type.
-    """
     id: Id
     """
-    The event's id.
+    The event's identity. The tool that creates the event creates it once, and every tool keeps it. A tool with its own ids keeps a mapping.
     """
     title: Title
     """
-    A one-line name of 1 to 255 characters.
+    The name of the event, of 1 to 255 characters.
     """
-    status: EventStatus
+    location: Location
     """
-    Where the event stands in its lifecycle.
+    The concluded place.
     """
-    location: Location | None = None
+    time: Annotated[list[TimeStatement] | None, Field(min_length=1)] = None
     """
-    The conclusion: the point of the act the media shows, not where the camera stood.
+    One or more dated statements. Absent: the date is unknown.
     """
-    time: Annotated[list[TimeStatement] | None, Field(max_length=10)] = None
+    sources: Annotated[list[CitedSource], Field(min_length=1)]
     """
-    Time statements about the act, each with its own role.
+    One entry per cited source.
     """
-    sources: Annotated[list[Source] | None, Field(max_length=10)] = None
+    authors: Annotated[list[Author], Field(min_length=1)]
     """
-    The sources the event cites, credited to its authors. None is the main one.
+    Who answers for the geolocation and gets the credit.
+    """
+    updated_at: Instant
+    """
+    When the authors last changed the event. Between two copies with the same id, the latest wins. On a tie, a tool keeps its own copy. A tool may refuse a copy it does not trust. A tool that writes a newer copy keeps the extension fields it does not read.
+    """
+    withdrawn: Withdrawal | None = None
+    """
+    The authors took the event back. A reader stops showing it, and a copy deletes its files. A wrong place is refuted instead.
     """
     proof: Proof | None = None
     """
-    The authors' reasoning and the images that show the match.
+    The reasoning that leads to the conclusion.
     """
-    conflicts: Annotated[list[WikidataItem] | None, Field(max_length=10)] = None
+    topics: list[Topic] | None = None
     """
-    The armed conflicts the event belongs to, as Wikidata items.
+    Wikidata items the event belongs to, such as a conflict, a disaster or an election.
     """
-    tags: Annotated[list[Tag] | None, Field(max_length=100)] = None
+    tags: Tags | None = None
     """
-    Free-text labels on the event.
-    """
-    authors: Annotated[list[Author] | None, Field(max_length=50)] = None
-    """
-    The people credited on the event and on the sources it cites. At most one is the owner.
-    """
-    confidence: Confidence | None = None
-    """
-    How sure the authors are of the geolocation. Absent means not assessed.
-    """
-    close_reason: Annotated[str | None, Field(max_length=2000, min_length=1)] = None
-    """
-    Why the event was closed. Present exactly when the status is closed.
-    """
-    before_closed_status: Literal["detected", "geolocated"] | None = None
-    """
-    The status the event held before it was closed: detected means rejected, geolocated means retracted. Present exactly when the status is closed.
-    """
-    version: Annotated[int | None, Field(ge=0)] = None
-    """
-    Which version of the event this record is: 0 before publication, then 1 and up, one higher per correction.
+    Free labels on the event.
     """
     license: License | None = None
     """
-    The licence of the record's data. It overrides the document's licence and never covers the media.
+    The licence of the event's data, never of files. Absent: the document's.
     """
     origin: Origin | None = None
     """
-    Where the event came from in the producing tool.
+    Where the event was created. It never changes, even after several exchanges between tools.
+    """
+
+
+class Source(BaseModel):
+    """
+    Published content, described only by facts that can be checked without redoing the analysis. A source has links, media, or both; the osa validator checks it.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    id: Id
+    """
+    The source's identity, kept by every tool as for the event. Matching digests only mean the same file.
+    """
+    links: Annotated[list[Link] | None, Field(min_length=1)] = None
+    """
+    Addresses where the content was published.
+    """
+    media: Media | None = None
+    """
+    The file, by reference.
+    """
+    graphic: bool | None = None
+    """
+    Whether the content shows death, injury or human remains. It warns readers before they open it. Absent: not assessed, and readers warn by default. An event that cites a graphic source is graphic, proof images included.
+    """
+    capture_device: (
+        Literal[
+            "smartphone",
+            "camera",
+            "static_camera",
+            "drone",
+            "aircraft",
+            "satellite",
+            "dashcam",
+            "body_cam",
+        ]
+        | None
+    ) = None
+    """
+    What took the image or video. Absent: not a capture, or unknown.
+    """
+    publisher: Publisher | None = None
+    """
+    The account, channel, outlet or agency that published the content.
+    """
+    title: Title | None = None
+    """
+    A name for the source, of 1 to 255 characters.
+    """
+    tags: Tags | None = None
+    """
+    Free labels on the source.
+    """
+    license: License | None = None
+    """
+    The licence of the source's data, never of files. Absent: the document's.
+    """
+    origin: Origin | None = None
+    """
+    Where the source was created. It never changes, even after several exchanges between tools.
     """
 
 
 class Document(BaseModel):
     """
-    The envelope every OSA exchange travels in: who wrote it, when, and the records it holds.
+    An OSA document: events and the sources they cite.
     """
 
     model_config = ConfigDict(
-        extra="forbid",
+        extra="allow",
     )
-    osa_version: Annotated[str, Field(pattern="^0\\.1\\.[0-9]+$")]
+    field_schema: Annotated[
+        str,
+        Field(
+            alias="$schema",
+            pattern="^https://open-geolocation\\.org/osa/schemas/0\\.1\\.[0-9]+/document\\.schema\\.json$",
+        ),
+    ]
     """
-    The OSA release the document follows, as major.minor.patch.
+    The URL of the versioned document schema. It carries the version.
     """
     producer: Producer
     """
@@ -884,9 +624,17 @@ class Document(BaseModel):
     """
     license: License | None = None
     """
-    The licence of every record in the document that states none of its own.
+    The default licence of the events' and sources' data, never of the files. A file's rights are unknown unless stated.
     """
-    items: Annotated[list[Event | Source | Request], Field(min_length=1)]
+    extensions: Annotated[list[Url] | None, Field(min_length=1)] = None
     """
-    The records the document holds, each typed by its type field.
+    The URLs of the schemas of the extensions the document uses. A reader that knows none of them still reads the document.
+    """
+    events: Annotated[list[Event], Field(min_length=1)]
+    """
+    The events of the document.
+    """
+    sources: Annotated[list[Source], Field(min_length=1)]
+    """
+    Every source cited by an event of the document, once.
     """

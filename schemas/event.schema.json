@@ -1,196 +1,244 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://osa.vidit.app/schemas/v0/event.schema.json",
+  "$id": "https://open-geolocation.org/osa/schemas/0.1.0/event.schema.json",
   "title": "Event",
-  "description": "One geolocated act: where and when it happened, the sources it rests on and the proof that ties them to the place.",
+  "description": "A signed conclusion: where and when something happened, with what confidence, on which sources, and who states it.",
   "type": "object",
   "additionalProperties": false,
+  "patternProperties": {
+    "^[a-z][a-z0-9_]*:": {}
+  },
   "required": [
-    "type",
     "id",
     "title",
-    "status"
+    "location",
+    "sources",
+    "authors",
+    "updated_at"
   ],
   "properties": {
-    "type": {
-      "description": "The record type.",
-      "const": "event"
-    },
     "id": {
-      "$ref": "defs/common.schema.json#/$defs/id",
-      "description": "The event's id."
+      "$ref": "common.schema.json#/$defs/id",
+      "description": "The event's identity. The tool that creates the event creates it once, and every tool keeps it. A tool with its own ids keeps a mapping."
     },
     "title": {
-      "$ref": "defs/common.schema.json#/$defs/title",
-      "description": "A one-line name of 1 to 255 characters."
-    },
-    "status": {
-      "$ref": "defs/vocab.schema.json#/$defs/event_status",
-      "description": "Where the event stands in its lifecycle."
+      "$ref": "common.schema.json#/$defs/title",
+      "description": "The name of the event, of 1 to 255 characters."
     },
     "location": {
-      "$ref": "defs/location.schema.json",
-      "description": "The conclusion: the point of the act the media shows, not where the camera stood."
+      "$ref": "location.schema.json",
+      "description": "The concluded place."
     },
     "time": {
-      "description": "Time statements about the act, each with its own role.",
+      "description": "One or more dated statements. Absent: the date is unknown.",
       "type": "array",
-      "maxItems": 10,
+      "minItems": 1,
       "items": {
-        "$ref": "defs/time.schema.json"
+        "$ref": "#/$defs/time"
       }
     },
     "sources": {
-      "description": "The sources the event cites, credited to its authors. None is the main one.",
+      "description": "One entry per cited source.",
       "type": "array",
-      "maxItems": 10,
+      "minItems": 1,
       "items": {
-        "$ref": "source.schema.json"
-      }
-    },
-    "proof": {
-      "$ref": "#/$defs/proof",
-      "description": "The authors' reasoning and the images that show the match."
-    },
-    "conflicts": {
-      "description": "The armed conflicts the event belongs to, as Wikidata items.",
-      "type": "array",
-      "uniqueItems": true,
-      "maxItems": 10,
-      "items": {
-        "$ref": "defs/common.schema.json#/$defs/wikidata_item"
-      }
-    },
-    "tags": {
-      "description": "Free-text labels on the event.",
-      "type": "array",
-      "uniqueItems": true,
-      "maxItems": 100,
-      "items": {
-        "$ref": "defs/common.schema.json#/$defs/tag"
+        "$ref": "#/$defs/cited_source"
       }
     },
     "authors": {
-      "description": "The people credited on the event and on the sources it cites. At most one is the owner.",
+      "description": "Who answers for the geolocation and gets the credit.",
       "type": "array",
-      "maxItems": 50,
+      "minItems": 1,
       "items": {
-        "$ref": "defs/agent.schema.json#/$defs/author"
-      },
-      "contains": {
-        "properties": {
-          "role": {
-            "const": "owner"
-          }
-        }
-      },
-      "minContains": 0,
-      "maxContains": 1
+        "$ref": "#/$defs/author"
+      }
     },
-    "confidence": {
-      "$ref": "defs/vocab.schema.json#/$defs/confidence",
-      "description": "How sure the authors are of the geolocation. Absent means not assessed."
+    "updated_at": {
+      "$ref": "common.schema.json#/$defs/instant",
+      "description": "When the authors last changed the event. Between two copies with the same id, the latest wins. On a tie, a tool keeps its own copy. A tool may refuse a copy it does not trust. A tool that writes a newer copy keeps the extension fields it does not read."
     },
-    "close_reason": {
-      "description": "Why the event was closed. Present exactly when the status is closed.",
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 2000
+    "withdrawn": {
+      "$ref": "#/$defs/withdrawn",
+      "description": "The authors took the event back. A reader stops showing it, and a copy deletes its files. A wrong place is refuted instead."
     },
-    "before_closed_status": {
-      "description": "The status the event held before it was closed: detected means rejected, geolocated means retracted. Present exactly when the status is closed.",
-      "type": "string",
-      "enum": [
-        "detected",
-        "geolocated"
-      ]
+    "proof": {
+      "$ref": "#/$defs/proof",
+      "description": "The reasoning that leads to the conclusion."
     },
-    "version": {
-      "description": "Which version of the event this record is: 0 before publication, then 1 and up, one higher per correction.",
-      "type": "integer",
-      "minimum": 0
+    "topics": {
+      "description": "Wikidata items the event belongs to, such as a conflict, a disaster or an election.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^Q[1-9][0-9]*$"
+      }
+    },
+    "tags": {
+      "$ref": "common.schema.json#/$defs/tags",
+      "description": "Free labels on the event."
     },
     "license": {
-      "$ref": "defs/common.schema.json#/$defs/license",
-      "description": "The licence of the record's data. It overrides the document's licence and never covers the media."
+      "$ref": "common.schema.json#/$defs/license",
+      "description": "The licence of the event's data, never of files. Absent: the document's."
     },
     "origin": {
-      "$ref": "defs/origin.schema.json",
-      "description": "Where the event came from in the producing tool."
+      "$ref": "common.schema.json#/$defs/origin",
+      "description": "Where the event was created. It never changes, even after several exchanges between tools."
     }
   },
-  "allOf": [
-    {
-      "if": {
-        "required": [
-          "status"
-        ],
-        "properties": {
-          "status": {
-            "const": "closed"
-          }
+  "$defs": {
+    "time": {
+      "title": "TimeStatement",
+      "description": "One dated statement about the event.",
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[a-z][a-z0-9_]*:": {}
+      },
+      "required": [
+        "value"
+      ],
+      "properties": {
+        "value": {
+          "description": "A date (2026, 2026-03, 2026-03-14), an interval (2026-03-14/2026-03-16), an open bound (../2026-03-14) or an RFC 3339 instant with offset (2026-03-14T08:30:00Z). The suffix ~ marks an approximate value and ? an uncertain one. A date without a time reads in the local time of the place. The osa validator checks the grammar.",
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "description": "occurred: when the event happened. observed: when a source shows it, such as a video capture or a satellite image. valid: when a state held, such as a building still intact.",
+          "type": "string",
+          "enum": [
+            "occurred",
+            "observed",
+            "valid"
+          ],
+          "default": "occurred"
+        },
+        "source": {
+          "$ref": "common.schema.json#/$defs/id",
+          "description": "The id of the source that shows the event, in the document's sources. Required with the observed role."
+        },
+        "confidence": {
+          "$ref": "common.schema.json#/$defs/confidence",
+          "description": "How sure the authors are of the statement."
         }
+      }
+    },
+    "cited_source": {
+      "title": "CitedSource",
+      "description": "A source the event cites, and the role it plays in this event.",
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[a-z][a-z0-9_]*:": {}
       },
-      "then": {
-        "required": [
-          "close_reason",
-          "before_closed_status"
-        ]
-      },
-      "else": {
-        "not": {
-          "anyOf": [
-            {
-              "required": [
-                "close_reason"
-              ]
-            },
-            {
-              "required": [
-                "before_closed_status"
-              ]
-            }
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/id",
+          "description": "The id of the source, in the document's sources."
+        },
+        "role": {
+          "description": "direct: the source shows the event. indirect: it reports the event. context: it helps place or date the event. Absent: not assessed. One source can play a different role in another event.",
+          "type": "string",
+          "enum": [
+            "direct",
+            "indirect",
+            "context"
           ]
         }
       }
-    }
-  ],
-  "$defs": {
-    "proof": {
-      "title": "Proof",
-      "description": "The reasoning that ties the sources to the place, and the images that show it.",
+    },
+    "author": {
+      "title": "Author",
+      "description": "A person, a pseudonym or an organisation that answers for the geolocation.",
       "type": "object",
       "additionalProperties": false,
+      "patternProperties": {
+        "^[a-z][a-z0-9_]*:": {}
+      },
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "description": "The name of a person, a pseudonym or an organisation.",
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "$ref": "common.schema.json#/$defs/url",
+          "description": "An address that identifies the author."
+        }
+      }
+    },
+    "withdrawn": {
+      "title": "Withdrawal",
+      "description": "When and why the authors took the event back.",
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[a-z][a-z0-9_]*:": {}
+      },
+      "required": [
+        "at",
+        "reason"
+      ],
+      "properties": {
+        "at": {
+          "$ref": "common.schema.json#/$defs/instant",
+          "description": "When the authors withdrew the event."
+        },
+        "reason": {
+          "description": "Why the authors withdrew the event.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "proof": {
+      "title": "Proof",
+      "description": "The reasoning that leads to the conclusion.",
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[a-z][a-z0-9_]*:": {}
+      },
       "properties": {
         "text": {
-          "description": "The reasoning in Markdown: CommonMark with GFM strikethrough, and no raw HTML, which a renderer shows as text. An image is written ![alt](osa:media/<sha256>), and every digest the text references appears in media.",
+          "description": "Markdown (CommonMark with GFM strikethrough, no HTML) that explains the match and the weight of each source.",
           "type": "string",
-          "contentMediaType": "text/markdown",
-          "maxLength": 200000
+          "contentMediaType": "text/markdown"
         },
         "media": {
-          "description": "The proof images, such as annotated matches against satellite imagery. The text places them by digest.",
+          "description": "The annotated matches, as one or more images.",
           "type": "array",
-          "maxItems": 100,
+          "minItems": 1,
           "items": {
             "$ref": "media.schema.json"
           }
         },
         "points": {
-          "description": "Other places the proof shows. The conclusion stays in the event's location, and the camera in the source's capture position.",
+          "description": "Places the proof shows besides the conclusion.",
           "type": "array",
-          "maxItems": 100,
+          "minItems": 1,
           "items": {
-            "$ref": "#/$defs/proof_point"
+            "$ref": "#/$defs/point"
           }
         }
       }
     },
-    "proof_point": {
+    "point": {
       "title": "ProofPoint",
-      "description": "One place a proof shows, apart from the conclusion and the camera position.",
+      "description": "One place a proof shows.",
       "type": "object",
       "additionalProperties": false,
+      "patternProperties": {
+        "^[a-z][a-z0-9_]*:": {}
+      },
       "required": [
         "lat",
         "lng",
@@ -198,22 +246,34 @@
       ],
       "properties": {
         "lat": {
-          "$ref": "defs/location.schema.json#/$defs/lat",
-          "description": "Latitude of the point."
+          "$ref": "location.schema.json#/$defs/lat",
+          "description": "The latitude of the point."
         },
         "lng": {
-          "$ref": "defs/location.schema.json#/$defs/lng",
-          "description": "Longitude of the point."
+          "$ref": "location.schema.json#/$defs/lng",
+          "description": "The longitude of the point."
         },
         "role": {
-          "$ref": "defs/vocab.schema.json#/$defs/point_role",
-          "description": "What the point stands for."
+          "description": "landmark: a feature used for the match. candidate: another place considered during the analysis. camera: where a source was filmed from.",
+          "type": "string",
+          "enum": [
+            "landmark",
+            "candidate",
+            "camera"
+          ]
         },
         "label": {
           "description": "A short name for the point, such as the landmark it marks.",
           "type": "string",
-          "minLength": 1,
-          "maxLength": 200
+          "minLength": 1
+        },
+        "source": {
+          "$ref": "common.schema.json#/$defs/id",
+          "description": "The id of a source in the document's sources. Required with the camera role, where it names the source filmed from this point."
+        },
+        "confidence": {
+          "$ref": "common.schema.json#/$defs/confidence",
+          "description": "How sure the authors are of the point."
         }
       }
     }

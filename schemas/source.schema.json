@@ -1,205 +1,157 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://osa.vidit.app/schemas/v0/source.schema.json",
+  "$id": "https://open-geolocation.org/osa/schemas/0.1.0/source.schema.json",
   "title": "Source",
-  "description": "A citation: the work of a record's authors on one artefact, with at most one file, the addresses it was posted at, and what they established about its capture. The record that holds it credits it, and no other record reuses it.",
+  "description": "Published content, described only by facts that can be checked without redoing the analysis. A source has links, media, or both; the osa validator checks it.",
   "type": "object",
   "additionalProperties": false,
+  "patternProperties": {
+    "^[a-z][a-z0-9_]*:": {}
+  },
   "required": [
-    "type",
-    "id",
-    "level",
-    "kind"
+    "id"
   ],
   "properties": {
-    "type": {
-      "description": "The record type.",
-      "const": "source"
-    },
     "id": {
-      "$ref": "defs/common.schema.json#/$defs/id",
-      "description": "The source's id. An embedded source's id is local to the record that holds it, and a copy in another record gets a new id."
-    },
-    "title": {
-      "description": "An optional label of at most 255 characters.",
-      "type": "string",
-      "maxLength": 255
-    },
-    "level": {
-      "$ref": "defs/vocab.schema.json#/$defs/source_level",
-      "description": "How close the source stands to the act."
-    },
-    "kind": {
-      "$ref": "defs/vocab.schema.json#/$defs/source_kind",
-      "description": "What captured the source, or the kind of document it is."
+      "$ref": "common.schema.json#/$defs/id",
+      "description": "The source's identity, kept by every tool as for the event. Matching digests only mean the same file."
     },
     "links": {
-      "description": "The addresses the source was posted at, in the order the producer holds them.",
+      "description": "Addresses where the content was published.",
       "type": "array",
-      "maxItems": 10,
+      "minItems": 1,
       "items": {
         "$ref": "#/$defs/link"
       }
     },
-    "captured_at": {
-      "$ref": "defs/time.schema.json",
-      "description": "When the source's media was captured."
-    },
-    "capture_position": {
-      "$ref": "defs/location.schema.json",
-      "description": "Where the capture was taken from. A document kind carries none."
-    },
-    "is_graphic": {
-      "description": "Whether the media shows death, injury or human remains.",
-      "type": "boolean",
-      "default": false
-    },
     "media": {
       "$ref": "media.schema.json",
-      "description": "The source's file, by reference."
+      "description": "The file, by reference."
     },
-    "reliability": {
-      "$ref": "defs/vocab.schema.json#/$defs/reliability",
-      "description": "How much the source is worth in general. Absent means not judged."
+    "graphic": {
+      "description": "Whether the content shows death, injury or human remains. It warns readers before they open it. Absent: not assessed, and readers warn by default. An event that cites a graphic source is graphic, proof images included.",
+      "type": "boolean"
     },
-    "account": {
-      "$ref": "#/$defs/account",
-      "description": "The account that posted the source."
+    "capture_device": {
+      "description": "What took the image or video. Absent: not a capture, or unknown.",
+      "type": "string",
+      "enum": [
+        "smartphone",
+        "camera",
+        "static_camera",
+        "drone",
+        "aircraft",
+        "satellite",
+        "dashcam",
+        "body_cam"
+      ]
+    },
+    "publisher": {
+      "$ref": "#/$defs/publisher",
+      "description": "The account, channel, outlet or agency that published the content."
+    },
+    "title": {
+      "$ref": "common.schema.json#/$defs/title",
+      "description": "A name for the source, of 1 to 255 characters."
     },
     "tags": {
-      "description": "Free-text labels on the source.",
-      "type": "array",
-      "uniqueItems": true,
-      "maxItems": 100,
-      "items": {
-        "$ref": "defs/common.schema.json#/$defs/tag"
-      }
+      "$ref": "common.schema.json#/$defs/tags",
+      "description": "Free labels on the source."
     },
     "license": {
-      "$ref": "defs/common.schema.json#/$defs/license",
-      "description": "The licence of the record's data. It overrides the document's licence and never covers the media."
+      "$ref": "common.schema.json#/$defs/license",
+      "description": "The licence of the source's data, never of files. Absent: the document's."
     },
     "origin": {
-      "$ref": "defs/origin.schema.json",
-      "description": "Where the source came from in the producing tool."
+      "$ref": "common.schema.json#/$defs/origin",
+      "description": "Where the source was created. It never changes, even after several exchanges between tools."
     }
   },
-  "allOf": [
-    {
-      "if": {
-        "not": {
-          "required": [
-            "media"
-          ]
-        }
-      },
-      "then": {
-        "required": [
-          "links"
-        ],
-        "properties": {
-          "links": {
-            "minItems": 1
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "required": [
-          "kind"
-        ],
-        "properties": {
-          "kind": {
-            "enum": [
-              "article",
-              "official_statement",
-              "other"
-            ]
-          }
-        }
-      },
-      "then": {
-        "not": {
-          "required": [
-            "capture_position"
-          ]
-        }
-      }
-    }
-  ],
   "$defs": {
     "link": {
       "title": "Link",
-      "description": "One address a source's media was posted at.",
+      "description": "An address where the content was published.",
       "type": "object",
       "additionalProperties": false,
+      "patternProperties": {
+        "^[a-z][a-z0-9_]*:": {}
+      },
       "required": [
         "url"
       ],
       "properties": {
         "url": {
-          "$ref": "defs/common.schema.json#/$defs/url",
-          "description": "The address of the post or page."
+          "$ref": "common.schema.json#/$defs/url",
+          "description": "The URL of the post or page."
         },
         "posted_at": {
-          "$ref": "defs/common.schema.json#/$defs/instant",
-          "description": "When the media was posted at this address."
+          "$ref": "common.schema.json#/$defs/instant",
+          "description": "When the content was published at this address."
         },
         "archive": {
           "$ref": "#/$defs/archive",
-          "description": "The archived copy of this address."
+          "description": "An archived copy of this address."
         }
       }
     },
     "archive": {
       "title": "Archive",
-      "description": "An archived copy of one link, which outlives the original page.",
+      "description": "An archived copy of a link.",
       "type": "object",
       "additionalProperties": false,
+      "patternProperties": {
+        "^[a-z][a-z0-9_]*:": {}
+      },
       "required": [
         "url",
         "provider"
       ],
       "properties": {
         "url": {
-          "$ref": "defs/common.schema.json#/$defs/url",
-          "description": "The address of the archived copy."
+          "$ref": "common.schema.json#/$defs/url",
+          "description": "The URL of the archived copy."
         },
         "provider": {
-          "$ref": "defs/vocab.schema.json#/$defs/archive_provider",
-          "description": "The service that holds the copy."
+          "description": "The service that holds the copy.",
+          "type": "string",
+          "enum": [
+            "wayback",
+            "archive_today",
+            "ghostarchive",
+            "other"
+          ]
         },
         "archived_at": {
-          "$ref": "defs/common.schema.json#/$defs/instant",
+          "$ref": "common.schema.json#/$defs/instant",
           "description": "When the copy was recorded."
         }
       }
     },
-    "account": {
-      "title": "Account",
-      "description": "The account that posted a source, by its public handle.",
+    "publisher": {
+      "title": "Publisher",
+      "description": "The account, channel, outlet or agency that published a source.",
       "type": "object",
       "additionalProperties": false,
+      "patternProperties": {
+        "^[a-z][a-z0-9_]*:": {}
+      },
       "required": [
-        "handle"
+        "name"
       ],
       "properties": {
-        "handle": {
-          "description": "The account's handle as the platform shows it.",
+        "name": {
+          "description": "The publisher's name or handle, as it shows.",
           "type": "string",
-          "minLength": 1,
-          "maxLength": 200
+          "minLength": 1
         },
         "platform": {
-          "description": "The platform the account is on, such as x or telegram.",
+          "description": "The platform the publisher is on, such as telegram.",
           "type": "string",
-          "minLength": 1,
-          "maxLength": 64
+          "minLength": 1
         },
         "url": {
-          "$ref": "defs/common.schema.json#/$defs/url",
-          "description": "The account's profile page."
+          "$ref": "common.schema.json#/$defs/url",
+          "description": "The publisher's page."
         }
       }
     }
