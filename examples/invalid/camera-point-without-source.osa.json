@@ -1,0 +1,93 @@
+{
+  "$schema": "https://open-geolocation.org/osa/schemas/0.1.0/document.schema.json",
+  "producer": {
+    "tool": "example",
+    "version": "1.4.0"
+  },
+  "created_at": "2026-11-05T10:00:00Z",
+  "license": "CC-BY-4.0",
+  "events": [
+    {
+      "id": "4f1c0c2e-8a7b-4d2e-9c1a-2b3c4d5e6f70",
+      "title": "Strike on a depot north of the river",
+      "location": {
+        "lat": 48.5123,
+        "lng": 35.0456,
+        "radius_m": 50,
+        "confidence": "certain"
+      },
+      "time": [
+        {
+          "value": "2026-03-14",
+          "confidence": "probable"
+        },
+        {
+          "value": "2026-03-14T08:30:00Z",
+          "role": "observed",
+          "source": "9b2d7e1a-3c4f-4a5b-8c6d-7e8f9a0b1c2d",
+          "confidence": "possible"
+        }
+      ],
+      "sources": [
+        {
+          "id": "9b2d7e1a-3c4f-4a5b-8c6d-7e8f9a0b1c2d",
+          "role": "direct"
+        }
+      ],
+      "authors": [
+        {
+          "name": "analyst_a",
+          "url": "https://platform.example/u/analyst_a"
+        }
+      ],
+      "updated_at": "2026-11-05T09:58:00Z",
+      "proof": {
+        "text": "The water tower and the rail spur match the satellite view.",
+        "points": [
+          {
+            "lat": 48.5101,
+            "lng": 35.0402,
+            "role": "camera",
+            "confidence": "probable"
+          },
+          {
+            "lat": 48.513,
+            "lng": 35.047,
+            "role": "landmark",
+            "label": "Water tower"
+          }
+        ]
+      },
+      "topics": [
+        "Q110999040"
+      ],
+      "origin": {
+        "tool": "example",
+        "url": "https://platform.example/events/1842"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "9b2d7e1a-3c4f-4a5b-8c6d-7e8f9a0b1c2d",
+      "capture_device": "smartphone",
+      "graphic": false,
+      "links": [
+        {
+          "url": "https://t.me/channel/1234",
+          "posted_at": "2026-03-14T09:12:00Z"
+        }
+      ],
+      "media": {
+        "sha256": "90d8611b7bf48efee630891ed0302333d16412f7643582c3b564406f7ef3abc3",
+        "mime": "video/mp4",
+        "filename": "1234.mp4"
+      },
+      "publisher": {
+        "name": "@channel",
+        "platform": "telegram",
+        "url": "https://t.me/channel"
+      }
+    }
+  ]
+}
