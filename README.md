@@ -1,97 +1,151 @@
 # OSA
 
-OSA defines the data formats that tools use to exchange open-source geolocation evidence. A tool writes its records into an OSA document, and another tool reads them back. OSA holds JSON Schemas, bindings generated from them, example documents and a validator.
+OSA, the Open Standard for Analysts, is an open JSON format for exchanging geolocations between OSINT tools and platforms: a geolocation produced in one tool can be taken up in another without retyping it.
+
+An OSA document is a `.osa.json` file, or the body of an API request with media type `application/vnd.osa+json`. It holds events and the sources they cite, and keeps the same shape whether it holds one event or a thousand. An event is a signed conclusion: where and when something happened, with what confidence, on which sources, and who states it. A source is published content, described only by facts that can be checked without redoing the analysis.
+
+An OSA package is a `.osa.zip` file that holds the document as `document.osa.json` and the files it names, each at `files/<sha256>`. A package can leave a file out, and its digest stays in the document.
+
+The format starts from the data models of two geolocation tools, Azimut and Vidit, and from the terms that ACLED, UCDP, Forensic Architecture, Bellingcat, Airwars, CIR and the Berkeley Protocol use.
 
 ```mermaid
 flowchart LR
-  classDef envelope fill:#0f7b7a,stroke:#083f3e,stroke-width:3px,color:#ffffff
-  classDef item fill:#e3f2f1,stroke:#0f7b7a,color:#0b5c5b
-  classDef reference fill:#eef1fb,stroke:#4a5fa5,color:#33417a
+  classDef required fill:#0f7b7a,stroke:#083f3e,color:#ffffff
+  classDef optional fill:#eef1fb,stroke:#4a5fa5,color:#33417a,stroke-dasharray:4 3
 
   subgraph legend [Legend]
     direction LR
-    l1["`the document`"]:::envelope
-    l2["`an item type`"]:::item
-    l3["`a reference inside an item`"]:::reference
-    l1 ~~~ l2 ~~~ l3
+    l1["`required object
+    required field, *optional field*`"]:::required
+    l2["`optional object`"]:::optional
+    l1 ~~~ l2
   end
 
   document["`**document**
-  osa_version, producer, created_at, items`"]:::envelope
-  event["`**event**
-  a geolocated act`"]:::item
-  source["`**source**
-  a citation of one artefact`"]:::item
-  request["`**request**
-  a call to geolocate footage`"]:::item
+  $schema, producer, created_at
+  *license, extensions*`"]:::required
+  event["`**events[]**
+  id, title, authors, updated_at
+  *topics, tags, license, origin*`"]:::required
+  location["`**location**
+  lat, lng
+  *confidence, radius_m, footprint*`"]:::required
+  cited["`**sources[]** of the event
+  id, *role*`"]:::required
+  time["`**time[]**
+  value, *role, source, confidence*`"]:::optional
+  withdrawn["`**withdrawn**
+  at, reason`"]:::optional
+  proof["`**proof**
+  *text, media[]*`"]:::optional
+  point["`**points[]**
+  lat, lng, role, *label, source*`"]:::optional
+  source["`**sources[]**
+  id, *graphic, capture_device*
+  *publisher, title, tags*`"]:::required
+  links["`**links[]**
+  url, *posted_at, archive*`"]:::optional
   media["`**media**
-  a file named by its SHA-256`"]:::reference
+  sha256, mime, *original_sha256*`"]:::optional
 
-  document -->|items| event
-  document -->|items| source
-  document -->|items| request
-  event -->|sources| source
-  request -->|sources| source
-  request -->|answers| event
-  event -->|proof.media| media
-  source -->|media| media
+  document -->|events| event
+  document -->|sources| source
+  event --> location
+  event --> cited
+  event --> time
+  event --> withdrawn
+  event --> proof
+  proof --> point
+  cited -.->|by id| source
+  time -.->|"by id, required for observed"| source
+  point -.->|"by id, required for camera"| source
+  source --> links
+  source --> media
 ```
 
-## Documents and items
+Solid arrows hold an object. Dotted arrows name a source of the document by its id. A required field of an optional object is required when the object is present. A source has `links[]`, `media`, or both.
 
-A document is a JSON object that [`schemas/document.schema.json`](schemas/document.schema.json) defines. It holds `osa_version`, the `producer` that wrote it, `created_at`, an optional `license`, and `items`, a list of one or more records. The `type` field of each item selects its schema:
+## Fields
 
-| Item type | Schema | What it holds |
-|---|---|---|
-| `event` | [`event.schema.json`](schemas/event.schema.json) | One geolocated act: its location, its time statements, the sources it rests on and the proof that ties them to the place. |
-| `source` | [`source.schema.json`](schemas/source.schema.json) | A citation of one artefact: its level and kind, the links it was posted at, its capture position and at most one file. |
-| `request` | [`request.schema.json`](schemas/request.schema.json) | A call to geolocate footage, with its sources and the events proposed as answers. |
+[`docs/format.md`](docs/format.md) defines every field of the document, the event and the source, the package, and the extension rules. Its appendices list what OSA leaves out and what it defers.
 
-A **media** reference, defined in [`media.schema.json`](schemas/media.schema.json), names one file by its SHA-256 digest. Sources and proofs carry media references. A document never carries the file itself.
+The JSON Schemas (draft 2020-12) are in [`schemas/`](schemas), with [`document.schema.json`](schemas/document.schema.json) as the root.
 
-Shared shapes live in [`schemas/defs/`](schemas/defs): locations, time statements, origins, agent references and common values. [`defs/vocab.schema.json`](schemas/defs/vocab.schema.json) holds the allowed values of every controlled field, one enum per field.
+## Extensions
 
-## Required and optional fields
+A reader ignores a field it does not know. A field outside OSA carries the lowercase name of the tool that defines it as a prefix, such as `azimut:moments`, and the document's `extensions[]` lists the URLs of the schemas of those it uses. A tool that writes a newer copy of an event keeps the extension fields it does not read.
 
-The schemas close every record, so a field that OSA does not define fails validation.
+The schemas accept a prefixed field on every object and refuse any other field they do not define. [`examples/valid/extension.osa.json`](examples/valid/extension.osa.json) shows one.
 
-- Required fields are the `required` lists in the schemas. Every tool reads and writes them.
-- Optional fields, such as `conflicts`, `tags`, `confidence`, `radius_m`, `footprint`, `license`, `account` and `original_sha256`, carry data that some tools hold. A tool that does not use an optional field ignores it.
-- A new field enters OSA through an issue in this repository. Until OSA defines it, the field stays inside the tool and out of OSA documents.
+## Versioning
+
+OSA follows semantic versioning, and the version is part of every schema URL: `https://open-geolocation.org/osa/schemas/0.1.0/document.schema.json`. A document states its version in `$schema`.
+
+- While the major version is 0, a minor release can break compatibility.
+- A patch release fixes descriptions, examples or tooling and changes no rule. The 0.1 document schema accepts the `$schema` URL of any 0.1 patch release.
+- An extension field needs no new OSA version.
+
+The `open-geolocation.org` domain does not serve the schemas yet. Validators resolve them from this repository by their `$id`.
+
+Release history is in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Validate a document in Python
 
-The `osa` package validates a document against the bundled schemas:
+The `open-geolocation-osa` distribution provides the `osa` package. It validates a document against the bundled schemas and checks the rules that a schema cannot express:
 
 ```python
 import json
 
 import osa
 
-with open("examples/valid/core/geolocated-event.json") as file:
+with open("examples/valid/proposal.osa.json") as file:
     document = json.load(file)
 
 osa.validate(document)
 ```
 
-`osa.validate` raises `osa.ValidationError` for the most relevant error. `osa.iter_errors(document)` yields every error.
+`osa.validate` raises `osa.ValidationError` for the most relevant error, and `osa.iter_errors(document)` yields every error. The `validator` attribute of an error holds a JSON Schema keyword, such as `additionalProperties`, or one of these codes:
 
-Besides the schemas, `osa.validate` checks two rules that JSON Schema cannot express:
+| Code | Rule |
+|---|---|
+| `osa_unknown_source` | Every id in an event's `sources[]`, in a `time[]` entry's `source` and in a `proof.points[]` entry's `source` names a source in the document's `sources[]`. |
+| `osa_uncited_source` | An event cites every source in the document's `sources[]`. |
+| `osa_duplicate_source` | A source appears once in the document's `sources[]`. |
+| `osa_duplicate_event` | Every event id is unique in the document. |
+| `osa_observed_without_source` | A `time[]` entry with role `observed` has a `source`. |
+| `osa_camera_without_source` | A `proof.points[]` entry with role `camera` has a `source`. |
+| `osa_source_without_content` | A source has `links`, `media`, or both. |
+| `osa_time_value` | A `time[].value` follows the date grammar in [`docs/format.md`](docs/format.md#event). |
 
-- Every image that `proof.text` places by `osa:media/<sha256>` is in `proof.media`.
-- Every footprint ring ends on its first position, and a footprint holds at most 4,096 positions.
+To read a package, call `osa.read_package(path)`. It validates `document.osa.json`, checks that the document names every file under `files/` and that each file matches its digest, and returns the document. Its errors carry the codes `osa_package_document`, `osa_package_unnamed` and `osa_package_digest`.
 
-`osa.models` holds Pydantic models generated from the schemas. The models check the shape of each record but not the conditional rules, so run `osa.validate` before you trust a document.
+`osa.models` holds Pydantic models generated from the schemas. The models check the shape of each object, accept any extra field and skip the rules above, so run `osa.validate` before you trust a document.
 
 ## Validate a document in TypeScript
 
-The `@vidithq/osa` package exports types generated from the schemas, with `Document` as the root type:
+The `@open-geolocation/osa` package exports types generated from the schemas, with `Document` as the root type:
 
 ```ts
-import type { Document } from "@vidithq/osa";
+import type { Document } from "@open-geolocation/osa";
 ```
 
-The types carry no runtime check. To validate a document, use a JSON Schema 2020-12 validator: register every file under `schemas/` by its `$id`, then validate against `https://osa.vidit.app/schemas/v0/document.schema.json`. A schema validator does not check the two rules that only `osa.validate` checks.
+The types carry no runtime check. To validate a document, use a JSON Schema 2020-12 validator such as Ajv. Register every file under `schemas/` by its `$id`, then validate against the document schema:
+
+```ts
+import Ajv2020 from "ajv/dist/2020.js";
+import addFormats from "ajv-formats";
+
+const ajv = new Ajv2020();
+addFormats(ajv);
+for (const schema of schemas) ajv.addSchema(schema);
+const validate = ajv.getSchema("https://open-geolocation.org/osa/schemas/0.1.0/document.schema.json");
+```
+
+A schema validator checks the shape only. The rules in the table above need `osa.validate` or code of your own.
+
+## Examples
+
+[`examples/valid/`](examples/valid) holds documents that pass validation: the canonical example, an event with three sources, a document with only the required fields, a document with extension fields, and a withdrawn event. [`examples/invalid/`](examples/invalid) holds documents that each break exactly one rule, and the filename names that rule. When you add a rule, add an invalid example that breaks it.
 
 ## Regenerate the bindings
 
@@ -104,22 +158,6 @@ You need `uv` and Node.js 22 or later.
 | `make check` | Runs `make gen`, fails if the generated files differ from the committed ones, and runs `make test`. CI runs this target. |
 
 Run `make gen` after every schema change and commit the generated files with it.
-
-## Examples
-
-[`examples/valid/core/`](examples/valid/core) holds documents that pass validation. [`examples/invalid/core/`](examples/invalid/core) holds documents that each break exactly one rule, and the filename names that rule. When you add a rule, add a valid example that meets it and an invalid one that breaks it.
-
-## Versioning
-
-OSA follows semantic versioning. A document states the release it follows in `osa_version`.
-
-- The major version is part of every `$id`: `https://osa.vidit.app/schemas/v0/...`. A breaking change in a 1.0 or later release moves every `$id` to the next major path.
-- While the major version is 0, a minor release can break compatibility. A document schema accepts only its own minor version, so `0.1.x` documents validate against the `0.1` schemas.
-- A patch release fixes descriptions, examples or tooling and changes no rule.
-
-The `osa.vidit.app` host in every `$id` is an identifier. It does not serve the schemas, and validators resolve them from this repository.
-
-Release history is in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Licence
 
