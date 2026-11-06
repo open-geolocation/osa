@@ -1,4 +1,7 @@
 import copy
+import hashlib
+import json
+import zipfile
 
 import pytest
 
@@ -6,82 +9,102 @@ import osa
 
 from conftest import EXAMPLES, load
 
-DOCUMENT = load(EXAMPLES / "valid" / "core" / "geolocated-event.json")
-PROOF_IMAGE = DOCUMENT["items"][0]["proof"]["media"][0]["sha256"]
-OTHER = "f" * 64
+DOCUMENT = load(EXAMPLES / "valid" / "three-sources.osa.json")
 
 
-def with_proof_text(text: str):
+@pytest.mark.parametrize(
+    "value",
+    [
+        "2026",
+        "2026-03",
+        "2026-03-14",
+        "2026-03-14~",
+        "2026-03?",
+        "2026-03-14/2026-03-16",
+        "../2026-03-14",
+        "2026-03-14/..",
+        "2026-03-14~/2026-03-16?",
+        "2026-03-14T08:30:00Z",
+        "2026-03-14T08:30:00.250+02:00",
+        "2026-03-14T08:30:00Z/2026-03-14T09:00:00Z",
+    ],
+)
+def test_time_value_passes(value):
+    assert osa.is_time_value(value)
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "",
+        "26",
+        "2026-3-14",
+        "2026-02-30",
+        "2026-13",
+        "14/03/2026",
+        "2026-03-14T08:30:00",
+        "2026-03-14T08:30Z",
+        "2026-03-14 08:30:00Z",
+        "2026-03-14~?",
+        "../..",
+        "2026/2027/2028",
+        "/2026",
+    ],
+)
+def test_time_value_fails(value):
+    assert not osa.is_time_value(value)
+
+
+def media_document(contents: dict[str, bytes]):
     document = copy.deepcopy(DOCUMENT)
-    document["items"][0]["proof"]["text"] = text
-    return document
+    digests = {key: hashlib.sha256(data).hexdigest() for key, data in contents.items()}
+    document["sources"][0]["media"]["sha256"] = digests["video"]
+    document["events"][0]["proof"]["media"][0]["sha256"] = digests["proof"]
+    return document, digests
 
 
-def check_names(document) -> list[str]:
-    return [error.validator for error in osa.iter_errors(document)]
+def write_package(path, document, entries: dict[str, bytes]):
+    with zipfile.ZipFile(path, "w") as archive:
+        if document is not None:
+            archive.writestr(osa.PACKAGE_DOCUMENT, json.dumps(document))
+        for name, data in entries.items():
+            archive.writestr(name, data)
+    return path
 
 
-def test_referenced_proof_image_passes():
-    osa.validate(with_proof_text(f"Match.\n\n![Roofline](osa:media/{PROOF_IMAGE})"))
+CONTENTS = {"video": b"video bytes", "proof": b"proof image bytes"}
 
 
-def test_unheld_proof_image_fails():
-    document = with_proof_text(f"![Roofline](osa:media/{PROOF_IMAGE}) ![Other](osa:media/{OTHER})")
-    assert check_names(document) == ["osa_proof_media"]
-    with pytest.raises(osa.ValidationError, match=OTHER):
-        osa.validate(document)
+def test_package_with_some_files_reads(tmp_path):
+    document, digests = media_document(CONTENTS)
+    package = write_package(tmp_path / "a.osa.zip", document, {f"files/{digests['video']}": CONTENTS["video"]})
+    assert osa.read_package(package) == document
 
 
-def test_malformed_media_reference_fails():
-    assert check_names(with_proof_text("![Roofline](osa:media/abc123)")) == ["osa_proof_media"]
+@pytest.mark.parametrize(
+    ("entries", "code"),
+    [
+        (lambda d: {f"files/{d['video']}": b"other bytes"}, "osa_package_digest"),
+        (lambda d: {f"files/{hashlib.sha256(b'x').hexdigest()}": b"x"}, "osa_package_unnamed"),
+        (lambda d: {"notes.txt": b"x"}, "osa_package_unnamed"),
+    ],
+)
+def test_package_with_a_wrong_file_fails(tmp_path, entries, code):
+    document, digests = media_document(CONTENTS)
+    package = write_package(tmp_path / "a.osa.zip", document, entries(digests))
+    with pytest.raises(osa.ValidationError) as error:
+        osa.read_package(package)
+    assert error.value.validator == code
 
 
-def test_proof_image_without_proof_media_fails():
-    document = with_proof_text(f"![Roofline](osa:media/{PROOF_IMAGE})")
-    del document["items"][0]["proof"]["media"]
-    assert check_names(document) == ["osa_proof_media"]
+def test_package_without_document_fails(tmp_path):
+    with pytest.raises(osa.ValidationError) as error:
+        osa.read_package(write_package(tmp_path / "a.osa.zip", None, {}))
+    assert error.value.validator == "osa_package_document"
 
 
-def test_link_to_media_is_not_an_image():
-    osa.validate(with_proof_text(f"See [the match](osa:media/{OTHER})."))
-
-
-FOOTPRINT = load(EXAMPLES / "valid" / "core" / "proof-points-and-footprint.json")
-
-
-def square(lng: float, lat: float) -> list[list[float]]:
-    return [[lng, lat], [lng + 0.001, lat], [lng + 0.001, lat + 0.001], [lng, lat + 0.001], [lng, lat]]
-
-
-def with_footprint(footprint, where: str = "location"):
-    document = copy.deepcopy(FOOTPRINT)
-    event = document["items"][0]
-    target = event["location"] if where == "location" else event["sources"][0]["capture_position"]
-    target["footprint"] = footprint
-    return document
-
-
-def squares(count: int):
-    return {"type": "MultiPolygon", "coordinates": [[square(35 + index * 0.001, 47.8)] for index in range(count)]}
-
-
-def test_footprint_at_the_position_cap_passes():
-    osa.validate(with_footprint(squares(819)))
-
-
-def test_footprint_over_the_position_cap_fails():
-    assert check_names(with_footprint(squares(820))) == ["osa_footprint_size"]
-
-
-def test_unclosed_hole_fails():
-    hole = square(35.1626, 47.8389)[:-1] + [[35.1627, 47.8389]]
-    footprint = {"type": "Polygon", "coordinates": [square(35.1624, 47.8388), hole]}
-    errors = list(osa.iter_errors(with_footprint(footprint)))
-    assert [error.validator for error in errors] == ["osa_ring_closed"]
-    assert list(errors[0].absolute_path)[-2:] == ["coordinates", 1]
-
-
-def test_capture_position_footprint_is_checked():
-    footprint = {"type": "Polygon", "coordinates": [square(35.1619, 47.8387)[:-1] + [[35.162, 47.8387]]]}
-    assert check_names(with_footprint(footprint, where="capture_position")) == ["osa_ring_closed"]
-
+def test_package_with_an_invalid_document_fails(tmp_path):
+    document = load(EXAMPLES / "invalid" / "source-not-cited.osa.json")
+    with pytest.raises(osa.ValidationError) as error:
+        osa.read_package(write_package(tmp_path / "a.osa.zip", document, {}))
+    assert error.value.validator == "osa_uncited_source"

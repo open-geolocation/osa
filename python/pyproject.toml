@@ -1,7 +1,7 @@
 [project]
-name = "osa"
+name = "open-geolocation-osa"
 version = "0.1.0"
-description = "Validation and Pydantic models for OSA documents: shared schemas for open-source geolocation evidence."
+description = "Validation and Pydantic models for OSA, the Open Standard for Analysts: an open JSON format for exchanging geolocations between OSINT tools."
 license = "Apache-2.0"
 requires-python = ">=3.11"
 dependencies = [
@@ -41,4 +41,5 @@ use-field-description = true
 use-double-quotes = true
 enum-field-as-literal = "all"
 use-title-as-name = true
+extra-fields = "allow"
 formatters = ["black", "isort"]

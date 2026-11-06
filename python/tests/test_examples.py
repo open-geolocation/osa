@@ -7,52 +7,46 @@ from osa.models import Document
 
 from conftest import EXAMPLES, load
 
+VALID = sorted((EXAMPLES / "valid").glob("*.osa.json"))
+INVALID = sorted((EXAMPLES / "invalid").glob("*.osa.json"))
 
-def examples(folder: str) -> list[Path]:
-    return sorted((EXAMPLES / folder).glob("*.json"))
-
-
-VALID = examples("valid/core")
-INVALID = examples("invalid/core")
-BRANCH = {"event": 0, "source": 1, "request": 2}
-
-
-def stem(path: Path) -> str:
-    return path.stem
-
-
-def broken_paths(document) -> set[str]:
-    """Where the document breaks a rule, read inside the branch its item type selects."""
-    paths = set()
-    for error in osa.iter_errors(document):
-        errors = [error]
-        if error.validator == "oneOf":
-            branch = BRANCH[error.instance["type"]]
-            errors = [one for one in error.context if one.relative_schema_path[0] == branch]
-        paths.update("/".join(map(str, one.absolute_path)) for one in errors)
-    return paths
+EXPECTED = {
+    "camera-point-without-source": "osa_camera_without_source",
+    "event-cites-unknown-source": "osa_unknown_source",
+    "event-id-twice": "osa_duplicate_event",
+    "observed-time-without-source": "osa_observed_without_source",
+    "point-names-unknown-source": "osa_unknown_source",
+    "source-listed-twice": "osa_duplicate_source",
+    "source-not-cited": "osa_uncited_source",
+    "source-without-links-or-media": "osa_source_without_content",
+    "time-instant-without-offset": "osa_time_value",
+    "time-names-unknown-source": "osa_unknown_source",
+    "unknown-key-without-prefix": "additionalProperties",
+}
 
 
-def test_fixtures_exist():
-    assert VALID and INVALID
+def name(path: Path) -> str:
+    return path.name.removesuffix(".osa.json")
 
 
-@pytest.mark.parametrize("path", VALID, ids=stem)
+def test_every_invalid_example_has_an_expected_code():
+    assert VALID
+    assert sorted(map(name, INVALID)) == sorted(EXPECTED)
+
+
+@pytest.mark.parametrize("path", VALID, ids=name)
 def test_valid_example_validates(path: Path):
     osa.validate(load(path))
 
 
-@pytest.mark.parametrize("path", VALID, ids=stem)
+@pytest.mark.parametrize("path", VALID, ids=name)
 def test_valid_example_loads_into_models(path: Path):
-    assert Document.model_validate(load(path)).items
+    assert Document.model_validate(load(path)).events
 
 
-@pytest.mark.parametrize("path", INVALID, ids=stem)
-def test_invalid_example_fails(path: Path):
+@pytest.mark.parametrize("path", INVALID, ids=name)
+def test_invalid_example_fails_with_its_code(path: Path):
+    codes = {error.validator for error in osa.iter_errors(load(path))}
+    assert codes == {EXPECTED[name(path)]}
     with pytest.raises(osa.ValidationError):
         osa.validate(load(path))
-
-
-@pytest.mark.parametrize("path", INVALID, ids=stem)
-def test_invalid_example_breaks_one_rule(path: Path):
-    assert len(broken_paths(load(path))) == 1
