@@ -42,7 +42,8 @@ def _validator() -> Draft202012Validator:
 
 def iter_errors(document: Any) -> Iterator[ValidationError]:
     """Yield every way ``document`` breaks the OSA schemas and rules."""
-    yield from _validator().iter_errors(document)
+    for error in _validator().iter_errors(document):
+        yield _checks.coded(error)
     yield from _checks.iter_errors(document)
 
 

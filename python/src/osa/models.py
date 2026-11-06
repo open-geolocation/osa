@@ -536,7 +536,7 @@ class Event(BaseModel):
 
 class Source(BaseModel):
     """
-    Published content, described only by facts that can be checked without redoing the analysis. A source has links, media, or both; the osa validator checks it.
+    Published content, described only by facts that can be checked without redoing the analysis. A source has links, media, or both.
     """
 
     model_config = ConfigDict(

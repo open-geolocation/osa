@@ -123,6 +123,21 @@
           "$ref": "common.schema.json#/$defs/confidence",
           "description": "How sure the authors are of the statement."
         }
+      },
+      "if": {
+        "properties": {
+          "role": {
+            "const": "observed"
+          }
+        },
+        "required": [
+          "role"
+        ]
+      },
+      "then": {
+        "required": [
+          "source"
+        ]
       }
     },
     "cited_source": {
@@ -275,6 +290,21 @@
           "$ref": "common.schema.json#/$defs/confidence",
           "description": "How sure the authors are of the point."
         }
+      },
+      "if": {
+        "properties": {
+          "role": {
+            "const": "camera"
+          }
+        },
+        "required": [
+          "role"
+        ]
+      },
+      "then": {
+        "required": [
+          "source"
+        ]
       }
     }
   }

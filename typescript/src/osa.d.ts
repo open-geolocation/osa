@@ -357,7 +357,7 @@ export interface Origin {
   [k: string]: unknown;
 }
 /**
- * Published content, described only by facts that can be checked without redoing the analysis. A source has links, media, or both; the osa validator checks it.
+ * Published content, described only by facts that can be checked without redoing the analysis. A source has links, media, or both.
  */
 export interface Source {
   id: Id;

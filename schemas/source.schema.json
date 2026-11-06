@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://open-geolocation.org/osa/schemas/0.1.0/source.schema.json",
   "title": "Source",
-  "description": "Published content, described only by facts that can be checked without redoing the analysis. A source has links, media, or both; the osa validator checks it.",
+  "description": "Published content, described only by facts that can be checked without redoing the analysis. A source has links, media, or both.",
   "type": "object",
   "additionalProperties": false,
   "patternProperties": {
@@ -155,5 +155,17 @@
         }
       }
     }
+  },
+  "if": {
+    "not": {
+      "required": [
+        "links"
+      ]
+    }
+  },
+  "then": {
+    "required": [
+      "media"
+    ]
   }
 }

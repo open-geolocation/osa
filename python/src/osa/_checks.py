@@ -1,4 +1,4 @@
-"""Rules of the OSA format that JSON Schema cannot express. Each error's ``validator`` is a stable code."""
+"""Rules of the OSA format outside JSON Schema, and stable codes for the schema conditionals."""
 
 from __future__ import annotations
 
@@ -68,19 +68,29 @@ def _references(event: Any, where: list[Any]) -> Iterator[tuple[list[Any], Any]]
             yield [*where, "proof", "points", index, "source"], point["source"]
 
 
-def _event(event: Any, where: list[Any]) -> Iterator[ValidationError]:
+def _time_values(event: Any, where: list[Any]) -> Iterator[ValidationError]:
     for index, entry in enumerate(_list(event, "time")):
         if not isinstance(entry, dict):
             continue
         value = entry.get("value")
         if isinstance(value, str) and not is_time_value(value):
             yield _error("osa_time_value", f"{value!r} is not a date, an interval or an instant with offset", [*where, "time", index, "value"], value)
-        if entry.get("role") == "observed" and "source" not in entry:
-            yield _error("osa_observed_without_source", "An observed time names no source", [*where, "time", index], entry)
-    proof = event.get("proof") if isinstance(event, dict) else None
-    for index, point in enumerate(_list(proof, "points")):
-        if isinstance(point, dict) and point.get("role") == "camera" and "source" not in point:
-            yield _error("osa_camera_without_source", "A camera point names no source", [*where, "proof", "points", index], point)
+
+
+_CONDITIONAL = {
+    (("source",), "observed"): ("osa_observed_without_source", "An observed time names no source"),
+    (("source",), "camera"): ("osa_camera_without_source", "A camera point names no source"),
+    (("media",), None): ("osa_source_without_content", "A source has neither links nor media"),
+}
+
+
+def coded(error: ValidationError) -> ValidationError:
+    """Give a schema conditional that fails its stable code."""
+    if error.validator == "required" and list(error.schema_path)[-2:] == ["then", "required"]:
+        key = (tuple(error.validator_value), error.instance.get("role"))
+        if key in _CONDITIONAL:
+            error.validator, error.message = _CONDITIONAL[key]
+    return error
 
 
 def iter_errors(document: Any) -> Iterator[ValidationError]:
@@ -91,7 +101,7 @@ def iter_errors(document: Any) -> Iterator[ValidationError]:
     known = {source.get("id") for source in sources if isinstance(source, dict)}
     cited = set()
     for index, event in enumerate(events):
-        yield from _event(event, ["events", index])
+        yield from _time_values(event, ["events", index])
         cited.update(cited_source.get("id") for cited_source in _list(event, "sources") if isinstance(cited_source, dict))
         for path, source_id in _references(event, ["events", index]):
             if source_id not in known:
@@ -99,7 +109,5 @@ def iter_errors(document: Any) -> Iterator[ValidationError]:
     for index, source in enumerate(sources):
         if not isinstance(source, dict):
             continue
-        if "links" not in source and "media" not in source:
-            yield _error("osa_source_without_content", "A source has neither links nor media", ["sources", index], source)
         if source.get("id") not in cited:
             yield _error("osa_uncited_source", f"No event cites the source {source.get('id')}", ["sources", index], source)

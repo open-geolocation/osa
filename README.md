@@ -104,7 +104,7 @@ with open("examples/valid/proposal.osa.json") as file:
 osa.validate(document)
 ```
 
-`osa.validate` raises `osa.ValidationError` for the most relevant error, and `osa.iter_errors(document)` yields every error. The `validator` attribute of an error holds a JSON Schema keyword, such as `additionalProperties`, or one of these codes:
+`osa.validate` raises `osa.ValidationError` for the most relevant error, and `osa.iter_errors(document)` yields every error. The `validator` attribute of an error holds a JSON Schema keyword, such as `additionalProperties`, or one of these codes. The schemas enforce the `observed`, `camera` and links-or-media rules, and `osa.validate` reports them with their codes:
 
 | Code | Rule |
 |---|---|
@@ -141,7 +141,7 @@ for (const schema of schemas) ajv.addSchema(schema);
 const validate = ajv.getSchema("https://open-geolocation.org/osa/schemas/0.1.0/document.schema.json");
 ```
 
-A schema validator checks the shape only. The rules in the table above need `osa.validate` or code of your own.
+A schema validator also enforces the `observed`, `camera` and links-or-media rules. The cross-reference, uniqueness and date-grammar checks (`osa_unknown_source`, `osa_uncited_source`, `osa_duplicate_source`, `osa_duplicate_event` and `osa_time_value`) need `osa.validate` or code of your own.
 
 ## Examples
 
