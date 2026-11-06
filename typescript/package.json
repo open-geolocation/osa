@@ -1,7 +1,7 @@
 {
-  "name": "@vidithq/osa",
+  "name": "@open-geolocation/osa",
   "version": "0.1.0",
-  "description": "TypeScript types for OSA documents: shared schemas for open-source geolocation evidence.",
+  "description": "TypeScript types for OSA, the Open Standard for Analysts: an open JSON format for exchanging geolocations between OSINT tools.",
   "license": "Apache-2.0",
   "private": true,
   "type": "module",
