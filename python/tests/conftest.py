@@ -5,6 +5,7 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[2]
 EXAMPLES = REPO / "examples"
+CONFORMANCE = REPO / "tests" / "conformance"
 
 
 def load(path: Path):

@@ -5,10 +5,10 @@ import pytest
 import osa
 from osa.models import Document
 
-from conftest import EXAMPLES, load
+from conftest import CONFORMANCE, EXAMPLES, load
 
-VALID = sorted((EXAMPLES / "valid").glob("*.osa.json"))
-INVALID = sorted((EXAMPLES / "invalid").glob("*.osa.json"))
+VALID = sorted(EXAMPLES.glob("*.osa.json"))
+INVALID = sorted(CONFORMANCE.glob("*.osa.json"))
 
 EXPECTED = {
     "camera-point-without-source": "osa_camera_without_source",

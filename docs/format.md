@@ -1,6 +1,6 @@
 # The OSA 0.1 format
 
-This page defines every field of an OSA 0.1 document. The schemas in [`schemas/`](../schemas) carry the same definitions, and [`examples/valid/proposal.osa.json`](../examples/valid/proposal.osa.json) is the canonical example: a strike on a depot, geolocated from a Telegram video.
+This page defines every field of an OSA 0.1 document. The schemas in [`schemas/`](../schemas) carry the same definitions, and [`examples/proposal.osa.json`](../examples/proposal.osa.json) is the canonical example: a strike on a depot, geolocated from a Telegram video.
 
 Only what is needed to verify and cite a geolocation is required, and a reader works without any optional field.
 

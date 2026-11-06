@@ -7,9 +7,9 @@ import pytest
 
 import osa
 
-from conftest import EXAMPLES, load
+from conftest import CONFORMANCE, EXAMPLES, load
 
-DOCUMENT = load(EXAMPLES / "valid" / "three-sources.osa.json")
+DOCUMENT = load(EXAMPLES / "three-sources.osa.json")
 
 
 @pytest.mark.parametrize(
@@ -104,7 +104,7 @@ def test_package_without_document_fails(tmp_path):
 
 
 def test_package_with_an_invalid_document_fails(tmp_path):
-    document = load(EXAMPLES / "invalid" / "source-not-cited.osa.json")
+    document = load(CONFORMANCE / "source-not-cited.osa.json")
     with pytest.raises(osa.ValidationError) as error:
         osa.read_package(write_package(tmp_path / "a.osa.zip", document, {}))
     assert error.value.validator == "osa_uncited_source"

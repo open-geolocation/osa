@@ -75,7 +75,7 @@ The JSON Schemas (draft 2020-12) are in [`schemas/`](schemas), with [`document.s
 
 A reader ignores a field it does not know. A field outside OSA carries the lowercase name of the tool that defines it as a prefix, such as `azimut:moments`, and the document's `extensions[]` lists the URLs of the schemas of those it uses. A tool that writes a newer copy of an event keeps the extension fields it does not read.
 
-The schemas accept a prefixed field on every object and refuse any other field they do not define. [`examples/valid/extension.osa.json`](examples/valid/extension.osa.json) shows one.
+The schemas accept a prefixed field on every object and refuse any other field they do not define. [`examples/extension.osa.json`](examples/extension.osa.json) shows one.
 
 ## Versioning
 
@@ -98,7 +98,7 @@ import json
 
 import osa
 
-with open("examples/valid/proposal.osa.json") as file:
+with open("examples/proposal.osa.json") as file:
     document = json.load(file)
 
 osa.validate(document)
@@ -145,7 +145,7 @@ A schema validator also enforces the `observed`, `camera` and links-or-media rul
 
 ## Examples
 
-[`examples/valid/`](examples/valid) holds documents that pass validation: the canonical example, an event with three sources, a document with only the required fields, a document with extension fields, and a withdrawn event. [`examples/invalid/`](examples/invalid) holds documents that each break exactly one rule, and the filename names that rule. When you add a rule, add an invalid example that breaks it.
+[`examples/`](examples) holds documents that pass validation: the canonical example, an event with three sources, a document with only the required fields, a document with extension fields, and a withdrawn event. [`tests/conformance/`](tests/conformance) holds documents that each break exactly one rule, and the filename names that rule. A validator in another language runs them to check that it refuses the same documents. When you add a rule, add a conformance document that breaks it.
 
 ## Regenerate the bindings
 
