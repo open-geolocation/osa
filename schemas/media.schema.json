@@ -34,6 +34,11 @@
     "url": {
       "$ref": "common.schema.json#/$defs/url",
       "description": "A URL that serves exactly these bytes."
+    },
+    "credit": {
+      "description": "The credit line the file's rights holder asks for, such as \u00a9 Orbital Imagery. A reader shows it wherever it shows the file.",
+      "type": "string",
+      "minLength": 1
     }
   }
 }
