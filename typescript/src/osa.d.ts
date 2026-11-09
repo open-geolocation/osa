@@ -17,7 +17,7 @@ export type License = string;
  */
 export type Url = string;
 /**
- * A lowercase UUID version 4. The tool that creates a record creates its id once, and every tool keeps it.
+ * A lowercase UUID (RFC 9562), of any version. The tool that creates a record creates its id once, and every tool keeps it.
  */
 export type Id = string;
 /**
@@ -57,6 +57,10 @@ export type Sha256 = string;
  * Free labels.
  */
 export type Tags = string[];
+/**
+ * An RFC 3339 full date, such as 2026-03-14.
+ */
+export type Day = string;
 
 /**
  * An OSA document: events and the sources they cite.
@@ -161,7 +165,7 @@ export interface Location {
    */
   radius_m?: number;
   /**
-   * The outline of a place that a circle describes poorly, as a GeoJSON Polygon or MultiPolygon in [lng, lat].
+   * The outline of a place that a circle describes poorly, as a GeoJSON Polygon or MultiPolygon in [lng, lat]. It contains the point. When both radius_m and footprint are given, a reader that draws one shape draws the footprint.
    */
   footprint?: Polygon | MultiPolygon;
   /**
@@ -215,7 +219,7 @@ export interface MultiPolygon {
  */
 export interface TimeStatement {
   /**
-   * A date (2026, 2026-03, 2026-03-14), an interval (2026-03-14/2026-03-16), an open bound (../2026-03-14) or an RFC 3339 instant with offset (2026-03-14T08:30:00Z). The suffix ~ marks an approximate value and ? an uncertain one. A date without a time reads in the local time of the place. The osa validator checks the grammar.
+   * A date (2026, 2026-03, 2026-03-14), an RFC 3339 instant with offset (2026-03-14T08:30:00Z), or an interval of two dates or two instants (2026-03-14/2026-03-16). Either end of an interval can be .. for an open bound. A date can end with ~ for approximate, ? for uncertain or % for both. An instant takes no suffix. A date without a time reads in the local time of the place. The osa validator checks the grammar.
    */
   value: string;
   /**
@@ -236,7 +240,7 @@ export interface TimeStatement {
 export interface CitedSource {
   id: Id;
   /**
-   * direct: the source shows the event. indirect: it reports the event. context: it helps place or date the event. Absent: not assessed. One source can play a different role in another event.
+   * direct: the source shows the act while it happens. indirect: it shows the direct consequences of the act, after the fact. context: anything else, such as an image from before or an article without footage. Absent: not assessed. One source can play a different role in another event.
    */
   role?: "direct" | "indirect" | "context";
   /**
@@ -317,6 +321,10 @@ export interface Media {
   filename?: string;
   url?: Url;
   /**
+   * The credit line the file's rights holder asks for, such as © Orbital Imagery. A reader shows it wherever it shows the file.
+   */
+  credit?: string;
+  /**
    * This interface was referenced by `Media`'s JSON-Schema definition
    * via the `patternProperty` "^[a-z][a-z0-9_]*:".
    */
@@ -393,7 +401,10 @@ export interface Source {
  */
 export interface Link {
   url: Url;
-  posted_at?: Instant;
+  /**
+   * When the content was published at this address: an RFC 3339 instant, or a date when only the day is known.
+   */
+  posted_at?: Instant | Day;
   archive?: Archive;
   /**
    * This interface was referenced by `Link`'s JSON-Schema definition

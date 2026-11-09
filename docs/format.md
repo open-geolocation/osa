@@ -20,21 +20,21 @@ Only what is needed to verify and cite a geolocation is required, and a reader w
 
 | Field | Subfield | Required | Content | Notes |
 |---|---|---|---|---|
-| `id` | | yes | UUID v4 | the event's identity. Created once by the tool that creates the event, then kept by every tool. A tool with its own ids keeps a mapping |
+| `id` | | yes | a UUID (RFC 9562), lowercase | the event's identity. Created once by the tool that creates the event, then kept by every tool. A tool with its own ids keeps a mapping |
 | `title` | | yes | 1 to 255 characters | |
 | `location` | | yes | the concluded place | |
 | | `lat`, `lng` | yes | WGS84, decimal degrees | |
 | | `confidence` | no | `certain`, `probable`, `possible`, `refuted` | absent: not assessed. `refuted`: the authors ruled this place out, for example in a correction. Readers do not show it as a valid place |
 | | `radius_m` | no | metres | smallest circle around the point that contains the place |
-| | `footprint` | no | GeoJSON Polygon or MultiPolygon, in `[lng, lat]` | outline of a place that a circle describes poorly |
+| | `footprint` | no | GeoJSON Polygon or MultiPolygon, in `[lng, lat]` | outline of a place that a circle describes poorly. It contains the point. When both `radius_m` and `footprint` are given, a reader that draws one shape draws the footprint |
 | `time[]` | | no | one or more dated statements | absent: the date is unknown |
-| | `value` | yes, per entry | a date `2026`, `2026-03`, `2026-03-14`; an interval `2026-03-14/2026-03-16`; an open bound `../2026-03-14`; an RFC 3339 instant with offset `2026-03-14T08:30:00Z`. Suffixes `~` approximate, `?` uncertain | a date without a time reads in the local time of the place |
+| | `value` | yes, per entry | a date `2026`, `2026-03`, `2026-03-14`; an RFC 3339 instant with offset `2026-03-14T08:30:00Z`; an interval of two dates or two instants `2026-03-14/2026-03-16`, where either end can be `..` for an open bound `../2026-03-14`. A date can end with `~` approximate, `?` uncertain or `%` both. An instant takes no suffix | a date without a time reads in the local time of the place |
 | | `role` | no | `occurred` (default), `observed` or `valid` | `occurred`: when the event happened. `observed`: when a source shows it, such as a video capture or a satellite image. `valid`: when a state held, such as a building still intact |
 | | `source` | with `observed` | id of the source that shows the event | must be in `sources[]` |
 | | `confidence` | no | `certain`, `probable`, `possible`, `refuted` | |
 | `sources[]` | | yes, at least 1 | one entry per cited source | |
 | | `id` | yes, per entry | id of the source | must be in `sources[]` |
-| | `role` | no | `direct`, `indirect` or `context` | `direct`: the source shows the event. `indirect`: it reports the event. `context`: it helps place or date the event. Absent: not assessed. One source can play a different role in another event |
+| | `role` | no | `direct`, `indirect` or `context` | `direct`: the source shows the act while it happens. `indirect`: it shows the direct consequences of the act, after the fact. `context`: anything else, such as an image from before or an article without footage. Absent: not assessed. One source can play a different role in another event |
 | `authors[]` | | yes, at least 1 | `{name, url?}` | who answers for the geolocation and gets the credit. `name`: a person, a pseudonym or an organisation |
 | `updated_at` | | yes | RFC 3339 instant | between two copies with the same `id`, the latest wins. On a tie, a tool keeps its own copy. A tool may refuse a copy it does not trust. A tool that writes a newer copy keeps the extension fields it does not read |
 | `withdrawn` | | no | `{at, reason}`: the authors took the event back | a reader stops showing it, and a copy deletes its files. A wrong place is `refuted` instead |
@@ -53,10 +53,10 @@ Only what is needed to verify and cite a geolocation is required, and a reader w
 
 | Field | Subfield | Required | Content | Notes |
 |---|---|---|---|---|
-| `id` | | yes | UUID v4 | the source's identity, kept by every tool as for the event. Matching digests only mean the same file |
+| `id` | | yes | a UUID (RFC 9562), lowercase | the source's identity, kept by every tool as for the event. Matching digests only mean the same file |
 | `links[]` | | `links` or `media`, at least one | addresses where the content was published | |
 | | `url` | yes, per entry | URL of the post or page | |
-| | `posted_at` | no | RFC 3339 instant | when the content was published at this address |
+| | `posted_at` | no | RFC 3339 instant, or a date `2026-03-14` when only the day is known | when the content was published at this address |
 | | `archive` | no | `{url, provider, archived_at?}`. `provider`: `wayback`, `archive_today`, `ghostarchive` or `other` | |
 | `media` | | `links` or `media`, at least one | the file, by reference | |
 | | `sha256` | yes, if present | SHA-256 digest of the file as the producer holds it | identifies the file |
@@ -64,6 +64,7 @@ Only what is needed to verify and cite a geolocation is required, and a reader w
 | | `mime` | yes, if present | media type, such as `video/mp4`, `image/jpeg`, `application/pdf` | its first part tells how to open the file |
 | | `filename` | no | original file name | can lead back to the original post |
 | | `url` | no | URL serving exactly these bytes | |
+| | `credit` | no | the credit line the file's rights holder asks for, such as `© Orbital Imagery` | a reader shows it wherever it shows the file, proof images included |
 | `graphic` | | no | boolean: death, injury, human remains | warns readers before they open it. Absent: not assessed, and readers warn by default. An event that cites a graphic source is graphic, proof images included |
 | `capture_device` | | no | `smartphone`, `camera`, `static_camera`, `drone`, `aircraft`, `satellite`, `dashcam`, `body_cam` | what took the image or video. Absent: not a capture, or unknown |
 | `publisher` | | no | `{name, platform?, url?}` | the account, channel, outlet or agency that published it |
@@ -110,4 +111,8 @@ The schemas accept a field whose name matches `^[a-z][a-z0-9_]*:` on the documen
 | events with several places (impacts, routes) | when a tool needs it. Until then, one place per event |
 | identifiers in other systems (ACLED, UCDP, an organisation's own ids) | when two organisations reconcile the same incidents |
 | chain of custody (who collected a file, when, with which tool) | when a legal accountability partner needs it, following the Berkeley Protocol |
+| `published[]` on an event: where the authors published the geolocation, such as a post or a page | when a second tool writes it |
+| `same_as[]` on an event: links between the geolocations of one act by several analysts | when tools agree on matching rules |
+| the copy read at `origin.url` as the reference for authorship | together with author signatures |
+| `next` on a document: paging a document published at a fixed address, to read it as a feed | when public feeds exist |
 | an optional profile for the sides and the kind of an event | when the tools that classify events need to exchange their classification. The core stays free of it |
