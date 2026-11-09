@@ -19,7 +19,9 @@ EXPECTED = {
     "source-listed-twice": "osa_duplicate_source",
     "source-not-cited": "osa_uncited_source",
     "source-without-links-or-media": "osa_source_without_content",
+    "time-instant-with-suffix": "osa_time_value",
     "time-instant-without-offset": "osa_time_value",
+    "time-interval-mixed": "osa_time_value",
     "time-names-unknown-source": "osa_unknown_source",
     "unknown-key-without-prefix": "additionalProperties",
 }
