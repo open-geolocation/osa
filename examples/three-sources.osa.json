@@ -1,0 +1,197 @@
+{
+  "$schema": "https://open-geolocation.org/osa/schemas/0.1.0/document.schema.json",
+  "producer": {
+    "tool": "example",
+    "version": "1.4.0"
+  },
+  "created_at": "2026-11-05T10:00:00Z",
+  "license": "CC-BY-4.0",
+  "events": [
+    {
+      "id": "4f1c0c2e-8a7b-4d2e-9c1a-2b3c4d5e6f70",
+      "title": "Strike on a depot north of the river",
+      "location": {
+        "lat": 48.5123,
+        "lng": 35.0456,
+        "radius_m": 50,
+        "confidence": "certain",
+        "footprint": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                35.0452,
+                48.5121
+              ],
+              [
+                35.046,
+                48.5121
+              ],
+              [
+                35.046,
+                48.5126
+              ],
+              [
+                35.0452,
+                48.5126
+              ],
+              [
+                35.0452,
+                48.5121
+              ]
+            ]
+          ]
+        }
+      },
+      "time": [
+        {
+          "value": "2026-03-14",
+          "confidence": "probable"
+        },
+        {
+          "value": "2026-03-14T08:30:00Z",
+          "role": "observed",
+          "source": "9b2d7e1a-3c4f-4a5b-8c6d-7e8f9a0b1c2d",
+          "confidence": "possible"
+        },
+        {
+          "value": "2026-03-15T08:41:00Z",
+          "role": "observed",
+          "source": "c3e5a7b9-1d2f-4e6a-9b8c-0d1e2f3a4b5c",
+          "confidence": "certain"
+        }
+      ],
+      "sources": [
+        {
+          "id": "9b2d7e1a-3c4f-4a5b-8c6d-7e8f9a0b1c2d",
+          "role": "direct"
+        },
+        {
+          "id": "c3e5a7b9-1d2f-4e6a-9b8c-0d1e2f3a4b5c",
+          "role": "context"
+        },
+        {
+          "id": "5a6b7c8d-9e0f-4a1b-a2c3-d4e5f6a7b8c9",
+          "role": "indirect"
+        }
+      ],
+      "authors": [
+        {
+          "name": "analyst_a",
+          "url": "https://platform.example/u/analyst_a"
+        }
+      ],
+      "updated_at": "2026-11-05T09:58:00Z",
+      "proof": {
+        "text": "The water tower and the rail spur match the satellite view.",
+        "media": [
+          {
+            "sha256": "3b5e3b08d46f1861719311442e01b0b90517a633e824e3bb974db26988c484ab",
+            "mime": "image/png",
+            "filename": "match.png"
+          }
+        ],
+        "points": [
+          {
+            "lat": 48.5101,
+            "lng": 35.0402,
+            "role": "camera",
+            "source": "9b2d7e1a-3c4f-4a5b-8c6d-7e8f9a0b1c2d",
+            "confidence": "probable"
+          },
+          {
+            "lat": 48.513,
+            "lng": 35.047,
+            "role": "landmark",
+            "label": "Water tower"
+          },
+          {
+            "lat": 48.5118,
+            "lng": 35.0431,
+            "role": "landmark",
+            "label": "Rail spur",
+            "source": "c3e5a7b9-1d2f-4e6a-9b8c-0d1e2f3a4b5c"
+          }
+        ]
+      },
+      "topics": [
+        "Q110999040"
+      ],
+      "tags": [
+        "strike",
+        "depot"
+      ],
+      "origin": {
+        "tool": "example",
+        "url": "https://platform.example/events/1842"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "9b2d7e1a-3c4f-4a5b-8c6d-7e8f9a0b1c2d",
+      "capture_device": "smartphone",
+      "graphic": false,
+      "links": [
+        {
+          "url": "https://t.me/channel/1234",
+          "posted_at": "2026-03-14T09:12:00Z"
+        }
+      ],
+      "media": {
+        "sha256": "90d8611b7bf48efee630891ed0302333d16412f7643582c3b564406f7ef3abc3",
+        "mime": "video/mp4",
+        "filename": "1234.mp4"
+      },
+      "publisher": {
+        "name": "@channel",
+        "platform": "telegram",
+        "url": "https://t.me/channel"
+      }
+    },
+    {
+      "id": "c3e5a7b9-1d2f-4e6a-9b8c-0d1e2f3a4b5c",
+      "capture_device": "satellite",
+      "graphic": false,
+      "media": {
+        "sha256": "cd2c506b63084590b36faa2e686cf103054632536d8b40bc474521f17f6ac704",
+        "mime": "image/jpeg",
+        "filename": "scene-20260315-0841.jpg",
+        "url": "https://imagery.example/scenes/20260315-0841.jpg"
+      },
+      "publisher": {
+        "name": "Orbital Imagery",
+        "url": "https://imagery.example"
+      },
+      "title": "Satellite image of the depot, 15 March",
+      "license": "CC-BY-NC-4.0"
+    },
+    {
+      "id": "5a6b7c8d-9e0f-4a1b-a2c3-d4e5f6a7b8c9",
+      "graphic": false,
+      "links": [
+        {
+          "url": "https://news.example/2026/03/14/depot-strike",
+          "posted_at": "2026-03-14T11:05:00Z",
+          "archive": {
+            "url": "https://web.archive.org/web/20260314113000/https://news.example/2026/03/14/depot-strike",
+            "provider": "wayback",
+            "archived_at": "2026-03-14T11:30:00Z"
+          }
+        }
+      ],
+      "publisher": {
+        "name": "The Example Herald",
+        "url": "https://news.example"
+      },
+      "title": "Depot hit north of the river, officials say",
+      "tags": [
+        "press"
+      ],
+      "origin": {
+        "tool": "example",
+        "url": "https://platform.example/sources/3310"
+      }
+    }
+  ]
+}

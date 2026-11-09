@@ -1,0 +1,113 @@
+# The OSA 0.1 format
+
+This page defines every field of an OSA 0.1 document. The schemas in [`schemas/`](../schemas) carry the same definitions, and [`examples/proposal.osa.json`](../examples/proposal.osa.json) is the canonical example: a strike on a depot, geolocated from a Telegram video.
+
+Only what is needed to verify and cite a geolocation is required, and a reader works without any optional field.
+
+## The document
+
+| Field | Required | Content | Notes |
+|---|---|---|---|
+| `$schema` | yes | URL of the versioned schema, such as `https://open-geolocation.org/osa/schemas/0.1.0/document.schema.json` | carries the version |
+| `producer` | yes | `{tool, version}`: lowercase tool name and its version | |
+| `created_at` | yes | RFC 3339 instant | |
+| `license` | no | SPDX identifier or URL | default licence of the events' and sources' data, never of the files. A file's rights are unknown unless stated |
+| `extensions[]` | no | URLs of the schemas of the extensions the document uses, such as `https://example.org/osa/extensions/azimut/0.1.0/schema.json` | a reader that knows none of them still reads the document |
+| `events[]` | yes, at least 1 | see [Event](#event) | |
+| `sources[]` | yes, at least 1 | see [Source](#source) | every source cited by an event of the document appears here, once |
+
+## Event
+
+| Field | Subfield | Required | Content | Notes |
+|---|---|---|---|---|
+| `id` | | yes | UUID v4 | the event's identity. Created once by the tool that creates the event, then kept by every tool. A tool with its own ids keeps a mapping |
+| `title` | | yes | 1 to 255 characters | |
+| `location` | | yes | the concluded place | |
+| | `lat`, `lng` | yes | WGS84, decimal degrees | |
+| | `confidence` | no | `certain`, `probable`, `possible`, `refuted` | absent: not assessed. `refuted`: the authors ruled this place out, for example in a correction. Readers do not show it as a valid place |
+| | `radius_m` | no | metres | smallest circle around the point that contains the place |
+| | `footprint` | no | GeoJSON Polygon or MultiPolygon, in `[lng, lat]` | outline of a place that a circle describes poorly |
+| `time[]` | | no | one or more dated statements | absent: the date is unknown |
+| | `value` | yes, per entry | a date `2026`, `2026-03`, `2026-03-14`; an interval `2026-03-14/2026-03-16`; an open bound `../2026-03-14`; an RFC 3339 instant with offset `2026-03-14T08:30:00Z`. Suffixes `~` approximate, `?` uncertain | a date without a time reads in the local time of the place |
+| | `role` | no | `occurred` (default), `observed` or `valid` | `occurred`: when the event happened. `observed`: when a source shows it, such as a video capture or a satellite image. `valid`: when a state held, such as a building still intact |
+| | `source` | with `observed` | id of the source that shows the event | must be in `sources[]` |
+| | `confidence` | no | `certain`, `probable`, `possible`, `refuted` | |
+| `sources[]` | | yes, at least 1 | one entry per cited source | |
+| | `id` | yes, per entry | id of the source | must be in `sources[]` |
+| | `role` | no | `direct`, `indirect` or `context` | `direct`: the source shows the event. `indirect`: it reports the event. `context`: it helps place or date the event. Absent: not assessed. One source can play a different role in another event |
+| `authors[]` | | yes, at least 1 | `{name, url?}` | who answers for the geolocation and gets the credit. `name`: a person, a pseudonym or an organisation |
+| `updated_at` | | yes | RFC 3339 instant | between two copies with the same `id`, the latest wins. On a tie, a tool keeps its own copy. A tool may refuse a copy it does not trust. A tool that writes a newer copy keeps the extension fields it does not read |
+| `withdrawn` | | no | `{at, reason}`: the authors took the event back | a reader stops showing it, and a copy deletes its files. A wrong place is `refuted` instead |
+| `proof` | | no | the reasoning that leads to the conclusion | |
+| | `text` | no | Markdown: CommonMark, GFM strikethrough, no HTML | explains the match and the weight of each source |
+| | `media[]` | no | one or more images, same shape as a source's `media` | the annotated matches |
+| | `points[]` | no | `{lat, lng, role, label?, source?, confidence?}` | `role`: `landmark` (a feature used for the match), `candidate` (another place considered during the analysis) or `camera` (where a source was filmed from; `source`, required here, gives its id) |
+| `topics[]` | | no | Wikidata Q-ids: conflict, disaster, election | |
+| `tags[]` | | no | free labels | |
+| `license` | | no | SPDX identifier or URL | applies to the event's data, never to files. Absent: the document's |
+| `origin` | | no | where the event was created | never changes, even after several exchanges between tools |
+| | `tool` | yes, if present | lowercase tool name | |
+| | `url` | no | the event's URL in that tool | |
+
+## Source
+
+| Field | Subfield | Required | Content | Notes |
+|---|---|---|---|---|
+| `id` | | yes | UUID v4 | the source's identity, kept by every tool as for the event. Matching digests only mean the same file |
+| `links[]` | | `links` or `media`, at least one | addresses where the content was published | |
+| | `url` | yes, per entry | URL of the post or page | |
+| | `posted_at` | no | RFC 3339 instant | when the content was published at this address |
+| | `archive` | no | `{url, provider, archived_at?}`. `provider`: `wayback`, `archive_today`, `ghostarchive` or `other` | |
+| `media` | | `links` or `media`, at least one | the file, by reference | |
+| | `sha256` | yes, if present | SHA-256 digest of the file as the producer holds it | identifies the file |
+| | `original_sha256` | no | digest before a platform re-encoded the file | two references name the same file when any of their digests match |
+| | `mime` | yes, if present | media type, such as `video/mp4`, `image/jpeg`, `application/pdf` | its first part tells how to open the file |
+| | `filename` | no | original file name | can lead back to the original post |
+| | `url` | no | URL serving exactly these bytes | |
+| `graphic` | | no | boolean: death, injury, human remains | warns readers before they open it. Absent: not assessed, and readers warn by default. An event that cites a graphic source is graphic, proof images included |
+| `capture_device` | | no | `smartphone`, `camera`, `static_camera`, `drone`, `aircraft`, `satellite`, `dashcam`, `body_cam` | what took the image or video. Absent: not a capture, or unknown |
+| `publisher` | | no | `{name, platform?, url?}` | the account, channel, outlet or agency that published it |
+| `title` | | no | 1 to 255 characters | |
+| `tags[]` | | no | free labels | |
+| `license`, `origin` | | no | same shape as for the event | |
+
+## The package
+
+An OSA package is a `.osa.zip` file that holds the document as `document.osa.json` and the files it names, each at `files/<sha256>`. A package can leave a file out, and its digest stays in the document.
+
+## Extensions
+
+A reader ignores a field it does not know. A field outside OSA carries the lowercase name of the tool that defines it as a prefix, such as `azimut:moments`, and `extensions[]` lists the schemas of those the document uses. A tool that writes a newer copy of an event keeps the extension fields it does not read.
+
+The schemas accept a field whose name matches `^[a-z][a-z0-9_]*:` on the document and on every object inside it, and refuse any other field they do not define.
+
+## Appendix: left out of 0.1
+
+| Left out | Reason |
+|---|---|
+| event status (`detected`, `geolocated`, `closed`), closing reason, version counter | platform workflow. `updated_at` orders two copies |
+| geolocation requests and their answers | platform workflow |
+| author roles (`owner`, `geolocator`), platform account | platform permissions. `url` identifies the author |
+| reliability of a publisher (Admiralty A to E), credibility of content (1 to 6) | judgments on a shared object, so without an author |
+| capture position and capture time on the link between event and source | the camera is a proof point and the capture time an `observed` date |
+| publisher as a separate object | it carries no judgment, so it is `publisher` inside the source |
+| event description | the title names the event, the proof tells it |
+| document genre of a source (article, official statement) | it does not change how a place is geolocated. `publisher` says who speaks, `media.mime` what the file is |
+| sensitive categories beyond `graphic` (minors, identifiable victims) | what to hide is each tool's publication policy |
+| `updated_at` of a source | a source's facts complete each other and do not conflict: the receiver fills the fields it lacks and keeps its own on a conflict |
+
+## Appendix: deferred after 0.1
+
+| Deferred | When to add it |
+|---|---|
+| shared methodology and term definitions | when several tools agree on a method |
+| graded violence level, such as CIR's 4 levels | when a tool needs it to blur content. It adds to `graphic` without breaking it |
+| references to a source in another document | when repeated exchanges make resending sources costly |
+| streaming variant (JSON Lines, one record per line) | when exports outgrow what fits in memory |
+| precision codes of ACLED and UCDP, mapped to `radius_m` and date forms | when an incident database exports to OSA |
+| GeoJSON and CSV profiles | when a tool needs to read OSA without a dedicated parser |
+| chronolocation method and uncertainty, such as shadows plus or minus 40 minutes | when tools agree on a list of methods |
+| events with several places (impacts, routes) | when a tool needs it. Until then, one place per event |
+| identifiers in other systems (ACLED, UCDP, an organisation's own ids) | when two organisations reconcile the same incidents |
+| chain of custody (who collected a file, when, with which tool) | when a legal accountability partner needs it, following the Berkeley Protocol |
+| an optional profile for the sides and the kind of an event | when the tools that classify events need to exchange their classification. The core stays free of it |
