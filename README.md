@@ -147,7 +147,7 @@ A schema validator also enforces the `observed`, `camera` and links-or-media rul
 
 ## Examples
 
-[`examples/`](examples) holds documents that pass validation: the canonical example, an event with three sources, a document with only the required fields, a document with extension fields, and a withdrawn event. [`tests/conformance/`](tests/conformance) holds documents that each break exactly one rule, and the filename names that rule. A validator in another language runs them to check that it refuses the same documents. When you add a rule, add a conformance document that breaks it.
+[`examples/`](examples) holds documents that pass validation: the canonical example, an event with three sources, a document with only the required fields, a document with extension fields, and a withdrawn event, and [`all-fields.osa.json`](examples/all-fields.osa.json), which gives every field of the format a value at least once. [`tests/conformance/`](tests/conformance) holds documents that each break exactly one rule, and the filename names that rule. A validator in another language runs them to check that it refuses the same documents. When you add a rule, add a conformance document that breaks it.
 
 ## Regenerate the bindings
 

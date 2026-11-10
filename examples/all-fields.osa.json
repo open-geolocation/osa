@@ -1,0 +1,289 @@
+{
+  "$schema": "https://open-geolocation.org/osa/schemas/0.1.0/document.schema.json",
+  "producer": {
+    "tool": "example",
+    "version": "1.4.0"
+  },
+  "created_at": "2026-11-07T09:00:00Z",
+  "license": "CC-BY-4.0",
+  "extensions": [
+    "https://example.org/osa/extensions/example/0.1.0/schema.json"
+  ],
+  "events": [
+    {
+      "id": "4f1c0c2e-8a7b-4d2e-9c1a-2b3c4d5e6f70",
+      "title": "Strike on a depot north of the river",
+      "location": {
+        "lat": 48.5123,
+        "lng": 35.0456,
+        "confidence": "certain",
+        "radius_m": 50,
+        "footprint": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                35.0452,
+                48.5121
+              ],
+              [
+                35.0456,
+                48.5121
+              ],
+              [
+                35.0456,
+                48.512499999999996
+              ],
+              [
+                35.0452,
+                48.512499999999996
+              ],
+              [
+                35.0452,
+                48.5121
+              ]
+            ]
+          ]
+        }
+      },
+      "time": [
+        {
+          "value": "2026-03-14~",
+          "role": "occurred",
+          "confidence": "probable"
+        },
+        {
+          "value": "2026-03-14T08:30:00Z",
+          "role": "observed",
+          "source": "9b2d7e1a-3c4f-4a5b-8c6d-7e8f9a0b1c2d",
+          "confidence": "possible"
+        },
+        {
+          "value": "2026-03-10/2026-03-12",
+          "role": "valid",
+          "confidence": "certain"
+        }
+      ],
+      "sources": [
+        {
+          "id": "9b2d7e1a-3c4f-4a5b-8c6d-7e8f9a0b1c2d",
+          "role": "direct"
+        },
+        {
+          "id": "c3e5a7b9-1d2f-4e6a-9b8c-0d1e2f3a4b5c",
+          "role": "indirect"
+        },
+        {
+          "id": "5a6b7c8d-9e0f-4a1b-a2c3-d4e5f6a7b8c9",
+          "role": "context"
+        }
+      ],
+      "authors": [
+        {
+          "name": "analyst_a",
+          "url": "https://platform.example/u/analyst_a"
+        },
+        {
+          "name": "analyst_b"
+        }
+      ],
+      "updated_at": "2026-11-07T08:58:00Z",
+      "proof": {
+        "text": "The water tower and the rail spur match the satellite view.\n\nThe camera stands on the road south-west of the depot.",
+        "media": [
+          {
+            "sha256": "484ab4deaa3dedef246fb7d7b48ea1d29ca1dfa387ba207f53aa04fcc4691cb3",
+            "original_sha256": "3aa1ed1f48c1802599a1b2d6710f964cf583fe3ebe02b99e309ae994774c0141",
+            "mime": "image/png",
+            "filename": "match.png",
+            "url": "https://platform.example/files/match.png",
+            "credit": "analyst_a",
+            "license": "CC-BY-4.0"
+          }
+        ],
+        "points": [
+          {
+            "lat": 48.5101,
+            "lng": 35.0402,
+            "role": "camera",
+            "label": "Filming position",
+            "source": "9b2d7e1a-3c4f-4a5b-8c6d-7e8f9a0b1c2d",
+            "confidence": "probable"
+          },
+          {
+            "lat": 48.513,
+            "lng": 35.047,
+            "role": "landmark",
+            "label": "Water tower",
+            "source": "c3e5a7b9-1d2f-4e6a-9b8c-0d1e2f3a4b5c",
+            "confidence": "certain"
+          },
+          {
+            "lat": 48.5188,
+            "lng": 35.0391,
+            "role": "candidate",
+            "label": "Second depot ruled out",
+            "confidence": "refuted"
+          }
+        ]
+      },
+      "topics": [
+        "Q110999040"
+      ],
+      "tags": [
+        "strike",
+        "depot"
+      ],
+      "license": "CC0-1.0",
+      "origin": {
+        "tool": "example",
+        "url": "https://platform.example/events/1842"
+      }
+    },
+    {
+      "id": "7d3e9f20-5b4a-4c8d-a1e2-3f4a5b6c7d8e",
+      "title": "Fire at a warehouse near the port",
+      "location": {
+        "lat": 46.4825,
+        "lng": 30.7233,
+        "confidence": "possible",
+        "radius_m": 120,
+        "footprint": {
+          "type": "MultiPolygon",
+          "coordinates": [
+            [
+              [
+                [
+                  30.7229,
+                  46.4821
+                ],
+                [
+                  30.7233,
+                  46.4821
+                ],
+                [
+                  30.7233,
+                  46.4825
+                ],
+                [
+                  30.7229,
+                  46.4825
+                ],
+                [
+                  30.7229,
+                  46.4821
+                ]
+              ]
+            ],
+            [
+              [
+                [
+                  30.7236,
+                  46.4827
+                ],
+                [
+                  30.724,
+                  46.4827
+                ],
+                [
+                  30.724,
+                  46.4831
+                ],
+                [
+                  30.7236,
+                  46.4831
+                ],
+                [
+                  30.7236,
+                  46.4827
+                ]
+              ]
+            ]
+          ]
+        }
+      },
+      "time": [
+        {
+          "value": "2026-02",
+          "role": "occurred"
+        }
+      ],
+      "sources": [
+        {
+          "id": "5a6b7c8d-9e0f-4a1b-a2c3-d4e5f6a7b8c9"
+        }
+      ],
+      "authors": [
+        {
+          "name": "analyst_b"
+        }
+      ],
+      "updated_at": "2026-11-07T08:59:00Z",
+      "withdrawn": {
+        "at": "2026-11-07T08:59:00Z",
+        "reason": "The article describes a different warehouse."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "9b2d7e1a-3c4f-4a5b-8c6d-7e8f9a0b1c2d",
+      "links": [
+        {
+          "url": "https://t.me/channel/1234",
+          "posted_at": "2026-03-14T09:12:00Z",
+          "archive": {
+            "url": "https://web.archive.org/web/20260314101500/https://t.me/channel/1234",
+            "provider": "wayback",
+            "archived_at": "2026-03-14T10:15:00Z"
+          }
+        }
+      ],
+      "media": {
+        "sha256": "90d8611b7bf48efee630891ed0302333d16412f7643582c3b564406f7ef3abc3",
+        "original_sha256": "9f6c5ac0b24dd740292c2a789a5338e3685a2d0274802ee088d397e4e1978c06",
+        "mime": "video/mp4",
+        "filename": "1234.mp4",
+        "url": "https://cdn.example/media/1234.mp4",
+        "credit": "@channel",
+        "license": "http://rightsstatements.org/vocab/UND/1.0/"
+      },
+      "graphic": false,
+      "capture_device": "smartphone",
+      "publisher": {
+        "name": "@channel",
+        "platform": "telegram",
+        "url": "https://t.me/channel"
+      },
+      "title": "Video of the strike, filmed from the road",
+      "tags": [
+        "video"
+      ],
+      "license": "CC-BY-NC-4.0",
+      "origin": {
+        "tool": "example",
+        "url": "https://platform.example/sources/3309"
+      }
+    },
+    {
+      "id": "c3e5a7b9-1d2f-4e6a-9b8c-0d1e2f3a4b5c",
+      "media": {
+        "sha256": "cd2c506b63084590b36faa2e686cf103054632536d8b40bc474521f17f6ac704",
+        "mime": "image/jpeg",
+        "filename": "scene-20260315-0841.jpg",
+        "credit": "© Orbital Imagery",
+        "license": "http://rightsstatements.org/vocab/InC/1.0/"
+      },
+      "capture_device": "satellite"
+    },
+    {
+      "id": "5a6b7c8d-9e0f-4a1b-a2c3-d4e5f6a7b8c9",
+      "links": [
+        {
+          "url": "https://news.example/2026/03/14/depot-strike",
+          "posted_at": "2026-03-14"
+        }
+      ]
+    }
+  ]
+}

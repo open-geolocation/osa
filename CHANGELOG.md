@@ -8,7 +8,7 @@
 - An optional field without a value is left out, and a field set to `null` is invalid.
 - Extension fields named with a tool prefix, such as `azimut:moments`, on every object, and the document's `extensions[]`.
 - The `.osa.zip` package: `document.osa.json` and the files it names at `files/<sha256>` followed by the usual extension of their media type. A reader identifies a file by its digest and ignores the extension.
-- Example documents, and conformance documents that each break exactly one rule.
+- Example documents, one of which uses every field of the format, and conformance documents that each break exactly one rule.
 - The `open-geolocation-osa` Python distribution: `osa.validate()`, `osa.iter_errors()` and `osa.read_package()` (with the package codes `osa_package_document`, `osa_package_unnamed`, `osa_package_digest` and `osa_package_duplicate`), the rules JSON Schema cannot express with stable error codes, and Pydantic models generated from the schemas.
 - The `@open-geolocation/osa` TypeScript package: types generated from the schemas.
 - An optional `credit` and `license` on a media reference, proof images included. The `license` is the licence of the file itself, and a rights statement URL says that someone checked.
