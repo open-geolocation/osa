@@ -10,7 +10,7 @@ from typing import Any
 
 from jsonschema.exceptions import ValidationError
 
-_DATE = re.compile(r"[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?")
+_DATE = re.compile(r"([0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?)[~?%]?")
 _INSTANT = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})")
 
 
@@ -23,29 +23,29 @@ def _list(node: Any, key: str) -> list[Any]:
     return value if isinstance(value, list) else []
 
 
-def _is_point(value: str) -> bool:
-    if value.endswith(("~", "?")):
-        value = value[:-1]
+def _kind(bound: str) -> str | None:
+    """Return "date", "instant" or None for a bound that is neither."""
     try:
-        if _DATE.fullmatch(value):
-            date.fromisoformat((value + "-01-01")[:10])
-            return True
-        if _INSTANT.fullmatch(value):
-            datetime.fromisoformat(value)
-            return True
+        if match := _DATE.fullmatch(bound):
+            date.fromisoformat((match[1] + "-01-01")[:10])
+            return "date"
+        if _INSTANT.fullmatch(bound):
+            datetime.fromisoformat(bound)
+            return "instant"
     except ValueError:
-        return False
-    return False
+        return None
+    return None
 
 
 def is_time_value(value: str) -> bool:
     """Whether ``value`` follows the grammar of a time statement's value."""
     bounds = value.split("/")
     if len(bounds) == 1:
-        return _is_point(value)
-    if len(bounds) != 2 or bounds == ["..", ".."]:
+        return _kind(value) is not None
+    if len(bounds) != 2:
         return False
-    return all(bound == ".." or _is_point(bound) for bound in bounds)
+    kinds = {_kind(bound) for bound in bounds if bound != ".."}
+    return len(kinds) == 1 and None not in kinds
 
 
 def _ids(records: list[Any], kind: str, code: str) -> Iterator[ValidationError]:
@@ -74,7 +74,7 @@ def _time_values(event: Any, where: list[Any]) -> Iterator[ValidationError]:
             continue
         value = entry.get("value")
         if isinstance(value, str) and not is_time_value(value):
-            yield _error("osa_time_value", f"{value!r} is not a date, an interval or an instant with offset", [*where, "time", index, "value"], value)
+            yield _error("osa_time_value", f"{value!r} is not a date, an instant with offset, or an interval of two dates or two instants", [*where, "time", index, "value"], value)
 
 
 _CONDITIONAL = {

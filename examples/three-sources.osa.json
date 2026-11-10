@@ -72,7 +72,7 @@
         },
         {
           "id": "5a6b7c8d-9e0f-4a1b-a2c3-d4e5f6a7b8c9",
-          "role": "indirect"
+          "role": "context"
         }
       ],
       "authors": [
@@ -157,6 +157,8 @@
         "sha256": "cd2c506b63084590b36faa2e686cf103054632536d8b40bc474521f17f6ac704",
         "mime": "image/jpeg",
         "filename": "scene-20260315-0841.jpg",
+        "credit": "© Orbital Imagery",
+        "license": "http://rightsstatements.org/vocab/InC/1.0/",
         "url": "https://imagery.example/scenes/20260315-0841.jpg"
       },
       "publisher": {

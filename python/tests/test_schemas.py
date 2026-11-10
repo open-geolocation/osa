@@ -40,3 +40,74 @@ def test_every_property_has_a_description(path):
         if "description" not in value
     ]
     assert not missing
+
+
+def _document():
+    return load(REPO / "examples" / "three-sources.osa.json")
+
+
+@pytest.mark.parametrize(
+    "id_",
+    [
+        "4f1c0c2e-8a7b-4d2e-9c1a-2b3c4d5e6f70",
+        "6ba7b811-9dad-51d1-80b4-00c04fd430c8",
+        "018f3c1e-7b2a-7c3d-8e4f-5a6b7c8d9e0f",
+    ],
+)
+def test_id_accepts_any_uuid_version(id_):
+    document = _document()
+    document["events"][0]["id"] = id_
+    osa.validate(document)
+
+
+@pytest.mark.parametrize("id_", ["4F1C0C2E-8A7B-4D2E-9C1A-2B3C4D5E6F70", "4f1c0c2e-8a7b-0d2e-9c1a-2b3c4d5e6f70", "4f1c0c2e-8a7b-4d2e-7c1a-2b3c4d5e6f70", "not-a-uuid"])
+def test_id_refuses_what_is_not_a_uuid(id_):
+    document = _document()
+    document["events"][0]["id"] = id_
+    with pytest.raises(osa.ValidationError):
+        osa.validate(document)
+
+
+@pytest.mark.parametrize("posted_at, valid", [("2026-03-14", True), ("2026-03-14T09:12:00Z", True), ("2026-03", False), ("2026-02-30", False), ("2026-03-14T09:12", False)])
+def test_posted_at_takes_an_instant_or_a_day(posted_at, valid):
+    document = _document()
+    document["sources"][0]["links"][0]["posted_at"] = posted_at
+    if valid:
+        osa.validate(document)
+    else:
+        with pytest.raises(osa.ValidationError):
+            osa.validate(document)
+
+
+def _resolved(schema, base):
+    while "$ref" in schema:
+        target, _, pointer = schema["$ref"].partition("#")
+        base = load(REPO / "schemas" / target) if target else base
+        schema = base
+        for part in filter(None, pointer.split("/")):
+            schema = schema[part]
+    return schema, base
+
+
+def _accepts_null(schema, base):
+    schema, base = _resolved(schema, base)
+    if "anyOf" in schema or "oneOf" in schema:
+        return any(_accepts_null(option, base) for option in schema.get("anyOf", schema.get("oneOf")))
+    if "const" in schema:
+        return schema["const"] is None
+    if "enum" in schema:
+        return None in schema["enum"]
+    kind = schema.get("type")
+    return kind is None or kind == "null" or (isinstance(kind, list) and "null" in kind)
+
+
+@pytest.mark.parametrize("path", SCHEMAS, ids=lambda p: p.stem)
+def test_no_property_accepts_null(path):
+    root = load(path)
+    accepting = [
+        f"{where}/{name}"
+        for where, node in _objects(root)
+        for name, value in node.get("properties", {}).items()
+        if _accepts_null(value, root)
+    ]
+    assert not accepting

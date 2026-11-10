@@ -101,7 +101,7 @@
       ],
       "properties": {
         "value": {
-          "description": "A date (2026, 2026-03, 2026-03-14), an interval (2026-03-14/2026-03-16), an open bound (../2026-03-14) or an RFC 3339 instant with offset (2026-03-14T08:30:00Z). The suffix ~ marks an approximate value and ? an uncertain one. A date without a time reads in the local time of the place. The osa validator checks the grammar.",
+          "description": "A date (2026, 2026-03, 2026-03-14), an RFC 3339 instant with offset (2026-03-14T08:30:00Z), or an interval of two dates or two instants (2026-03-14/2026-03-16). Either end of an interval can be .. for an open bound. A date can end with ~ for approximate, ? for uncertain or % for both. An instant takes no suffix. A date without a time reads in the local time of the place. The osa validator checks the grammar.",
           "type": "string",
           "minLength": 1
         },
@@ -157,7 +157,7 @@
           "description": "The id of the source, in the document's sources."
         },
         "role": {
-          "description": "direct: the source shows the event. indirect: it reports the event. context: it helps place or date the event. Absent: not assessed. One source can play a different role in another event.",
+          "description": "direct: the source shows the act while it happens. indirect: it shows the direct consequences of the act, after the fact. context: anything else, such as an image from before or an article without footage. Absent: not assessed. One source can play a different role in another event.",
           "type": "string",
           "enum": [
             "direct",

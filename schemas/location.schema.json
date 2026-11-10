@@ -31,7 +31,7 @@
       "exclusiveMinimum": 0
     },
     "footprint": {
-      "description": "The outline of a place that a circle describes poorly, as a GeoJSON Polygon or MultiPolygon in [lng, lat].",
+      "description": "The outline of a place that a circle describes poorly, as a GeoJSON Polygon or MultiPolygon in [lng, lat]. It contains the point. When both radius_m and footprint are given, a reader that draws one shape draws the footprint.",
       "oneOf": [
         {
           "$ref": "#/$defs/polygon"

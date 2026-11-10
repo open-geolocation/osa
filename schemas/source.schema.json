@@ -85,8 +85,15 @@
           "description": "The URL of the post or page."
         },
         "posted_at": {
-          "$ref": "common.schema.json#/$defs/instant",
-          "description": "When the content was published at this address."
+          "description": "When the content was published at this address: an RFC 3339 instant, or a date when only the day is known.",
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/instant"
+            },
+            {
+              "$ref": "common.schema.json#/$defs/day"
+            }
+          ]
         },
         "archive": {
           "$ref": "#/$defs/archive",

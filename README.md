@@ -4,7 +4,7 @@ OSA, the Open Standard for Analysts, is an open JSON format for exchanging geolo
 
 An OSA document is a `.osa.json` file, or the body of an API request with media type `application/vnd.osa+json`. It holds events and the sources they cite, and keeps the same shape whether it holds one event or a thousand. An event is a signed conclusion: where and when something happened, with what confidence, on which sources, and who states it. A source is published content, described only by facts that can be checked without redoing the analysis.
 
-An OSA package is a `.osa.zip` file that holds the document as `document.osa.json` and the files it names, each at `files/<sha256>`. A package can leave a file out, and its digest stays in the document.
+An OSA package is a `.osa.zip` file that holds the document as `document.osa.json` and the files it names, each at `files/<sha256>` followed by the usual extension of its media type, such as `files/90d8…abc3.mp4`, so that it opens outside OSA tools. A reader identifies a file by the 64 hexadecimal characters before the first dot, ignores the extension, and accepts a file without one. A package can leave a file out, and its digest stays in the document.
 
 The format starts from the data models of two geolocation tools, Azimut and Vidit, and from the terms that ACLED, UCDP, Forensic Architecture, Bellingcat, Airwars, CIR and the Berkeley Protocol use.
 
@@ -69,6 +69,8 @@ Solid arrows hold an object. Dotted arrows name a source of the document by its 
 
 [`docs/format.md`](docs/format.md) defines every field of the document, the event and the source, the package, and the extension rules. Its appendices list what OSA leaves out and what it defers.
 
+An optional field without a value is left out. A field set to `null` is invalid.
+
 The JSON Schemas (draft 2020-12) are in [`schemas/`](schemas), with [`document.schema.json`](schemas/document.schema.json) as the root.
 
 ## Extensions
@@ -117,7 +119,7 @@ osa.validate(document)
 | `osa_source_without_content` | A source has `links`, `media`, or both. |
 | `osa_time_value` | A `time[].value` follows the date grammar in [`docs/format.md`](docs/format.md#event). |
 
-To read a package, call `osa.read_package(path)`. It validates `document.osa.json`, checks that the document names every file under `files/` and that each file matches its digest, and returns the document. Its errors carry the codes `osa_package_document`, `osa_package_unnamed` and `osa_package_digest`.
+To read a package, call `osa.read_package(path)`. It validates `document.osa.json`, checks that the document names every file under `files/`, that each file matches its digest and that no digest appears twice, and returns the document. Its errors carry the codes `osa_package_document`, `osa_package_unnamed`, `osa_package_digest` and `osa_package_duplicate`.
 
 `osa.models` holds Pydantic models generated from the schemas. The models check the shape of each object, accept any extra field and skip the rules above, so run `osa.validate` before you trust a document.
 
@@ -145,7 +147,7 @@ A schema validator also enforces the `observed`, `camera` and links-or-media rul
 
 ## Examples
 
-[`examples/`](examples) holds documents that pass validation: the canonical example, an event with three sources, a document with only the required fields, a document with extension fields, and a withdrawn event. [`tests/conformance/`](tests/conformance) holds documents that each break exactly one rule, and the filename names that rule. A validator in another language runs them to check that it refuses the same documents. When you add a rule, add a conformance document that breaks it.
+[`examples/`](examples) holds documents that pass validation: the canonical example, an event with three sources, a document with only the required fields, a document with extension fields, and a withdrawn event, and [`all-fields.osa.json`](examples/all-fields.osa.json), which gives every field of the format a value at least once. [`tests/conformance/`](tests/conformance) holds documents that each break exactly one rule, and the filename names that rule. A validator in another language runs them to check that it refuses the same documents. When you add a rule, add a conformance document that breaks it.
 
 ## Regenerate the bindings
 

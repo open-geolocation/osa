@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from datetime import date
 from typing import Annotated, Literal
 
 from pydantic import AnyUrl, AwareDatetime, BaseModel, ConfigDict, Field, RootModel
@@ -19,12 +20,19 @@ class Id(RootModel[str]):
     root: Annotated[
         str,
         Field(
-            pattern="^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            pattern="^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
             title="Id",
         ),
     ]
     """
-    A lowercase UUID version 4. The tool that creates a record creates its id once, and every tool keeps it.
+    A lowercase UUID (RFC 9562), of any version. The tool that creates a record creates its id once, and every tool keeps it.
+    """
+
+
+class Day(RootModel[date]):
+    root: Annotated[date, Field(title="Day")]
+    """
+    An RFC 3339 full date, such as 2026-03-14.
     """
 
 
@@ -79,7 +87,7 @@ class License(RootModel[str]):
         ),
     ]
     """
-    An SPDX license identifier, such as CC-BY-4.0, or the http or https URL of the licence text. It covers data, never files.
+    An SPDX license identifier, such as CC-BY-4.0, or the http or https URL of the licence text.
     """
 
 
@@ -200,7 +208,7 @@ class TimeStatement(BaseModel):
     )
     value: Annotated[str, Field(min_length=1)]
     """
-    A date (2026, 2026-03, 2026-03-14), an interval (2026-03-14/2026-03-16), an open bound (../2026-03-14) or an RFC 3339 instant with offset (2026-03-14T08:30:00Z). The suffix ~ marks an approximate value and ? an uncertain one. A date without a time reads in the local time of the place. The osa validator checks the grammar.
+    A date (2026, 2026-03, 2026-03-14), an RFC 3339 instant with offset (2026-03-14T08:30:00Z), or an interval of two dates or two instants (2026-03-14/2026-03-16). Either end of an interval can be .. for an open bound. A date can end with ~ for approximate, ? for uncertain or % for both. An instant takes no suffix. A date without a time reads in the local time of the place. The osa validator checks the grammar.
     """
     role: Literal["occurred", "observed", "valid"] | None = "occurred"
     """
@@ -230,7 +238,7 @@ class CitedSource(BaseModel):
     """
     role: Literal["direct", "indirect", "context"] | None = None
     """
-    direct: the source shows the event. indirect: it reports the event. context: it helps place or date the event. Absent: not assessed. One source can play a different role in another event.
+    direct: the source shows the act while it happens. indirect: it shows the direct consequences of the act, after the fact. context: anything else, such as an image from before or an article without footage. Absent: not assessed. One source can play a different role in another event.
     """
 
 
@@ -297,6 +305,14 @@ class Media(BaseModel):
     url: Url | None = None
     """
     A URL that serves exactly these bytes.
+    """
+    credit: Annotated[str | None, Field(min_length=1)] = None
+    """
+    The credit line the file's rights holder asks for, such as © Orbital Imagery. A reader shows it wherever it shows the file.
+    """
+    license: License | None = None
+    """
+    The licence of the file itself. Absent: nobody stated it, and a reader assumes no right to reuse the file. A rights statement URL says that someone checked: http://rightsstatements.org/vocab/InC/1.0/ for a file in copyright, http://rightsstatements.org/vocab/UND/1.0/ when the rights cannot be determined.
     """
 
 
@@ -422,7 +438,7 @@ class Location(BaseModel):
     """
     footprint: Polygon | MultiPolygon | None = None
     """
-    The outline of a place that a circle describes poorly, as a GeoJSON Polygon or MultiPolygon in [lng, lat].
+    The outline of a place that a circle describes poorly, as a GeoJSON Polygon or MultiPolygon in [lng, lat]. It contains the point. When both radius_m and footprint are given, a reader that draws one shape draws the footprint.
     """
 
 
@@ -462,9 +478,9 @@ class Link(BaseModel):
     """
     The URL of the post or page.
     """
-    posted_at: Instant | None = None
+    posted_at: Instant | Day | None = None
     """
-    When the content was published at this address.
+    When the content was published at this address: an RFC 3339 instant, or a date when only the day is known.
     """
     archive: Archive | None = None
     """
@@ -624,7 +640,7 @@ class Document(BaseModel):
     """
     license: License | None = None
     """
-    The default licence of the events' and sources' data, never of the files. A file's rights are unknown unless stated.
+    The default licence of the events' and sources' data, never of the files. Absent: no licence is granted. A file's licence is its media.license.
     """
     extensions: Annotated[list[Url] | None, Field(min_length=1)] = None
     """

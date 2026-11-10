@@ -62,7 +62,10 @@ def read_package(package: str | PathLike[str] | IO[bytes]) -> dict[str, Any]:
     """Open a ``.osa.zip`` package, check it, and return its document.
 
     The document must be valid, and every file under ``files/`` must be named by
-    a digest in the document and match it. A package may leave any file out.
+    a digest in the document and match it. A file is identified by the 64
+    hexadecimal characters before the first dot of its name, so an extension is
+    ignored and optional. Two files with the same digest are refused. A package
+    may leave any file out.
     """
     with zipfile.ZipFile(package) as archive:
         names = [name for name in archive.namelist() if not name.endswith("/")]
@@ -76,12 +79,16 @@ def read_package(package: str | PathLike[str] | IO[bytes]) -> dict[str, Any]:
             + [image for event in document["events"] for image in event.get("proof", {}).get("media", [])]
             if media
         }
+        seen: set[str] = set()
         for name in names:
             if name == PACKAGE_DOCUMENT:
                 continue
-            digest = name.removeprefix("files/")
+            digest = name.removeprefix("files/").split(".")[0] if name.startswith("files/") else ""
             if digest not in named:
                 raise _package_error("osa_package_unnamed", f"The document names no file {name}")
+            if digest in seen:
+                raise _package_error("osa_package_duplicate", f"The package holds the digest {digest} twice")
+            seen.add(digest)
             with archive.open(name) as file:
                 if hashlib.file_digest(file, "sha256").hexdigest() != digest:
                     raise _package_error("osa_package_digest", f"The bytes of {name} do not match its digest")
