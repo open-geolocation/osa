@@ -69,6 +69,8 @@ Solid arrows hold an object. Dotted arrows name a source of the document by its 
 
 [`docs/format.md`](docs/format.md) defines every field of the document, the event and the source, the package, and the extension rules. Its appendices list what OSA leaves out and what it defers.
 
+An optional field without a value is left out. A field set to `null` is invalid.
+
 The JSON Schemas (draft 2020-12) are in [`schemas/`](schemas), with [`document.schema.json`](schemas/document.schema.json) as the root.
 
 ## Extensions

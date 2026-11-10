@@ -2,7 +2,7 @@
 
 This page defines every field of an OSA 0.1 document. The schemas in [`schemas/`](../schemas) carry the same definitions, and [`examples/proposal.osa.json`](../examples/proposal.osa.json) is the canonical example: a strike on a depot, geolocated from a Telegram video.
 
-Only what is needed to verify and cite a geolocation is required, and a reader works without any optional field.
+Only what is needed to verify and cite a geolocation is required, and a reader works without any optional field. An optional field without a value is left out. A field set to `null` is invalid.
 
 ## The document
 

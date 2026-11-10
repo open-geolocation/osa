@@ -5,6 +5,7 @@
 ### Added
 
 - JSON Schemas for the OSA document, its events and its sources. A document holds `events[]` and the `sources[]` they cite by id. An event carries its location, dated statements, cited sources, authors, `updated_at`, an optional proof with images and points, and an optional `withdrawn`. A source carries links, a file reference by SHA-256, or both.
+- An optional field without a value is left out, and a field set to `null` is invalid.
 - Extension fields named with a tool prefix, such as `azimut:moments`, on every object, and the document's `extensions[]`.
 - The `.osa.zip` package: `document.osa.json` and the files it names at `files/<sha256>`.
 - Example documents, and conformance documents that each break exactly one rule.

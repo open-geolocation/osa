@@ -15,6 +15,7 @@ EXPECTED = {
     "event-cites-unknown-source": "osa_unknown_source",
     "event-id-twice": "osa_duplicate_event",
     "observed-time-without-source": "osa_observed_without_source",
+    "optional-field-set-to-null": "type",
     "point-names-unknown-source": "osa_unknown_source",
     "source-listed-twice": "osa_duplicate_source",
     "source-not-cited": "osa_uncited_source",

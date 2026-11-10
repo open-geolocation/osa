@@ -77,3 +77,37 @@ def test_posted_at_takes_an_instant_or_a_day(posted_at, valid):
     else:
         with pytest.raises(osa.ValidationError):
             osa.validate(document)
+
+
+def _resolved(schema, base):
+    while "$ref" in schema:
+        target, _, pointer = schema["$ref"].partition("#")
+        base = load(REPO / "schemas" / target) if target else base
+        schema = base
+        for part in filter(None, pointer.split("/")):
+            schema = schema[part]
+    return schema, base
+
+
+def _accepts_null(schema, base):
+    schema, base = _resolved(schema, base)
+    if "anyOf" in schema or "oneOf" in schema:
+        return any(_accepts_null(option, base) for option in schema.get("anyOf", schema.get("oneOf")))
+    if "const" in schema:
+        return schema["const"] is None
+    if "enum" in schema:
+        return None in schema["enum"]
+    kind = schema.get("type")
+    return kind is None or kind == "null" or (isinstance(kind, list) and "null" in kind)
+
+
+@pytest.mark.parametrize("path", SCHEMAS, ids=lambda p: p.stem)
+def test_no_property_accepts_null(path):
+    root = load(path)
+    accepting = [
+        f"{where}/{name}"
+        for where, node in _objects(root)
+        for name, value in node.get("properties", {}).items()
+        if _accepts_null(value, root)
+    ]
+    assert not accepting
