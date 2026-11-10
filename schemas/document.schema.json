@@ -31,7 +31,7 @@
     },
     "license": {
       "$ref": "common.schema.json#/$defs/license",
-      "description": "The default licence of the events' and sources' data, never of the files. A file's rights are unknown unless stated."
+      "description": "The default licence of the events' and sources' data, never of the files. Absent: no licence is granted. A file's licence is its media.license."
     },
     "extensions": {
       "description": "The URLs of the schemas of the extensions the document uses. A reader that knows none of them still reads the document.",

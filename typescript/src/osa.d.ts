@@ -9,7 +9,7 @@ export type Tool = string;
  */
 export type Instant = string;
 /**
- * An SPDX license identifier, such as CC-BY-4.0, or the http or https URL of the licence text. It covers data, never files.
+ * An SPDX license identifier, such as CC-BY-4.0, or the http or https URL of the licence text.
  */
 export type License = string;
 /**
@@ -324,6 +324,7 @@ export interface Media {
    * The credit line the file's rights holder asks for, such as © Orbital Imagery. A reader shows it wherever it shows the file.
    */
   credit?: string;
+  license?: License;
   /**
    * This interface was referenced by `Media`'s JSON-Schema definition
    * via the `patternProperty` "^[a-z][a-z0-9_]*:".

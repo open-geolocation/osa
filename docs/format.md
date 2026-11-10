@@ -11,7 +11,7 @@ Only what is needed to verify and cite a geolocation is required, and a reader w
 | `$schema` | yes | URL of the versioned schema, such as `https://open-geolocation.org/osa/schemas/0.1.0/document.schema.json` | carries the version |
 | `producer` | yes | `{tool, version}`: lowercase tool name and its version | |
 | `created_at` | yes | RFC 3339 instant | |
-| `license` | no | SPDX identifier or URL | default licence of the events' and sources' data, never of the files. A file's rights are unknown unless stated |
+| `license` | no | SPDX identifier or URL | default licence of the events' and sources' data, never of the files. Absent: no licence is granted. A file's licence is its `media.license` |
 | `extensions[]` | no | URLs of the schemas of the extensions the document uses, such as `https://example.org/osa/extensions/azimut/0.1.0/schema.json` | a reader that knows none of them still reads the document |
 | `events[]` | yes, at least 1 | see [Event](#event) | |
 | `sources[]` | yes, at least 1 | see [Source](#source) | every source cited by an event of the document appears here, once |
@@ -65,6 +65,7 @@ Only what is needed to verify and cite a geolocation is required, and a reader w
 | | `filename` | no | original file name | can lead back to the original post |
 | | `url` | no | URL serving exactly these bytes | |
 | | `credit` | no | the credit line the file's rights holder asks for, such as `© Orbital Imagery` | a reader shows it wherever it shows the file, proof images included |
+| | `license` | no | SPDX identifier or URL | the licence of the file itself. Absent: nobody stated it, and a reader assumes no right to reuse the file. A rights statement URL says that someone checked: `http://rightsstatements.org/vocab/InC/1.0/` for a file in copyright, `http://rightsstatements.org/vocab/UND/1.0/` when the rights cannot be determined |
 | `graphic` | | no | boolean: death, injury, human remains | warns readers before they open it. Absent: not assessed, and readers warn by default. An event that cites a graphic source is graphic, proof images included |
 | `capture_device` | | no | `smartphone`, `camera`, `static_camera`, `drone`, `aircraft`, `satellite`, `dashcam`, `body_cam` | what took the image or video. Absent: not a capture, or unknown |
 | `publisher` | | no | `{name, platform?, url?}` | the account, channel, outlet or agency that published it |

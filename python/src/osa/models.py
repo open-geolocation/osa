@@ -87,7 +87,7 @@ class License(RootModel[str]):
         ),
     ]
     """
-    An SPDX license identifier, such as CC-BY-4.0, or the http or https URL of the licence text. It covers data, never files.
+    An SPDX license identifier, such as CC-BY-4.0, or the http or https URL of the licence text.
     """
 
 
@@ -309,6 +309,10 @@ class Media(BaseModel):
     credit: Annotated[str | None, Field(min_length=1)] = None
     """
     The credit line the file's rights holder asks for, such as © Orbital Imagery. A reader shows it wherever it shows the file.
+    """
+    license: License | None = None
+    """
+    The licence of the file itself. Absent: nobody stated it, and a reader assumes no right to reuse the file. A rights statement URL says that someone checked: http://rightsstatements.org/vocab/InC/1.0/ for a file in copyright, http://rightsstatements.org/vocab/UND/1.0/ when the rights cannot be determined.
     """
 
 
@@ -636,7 +640,7 @@ class Document(BaseModel):
     """
     license: License | None = None
     """
-    The default licence of the events' and sources' data, never of the files. A file's rights are unknown unless stated.
+    The default licence of the events' and sources' data, never of the files. Absent: no licence is granted. A file's licence is its media.license.
     """
     extensions: Annotated[list[Url] | None, Field(min_length=1)] = None
     """

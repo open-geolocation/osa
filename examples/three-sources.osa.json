@@ -158,6 +158,7 @@
         "mime": "image/jpeg",
         "filename": "scene-20260315-0841.jpg",
         "credit": "© Orbital Imagery",
+        "license": "http://rightsstatements.org/vocab/InC/1.0/",
         "url": "https://imagery.example/scenes/20260315-0841.jpg"
       },
       "publisher": {

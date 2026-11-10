@@ -39,6 +39,10 @@
       "description": "The credit line the file's rights holder asks for, such as \u00a9 Orbital Imagery. A reader shows it wherever it shows the file.",
       "type": "string",
       "minLength": 1
+    },
+    "license": {
+      "$ref": "common.schema.json#/$defs/license",
+      "description": "The licence of the file itself. Absent: nobody stated it, and a reader assumes no right to reuse the file. A rights statement URL says that someone checked: http://rightsstatements.org/vocab/InC/1.0/ for a file in copyright, http://rightsstatements.org/vocab/UND/1.0/ when the rights cannot be determined."
     }
   }
 }

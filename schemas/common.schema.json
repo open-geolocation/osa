@@ -62,7 +62,7 @@
     },
     "license": {
       "title": "License",
-      "description": "An SPDX license identifier, such as CC-BY-4.0, or the http or https URL of the licence text. It covers data, never files.",
+      "description": "An SPDX license identifier, such as CC-BY-4.0, or the http or https URL of the licence text.",
       "type": "string",
       "pattern": "^([A-Za-z0-9.+-]+|https?://[^\\s/?#]+[^\\s]*)$"
     },

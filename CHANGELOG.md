@@ -10,7 +10,7 @@
 - Example documents, and conformance documents that each break exactly one rule.
 - The `open-geolocation-osa` Python distribution: `osa.validate()`, `osa.iter_errors()` and `osa.read_package()`, the rules JSON Schema cannot express with stable error codes, and Pydantic models generated from the schemas.
 - The `@open-geolocation/osa` TypeScript package: types generated from the schemas.
-- An optional `credit` on a media reference, proof images included.
+- An optional `credit` and `license` on a media reference, proof images included. The `license` is the licence of the file itself, and a rights statement URL says that someone checked.
 - A time `value` takes a `%` suffix (approximate and uncertain) on a date only. An instant takes no suffix, and an interval joins two dates or two instants. The `osa_time_value` code covers both rules.
 - An `id` accepts any UUID (RFC 9562), and `links[].posted_at` accepts a date when only the day is known.
 - A source cited with the `indirect` role shows the direct consequences of the act, and an article without footage is `context`.
