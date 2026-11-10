@@ -90,12 +90,23 @@ def test_package_with_some_files_reads(tmp_path):
     assert osa.read_package(package) == document
 
 
+@pytest.mark.parametrize("extension", ["", ".mp4", ".tar.gz"])
+def test_package_file_reads_with_or_without_an_extension(tmp_path, extension):
+    document, digests = media_document(CONTENTS)
+    package = write_package(tmp_path / "a.osa.zip", document, {f"files/{digests['video']}{extension}": CONTENTS["video"]})
+    assert osa.read_package(package) == document
+
+
 @pytest.mark.parametrize(
     ("entries", "code"),
     [
         (lambda d: {f"files/{d['video']}": b"other bytes"}, "osa_package_digest"),
         (lambda d: {f"files/{hashlib.sha256(b'x').hexdigest()}": b"x"}, "osa_package_unnamed"),
         (lambda d: {"notes.txt": b"x"}, "osa_package_unnamed"),
+        (lambda d: {f"files/{d['video']}.mp4": b"other bytes"}, "osa_package_digest"),
+        (lambda d: {f"files/{hashlib.sha256(b'x').hexdigest()}.mp4": b"x"}, "osa_package_unnamed"),
+        (lambda d: {f"files/{d['video'][:60]}.mp4": CONTENTS["video"]}, "osa_package_unnamed"),
+        (lambda d: {f"files/{d['video']}": CONTENTS["video"], f"files/{d['video']}.mp4": CONTENTS["video"]}, "osa_package_duplicate"),
     ],
 )
 def test_package_with_a_wrong_file_fails(tmp_path, entries, code):

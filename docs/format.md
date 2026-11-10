@@ -75,7 +75,7 @@ Only what is needed to verify and cite a geolocation is required, and a reader w
 
 ## The package
 
-An OSA package is a `.osa.zip` file that holds the document as `document.osa.json` and the files it names, each at `files/<sha256>`. A package can leave a file out, and its digest stays in the document.
+An OSA package is a `.osa.zip` file that holds the document as `document.osa.json` and the files it names, each at `files/<sha256>` followed by the usual extension of its media type, such as `files/90d8611b7bf48efee630891ed0302333d16412f7643582c3b564406f7ef3abc3.mp4`, so that the file opens outside OSA tools. A reader identifies a file by the 64 hexadecimal characters before the first dot and ignores the extension. It also accepts a file without an extension. A package holds at most one file per digest. A package can leave a file out, and its digest stays in the document.
 
 ## Extensions
 

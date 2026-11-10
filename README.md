@@ -4,7 +4,7 @@ OSA, the Open Standard for Analysts, is an open JSON format for exchanging geolo
 
 An OSA document is a `.osa.json` file, or the body of an API request with media type `application/vnd.osa+json`. It holds events and the sources they cite, and keeps the same shape whether it holds one event or a thousand. An event is a signed conclusion: where and when something happened, with what confidence, on which sources, and who states it. A source is published content, described only by facts that can be checked without redoing the analysis.
 
-An OSA package is a `.osa.zip` file that holds the document as `document.osa.json` and the files it names, each at `files/<sha256>`. A package can leave a file out, and its digest stays in the document.
+An OSA package is a `.osa.zip` file that holds the document as `document.osa.json` and the files it names, each at `files/<sha256>` followed by the usual extension of its media type, such as `files/90d8…abc3.mp4`, so that it opens outside OSA tools. A reader identifies a file by the 64 hexadecimal characters before the first dot, ignores the extension, and accepts a file without one. A package can leave a file out, and its digest stays in the document.
 
 The format starts from the data models of two geolocation tools, Azimut and Vidit, and from the terms that ACLED, UCDP, Forensic Architecture, Bellingcat, Airwars, CIR and the Berkeley Protocol use.
 
@@ -119,7 +119,7 @@ osa.validate(document)
 | `osa_source_without_content` | A source has `links`, `media`, or both. |
 | `osa_time_value` | A `time[].value` follows the date grammar in [`docs/format.md`](docs/format.md#event). |
 
-To read a package, call `osa.read_package(path)`. It validates `document.osa.json`, checks that the document names every file under `files/` and that each file matches its digest, and returns the document. Its errors carry the codes `osa_package_document`, `osa_package_unnamed` and `osa_package_digest`.
+To read a package, call `osa.read_package(path)`. It validates `document.osa.json`, checks that the document names every file under `files/`, that each file matches its digest and that no digest appears twice, and returns the document. Its errors carry the codes `osa_package_document`, `osa_package_unnamed`, `osa_package_digest` and `osa_package_duplicate`.
 
 `osa.models` holds Pydantic models generated from the schemas. The models check the shape of each object, accept any extra field and skip the rules above, so run `osa.validate` before you trust a document.
 
