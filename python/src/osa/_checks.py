@@ -49,9 +49,9 @@ def is_time_value(value: str) -> bool:
 
 
 def _ids(records: list[Any], kind: str, code: str) -> Iterator[ValidationError]:
-    counts = Counter(record.get("id") for record in records if isinstance(record, dict))
+    counts = Counter(record["id"] for record in records if isinstance(record, dict) and "id" in record)
     for index, record in enumerate(records):
-        if isinstance(record, dict) and counts[record.get("id")] > 1:
+        if isinstance(record, dict) and "id" in record and counts[record["id"]] > 1:
             yield _error(code, f"The {kind} id {record['id']} appears more than once", [f"{kind}s", index, "id"], record["id"])
 
 
@@ -95,21 +95,54 @@ def coded(error: ValidationError) -> ValidationError:
 
 def iter_errors(document: Any) -> Iterator[ValidationError]:
     """Yield every break of a rule outside the schemas."""
-    events, sources = _list(document, "events"), _list(document, "sources")
+    cases, events, sources = _list(document, "cases"), _list(document, "events"), _list(document, "sources")
+    yield from _ids(cases, "case", "osa_duplicate_case")
     yield from _ids(events, "event", "osa_duplicate_event")
     yield from _ids(sources, "source", "osa_duplicate_source")
-    known = {source.get("id") for source in sources if isinstance(source, dict)}
-    cited = set()
+    known_events = {event["id"] for event in events if isinstance(event, dict) and "id" in event}
+    known_sources = {source["id"] for source in sources if isinstance(source, dict) and "id" in source}
+    cited: set[Any] = set()
+    for index, case in enumerate(cases):
+        for ref_index, ref in enumerate(_list(case, "events")):
+            if isinstance(ref, dict) and "id" in ref and ref["id"] not in known_events:
+                yield _error(
+                    "osa_unknown_event",
+                    f"The event {ref['id']} is not in the document's events",
+                    ["cases", index, "events", ref_index, "id"],
+                    ref["id"],
+                )
+        for ref_index, ref in enumerate(_list(case, "sources")):
+            if isinstance(ref, dict) and "id" in ref:
+                cited.add(ref["id"])
+                if ref["id"] not in known_sources:
+                    yield _error(
+                        "osa_unknown_source",
+                        f"The source {ref['id']} is not in the document's sources",
+                        ["cases", index, "sources", ref_index, "id"],
+                        ref["id"],
+                    )
     for index, event in enumerate(events):
         yield from _time_values(event, ["events", index])
-        cited.update(cited_source.get("id") for cited_source in _list(event, "sources") if isinstance(cited_source, dict))
+        cited.update(
+            cited_source["id"]
+            for cited_source in _list(event, "sources")
+            if isinstance(cited_source, dict) and "id" in cited_source
+        )
         for path, source_id in _references(event, ["events", index]):
-            if source_id not in known:
-                yield _error("osa_unknown_source", f"The source {source_id} is not in the document's sources", path, source_id)
-    has_case = isinstance(document, dict) and isinstance(document.get("case"), dict)
-    if not has_case:
-        for index, source in enumerate(sources):
-            if not isinstance(source, dict):
-                continue
-            if source.get("id") not in cited:
-                yield _error("osa_uncited_source", f"No event cites the source {source.get('id')}", ["sources", index], source)
+            if source_id not in known_sources:
+                yield _error(
+                    "osa_unknown_source",
+                    f"The source {source_id} is not in the document's sources",
+                    path,
+                    source_id,
+                )
+    for index, source in enumerate(sources):
+        if not isinstance(source, dict):
+            continue
+        if source.get("id") not in cited:
+            yield _error(
+                "osa_uncited_source",
+                f"No event or case cites the source {source.get('id')}",
+                ["sources", index],
+                source,
+            )

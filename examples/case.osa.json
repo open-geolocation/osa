@@ -1,5 +1,5 @@
 {
-  "$schema": "https://open-geolocation.org/osa/schemas/0.2.0/document.schema.json",
+  "$schema": "https://open-geolocation.org/osa/schemas/0.3.0/document.schema.json",
   "producer": {
     "tool": "azimut",
     "version": "2.1.0"
@@ -7,41 +7,66 @@
   "created_at": "2026-11-08T12:00:00Z",
   "license": "CC-BY-4.0",
   "extensions": [
-    "https://example.org/osa/extensions/azimut/0.2.0/schema.json"
+    "https://example.org/osa/extensions/azimut/0.3.0/schema.json"
   ],
-  "case": {
-    "id": "b7e2f4a1-6c8d-4e9f-a1b2-3c4d5e6f7a8b",
-    "title": "Northern river depot strike, 14 March 2026",
-    "description": "Tracking footage and satellite imagery around the depot north of the river.\n\nOpen lead: verify whether the second Telegram clip shows the same rail spur.",
-    "authors": [
-      {
-        "name": "analyst_a",
-        "url": "https://platform.example/u/analyst_a"
-      }
-    ],
-    "created_at": "2026-03-14T09:30:00Z",
-    "updated_at": "2026-11-08T11:55:00Z",
-    "topics": [
-      "Q110999040"
-    ],
-    "tags": [
-      "depot",
-      "rail-corridor"
-    ],
-    "origin": {
-      "tool": "azimut"
+  "cases": [
+    {
+      "id": "b7e2f4a1-6c8d-4e9f-a1b2-3c4d5e6f7a8b",
+      "title": "Northern river depot strike, 14 March 2026",
+      "description": "Tracking footage and satellite imagery around the depot north of the river.\n\nOpen lead: verify whether the second Telegram clip shows the same rail spur.",
+      "events": [
+        {
+          "id": "4f1c0c2e-8a7b-4d2e-9c1a-2b3c4d5e6f70",
+          "azimut:folder": "verified"
+        }
+      ],
+      "sources": [
+        {
+          "id": "e1d2c3b4-a5f6-4b7c-8d9e-0f1a2b3c4d5e",
+          "azimut:folder": "leads"
+        }
+      ],
+      "authors": [
+        {
+          "name": "analyst_a",
+          "url": "https://platform.example/u/analyst_a"
+        }
+      ],
+      "created_at": "2026-03-14T09:30:00Z",
+      "updated_at": "2026-11-08T11:55:00Z",
+      "topics": [
+        "Q110999040"
+      ],
+      "tags": [
+        "depot",
+        "rail-corridor"
+      ],
+      "origin": {
+        "tool": "azimut"
+      },
+      "azimut:folders": [
+        "verified",
+        "leads"
+      ],
+      "azimut:todos": [
+        {
+          "text": "Cross-check shadow angle on the 15 March scene",
+          "done": false
+        }
+      ]
     },
-    "azimut:folders": [
-      "footage",
-      "satellite"
-    ],
-    "azimut:todos": [
-      {
-        "text": "Cross-check shadow angle on the 15 March scene",
-        "done": false
-      }
-    ]
-  },
+    {
+      "id": "d8f3a5b2-7c9e-4f0a-b2c3-4d5e6f7a8b9c",
+      "title": "Regional logistics corridor, March 2026",
+      "description": "Cross-case dossier referencing verified strikes along the northern rail corridor.",
+      "events": [
+        {
+          "id": "4f1c0c2e-8a7b-4d2e-9c1a-2b3c4d5e6f70"
+        }
+      ],
+      "updated_at": "2026-11-08T11:58:00Z"
+    }
+  ],
   "events": [
     {
       "id": "4f1c0c2e-8a7b-4d2e-9c1a-2b3c4d5e6f70",

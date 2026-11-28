@@ -67,7 +67,7 @@ export type Sha256 = string;
 export type Day = string;
 
 /**
- * An OSA document: events and sources, optionally grouped into a case.
+ * An OSA document: events and sources, optionally grouped into cases.
  */
 export interface Document {
   /**
@@ -83,13 +83,18 @@ export interface Document {
    * @minItems 1
    */
   extensions?: [Url, ...Url[]];
-  case?: Case;
   /**
-   * The events of the document. At least one when case is absent; may be empty when case is present.
+   * Investigation cases that group events and collected sources in the document, by id. Absent for standalone geolocations.
+   *
+   * @minItems 1
+   */
+  cases?: [Case, ...Case[]];
+  /**
+   * The events of the document, once each. At least one when cases is absent; may be empty when cases is present.
    */
   events: Event[];
   /**
-   * The sources of the document, once each. When case is absent, at least one and every source is cited by an event; when case is present, may be empty or hold uncited sources.
+   * The sources of the document, once each. At least one when cases is absent; may be empty when cases is present. Every source is cited by an event or listed in a case.
    */
   sources: Source[];
   /**
@@ -124,6 +129,18 @@ export interface Case {
    */
   description?: string;
   /**
+   * Events that belong to the case, by id. Absent when the case links no events.
+   *
+   * @minItems 1
+   */
+  events?: [Ref, ...Ref[]];
+  /**
+   * Collected sources that belong to the case, by id, including sources not yet cited by an event. Absent when the case holds no collected sources.
+   *
+   * @minItems 1
+   */
+  sources?: [Ref, ...Ref[]];
+  /**
    * Who answers for the case and gets the credit. Absent when no author identity is set yet.
    *
    * @minItems 1
@@ -138,6 +155,17 @@ export interface Case {
   withdrawn?: Withdrawal;
   /**
    * This interface was referenced by `Case`'s JSON-Schema definition
+   * via the `patternProperty` "^[a-z][a-z0-9_]*:".
+   */
+  [k: string]: unknown;
+}
+/**
+ * A reference to a record in the document, by its id.
+ */
+export interface Ref {
+  id: Id;
+  /**
+   * This interface was referenced by `Ref`'s JSON-Schema definition
    * via the `patternProperty` "^[a-z][a-z0-9_]*:".
    */
   [k: string]: unknown;

@@ -12,11 +12,16 @@ INVALID = sorted(CONFORMANCE.glob("*.osa.json"))
 
 EXPECTED = {
     "camera-point-without-source": "osa_camera_without_source",
+    "case-cites-unknown-event": "osa_unknown_event",
+    "case-cites-unknown-source": "osa_unknown_source",
     "case-empty-authors": "minItems",
     "case-field-set-to-null": "type",
+    "case-id-twice": "osa_duplicate_case",
     "case-invalid-id": "pattern",
     "case-missing-title": "required",
+    "case-uncited-source": "osa_uncited_source",
     "case-unknown-key-without-prefix": "additionalProperties",
+    "cases-empty": "minItems",
     "event-cites-unknown-source": "osa_unknown_source",
     "event-id-twice": "osa_duplicate_event",
     "observed-time-without-source": "osa_observed_without_source",
@@ -51,7 +56,7 @@ def test_valid_example_validates(path: Path):
 @pytest.mark.parametrize("path", VALID, ids=name)
 def test_valid_example_loads_into_models(path: Path):
     document = Document.model_validate(load(path))
-    assert document.events or document.case is not None
+    assert document.events or document.cases
 
 
 @pytest.mark.parametrize("path", INVALID, ids=name)

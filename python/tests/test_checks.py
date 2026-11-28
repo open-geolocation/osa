@@ -130,16 +130,59 @@ def test_package_with_an_invalid_document_fails(tmp_path):
     assert error.value.validator == "osa_uncited_source"
 
 
-def test_case_allows_zero_events_and_uncited_sources():
+def test_cases_allow_zero_events_and_case_referenced_sources():
     document = load(EXAMPLES / "case-in-progress.osa.json")
     osa.validate(document)
+
     empty = copy.deepcopy(document)
+    del empty["cases"][0]["sources"]
     empty["sources"] = []
     osa.validate(empty)
 
+    orphan = copy.deepcopy(document)
+    del orphan["cases"][0]["sources"]
+    codes = {error.validator for error in osa.iter_errors(orphan)}
+    assert codes == {"osa_uncited_source"}
 
-def test_case_still_checks_other_rules():
+
+def test_multiple_cases_can_share_an_event_and_use_ref_extensions():
     document = load(EXAMPLES / "case.osa.json")
+    assert len(document["cases"]) == 2
+    assert document["cases"][0]["events"][0]["id"] == document["cases"][1]["events"][0]["id"]
+    assert document["cases"][0]["events"][0]["azimut:folder"] == "verified"
+    osa.validate(document)
+
+
+def test_cases_still_check_other_rules():
+    document = load(EXAMPLES / "case.osa.json")
+
+    dup_case = copy.deepcopy(document)
+    dup_case["cases"].append(copy.deepcopy(dup_case["cases"][0]))
+    errors = list(osa.iter_errors(dup_case))
+    assert {error.validator for error in errors} == {"osa_duplicate_case"}
+    assert [list(error.path) for error in errors] == [["cases", 0, "id"], ["cases", 2, "id"]]
+
+    unknown_case_event = copy.deepcopy(document)
+    unknown_case_event["cases"][0]["events"][0]["id"] = "11111111-1111-4111-8111-111111111111"
+    errors = list(osa.iter_errors(unknown_case_event))
+    assert {error.validator for error in errors} == {"osa_unknown_event"}
+    assert list(errors[0].path) == ["cases", 0, "events", 0, "id"]
+
+    unknown_case_source = copy.deepcopy(document)
+    unknown_case_source["cases"][0]["sources"][0]["id"] = "11111111-1111-4111-8111-111111111111"
+    codes = {error.validator for error in osa.iter_errors(unknown_case_source)}
+    assert codes == {"osa_unknown_source", "osa_uncited_source"}
+
+    empty_case_events = copy.deepcopy(document)
+    empty_case_events["cases"][0]["events"] = []
+    codes = {error.validator for error in osa.iter_errors(empty_case_events)}
+    assert codes == {"minItems"}
+
+    bad_ref_key = copy.deepcopy(document)
+    bad_ref_key["cases"][0]["events"][0]["folder"] = "verified"
+    codes = {error.validator for error in osa.iter_errors(bad_ref_key)}
+    assert codes == {"additionalProperties"}
+
     broken_ref = copy.deepcopy(document)
     broken_ref["events"][0]["sources"][0]["id"] = "11111111-1111-4111-8111-111111111111"
     codes = {error.validator for error in osa.iter_errors(broken_ref)}
@@ -163,7 +206,7 @@ def test_case_still_checks_other_rules():
 
 def test_standalone_document_refuses_empty_events_and_uncited_sources():
     document = load(EXAMPLES / "case-in-progress.osa.json")
-    del document["case"]
+    del document["cases"]
     codes = {error.validator for error in osa.iter_errors(document)}
     assert codes == {"minItems", "osa_uncited_source"}
 
@@ -173,7 +216,7 @@ def test_standalone_document_refuses_empty_events_and_uncited_sources():
     assert codes == {"minItems", "osa_unknown_source"}
 
 
-def test_package_with_case_and_uncited_source_media_reads(tmp_path):
+def test_package_with_cases_and_collected_source_media_reads(tmp_path):
     document = load(EXAMPLES / "case-in-progress.osa.json")
     media_bytes = b"collected clip bytes"
     digest = hashlib.sha256(media_bytes).hexdigest()
