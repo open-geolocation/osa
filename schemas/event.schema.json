@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://open-geolocation.org/osa/schemas/0.2.0/event.schema.json",
+  "$id": "https://open-geolocation.org/osa/schemas/0.3.0/event.schema.json",
   "title": "Event",
   "description": "A signed conclusion: where and when something happened, with what confidence, on which sources, and who states it.",
   "type": "object",

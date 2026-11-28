@@ -169,6 +169,20 @@ class Origin(BaseModel):
     """
 
 
+class Ref(BaseModel):
+    """
+    A reference to a record in the document, by its id.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    id: Id
+    """
+    The id of the referenced record in the document.
+    """
+
+
 class Case(BaseModel):
     """
     An investigation dossier that groups events and collected sources.
@@ -190,6 +204,14 @@ class Case(BaseModel):
     ] = None
     """
     Markdown (CommonMark with GFM strikethrough, no HTML) that describes the scope, hypotheses or notes of the case.
+    """
+    events: Annotated[list[Ref] | None, Field(min_length=1)] = None
+    """
+    Events that belong to the case, by id. Absent when the case links no events.
+    """
+    sources: Annotated[list[Ref] | None, Field(min_length=1)] = None
+    """
+    Collected sources that belong to the case, by id, including sources not yet cited by an event. Absent when the case holds no collected sources.
     """
     authors: Annotated[list[Author] | None, Field(min_length=1)] = None
     """
@@ -681,7 +703,7 @@ class Source(BaseModel):
 
 class Document(BaseModel):
     """
-    An OSA document: events and sources, optionally grouped into a case.
+    An OSA document: events and sources, optionally grouped into cases.
     """
 
     model_config = ConfigDict(
@@ -691,7 +713,7 @@ class Document(BaseModel):
         str,
         Field(
             alias="$schema",
-            pattern="^https://open-geolocation\\.org/osa/schemas/0\\.2\\.[0-9]+/document\\.schema\\.json$",
+            pattern="^https://open-geolocation\\.org/osa/schemas/0\\.3\\.[0-9]+/document\\.schema\\.json$",
         ),
     ]
     """
@@ -707,21 +729,21 @@ class Document(BaseModel):
     """
     license: License | None = None
     """
-    The default licence of the case's, events' and sources' data, never of the files. Absent: no licence is granted. A file's licence is its media.license.
+    The default licence of the cases', events' and sources' data, never of the files. Absent: no licence is granted. A file's licence is its media.license.
     """
     extensions: Annotated[list[Url] | None, Field(min_length=1)] = None
     """
     The URLs of the schemas of the extensions the document uses. A reader that knows none of them still reads the document.
     """
-    case: Case | None = None
+    cases: Annotated[list[Case] | None, Field(min_length=1)] = None
     """
-    The investigation case that groups the document's events and sources. Absent for standalone geolocations.
+    Investigation cases that group events and collected sources in the document, by id. Absent for standalone geolocations.
     """
     events: list[Event]
     """
-    The events of the document. At least one when case is absent; may be empty when case is present.
+    The events of the document, once each. At least one when cases is absent; may be empty when cases is present.
     """
     sources: list[Source]
     """
-    The sources of the document, once each. When case is absent, at least one and every source is cited by an event; when case is present, may be empty or hold uncited sources.
+    The sources of the document, once each. At least one when cases is absent; may be empty when cases is present. Every source is cited by an event or listed in a case.
     """

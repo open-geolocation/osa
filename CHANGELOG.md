@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.3.0 (2026-11-28)
+
+### Added
+
+- Shared `ref` definition (`schemas/common.schema.json#/$defs/ref`) for `{ "id": "<uuid>" }` reference objects with tool-prefixed extension support.
+- Optional `events[]` and `sources[]` arrays on `Case` (`schemas/case.schema.json`) linking events and collected sources by id, symmetric with `event.sources[]`.
+- Validator rules `osa_duplicate_case` and `osa_unknown_event` in `osa.validate` and `osa.iter_errors`.
+- Conformance documents for multi-case validation rules (`case-id-twice`, `case-cites-unknown-event`, `case-cites-unknown-source`, `case-uncited-source`, `cases-empty`).
+
+### Changed
+
+- Replaced optional top-level `case` with optional top-level `cases[]` (`minItems: 1`) in `schemas/document.schema.json`, allowing multiple cases in a document and shared events or sources across cases.
+- Extended `osa_unknown_source` to validate `cases[].sources[].id` alongside event references.
+- Tightened `osa_uncited_source` so every source in `document.sources[]` must be cited by at least one event or listed in at least one case's `sources[]`.
+- Bumped schema URLs, Python distribution (`open-geolocation-osa`), and TypeScript package (`@open-geolocation/osa`) to `0.3.0`. The document schema accepts any `0.3.<patch>` `$schema` URL.
+- Updated examples, conformance documents, documentation, and generated Python and TypeScript bindings for `0.3.0`.
+
 ## 0.2.0 (2026-11-28)
 
 ### Added
