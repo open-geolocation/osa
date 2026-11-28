@@ -1,5 +1,5 @@
 {
-  "$schema": "https://open-geolocation.org/osa/schemas/0.1.0/document.schema.json",
+  "$schema": "https://open-geolocation.org/osa/schemas/0.2.0/document.schema.json",
   "producer": {
     "tool": "example",
     "version": "1.4.0"
@@ -9,6 +9,38 @@
   "extensions": [
     "https://example.org/osa/extensions/example/0.1.0/schema.json"
   ],
+  "case": {
+    "id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+    "title": "River depot and port strikes, March 2026",
+    "description": "Investigation into strikes on logistics facilities along the river and port corridor.\n\nIncludes verified events and collected media.",
+    "authors": [
+      {
+        "name": "analyst_a",
+        "url": "https://platform.example/u/analyst_a"
+      },
+      {
+        "name": "analyst_b"
+      }
+    ],
+    "created_at": "2026-03-14T10:00:00Z",
+    "updated_at": "2026-11-07T08:59:30Z",
+    "topics": [
+      "Q110999040"
+    ],
+    "tags": [
+      "logistics",
+      "march-2026"
+    ],
+    "license": "CC-BY-4.0",
+    "origin": {
+      "tool": "example",
+      "url": "https://platform.example/cases/42"
+    },
+    "withdrawn": {
+      "at": "2026-11-07T08:59:30Z",
+      "reason": "Merged into a broader regional dossier."
+    }
+  },
   "events": [
     {
       "id": "4f1c0c2e-8a7b-4d2e-9c1a-2b3c4d5e6f70",

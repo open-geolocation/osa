@@ -106,8 +106,10 @@ def iter_errors(document: Any) -> Iterator[ValidationError]:
         for path, source_id in _references(event, ["events", index]):
             if source_id not in known:
                 yield _error("osa_unknown_source", f"The source {source_id} is not in the document's sources", path, source_id)
-    for index, source in enumerate(sources):
-        if not isinstance(source, dict):
-            continue
-        if source.get("id") not in cited:
-            yield _error("osa_uncited_source", f"No event cites the source {source.get('id')}", ["sources", index], source)
+    has_case = isinstance(document, dict) and isinstance(document.get("case"), dict)
+    if not has_case:
+        for index, source in enumerate(sources):
+            if not isinstance(source, dict):
+                continue
+            if source.get("id") not in cited:
+                yield _error("osa_uncited_source", f"No event cites the source {source.get('id')}", ["sources", index], source)

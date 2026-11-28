@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.0 (unreleased)
+
+### Added
+
+- Optional top-level `case` object (`schemas/case.schema.json`) representing an investigation dossier that groups `events[]` and `sources[]`, with required `id`, `title`, and `updated_at`, optional `description`, `authors[]`, `created_at`, `topics[]`, `tags[]`, `license`, `origin`, and `withdrawn`, and prefixed extension support.
+- Examples for investigation cases (`examples/case.osa.json`, `examples/case-in-progress.osa.json`) and complete `case` coverage in `examples/all-fields.osa.json`.
+- Conformance documents covering empty standalone documents and `case` validation rules (`standalone-empty-events-and-sources`, `case-missing-title`, `case-field-set-to-null`, `case-invalid-id`, `case-unknown-key-without-prefix`, `case-empty-authors`).
+
+### Changed
+
+- Bumped schema URLs, Python distribution (`open-geolocation-osa`), and TypeScript package (`@open-geolocation/osa`) to `0.2.0`. The document schema accepts any `0.2.<patch>` `$schema` URL.
+- Moved shared `author`, `withdrawn`, and `topics` definitions into `schemas/common.schema.json` for reuse across `case` and `event`.
+- When `case` is present, `events[]` and `sources[]` may be empty and `osa_uncited_source` is not triggered for collected sources not yet cited by an event. When `case` is absent, standalone documents keep the existing requirements (at least one event, at least one source, and every source cited by an event).
+
 ## 0.1.0 (2026-11-28)
 
 ### Added

@@ -111,3 +111,23 @@ def test_no_property_accepts_null(path):
         if _accepts_null(value, root)
     ]
     assert not accepting
+
+
+@pytest.mark.parametrize(
+    ("schema_url", "valid"),
+    [
+        ("https://open-geolocation.org/osa/schemas/0.2.0/document.schema.json", True),
+        ("https://open-geolocation.org/osa/schemas/0.2.7/document.schema.json", True),
+        ("https://open-geolocation.org/osa/schemas/0.1.0/document.schema.json", False),
+        ("https://open-geolocation.org/osa/schemas/0.3.0/document.schema.json", False),
+        ("https://open-geolocation.org/osa/schemas/1.0.0/document.schema.json", False),
+    ],
+)
+def test_schema_url_accepts_0_2_patch_releases(schema_url, valid):
+    document = _document()
+    document["$schema"] = schema_url
+    if valid:
+        osa.validate(document)
+    else:
+        with pytest.raises(osa.ValidationError):
+            osa.validate(document)
