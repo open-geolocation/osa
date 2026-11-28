@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://open-geolocation.org/osa/schemas/0.1.0/common.schema.json",
+  "$id": "https://open-geolocation.org/osa/schemas/0.2.0/common.schema.json",
   "title": "Common definitions",
-  "description": "Values that the document, events and sources share.",
+  "description": "Values that the document, cases, events and sources share.",
   "$defs": {
     "id": {
       "title": "Id",
@@ -50,6 +50,16 @@
       "minLength": 1,
       "maxLength": 255
     },
+    "topics": {
+      "title": "Topics",
+      "description": "Wikidata items a record belongs to, such as a conflict, a disaster or an election.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^Q[1-9][0-9]*$"
+      }
+    },
     "tags": {
       "title": "Tags",
       "description": "Free labels.",
@@ -76,6 +86,53 @@
         "possible",
         "refuted"
       ]
+    },
+    "author": {
+      "title": "Author",
+      "description": "A person, a pseudonym or an organisation that answers for the record.",
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[a-z][a-z0-9_]*:": {}
+      },
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "description": "The name of a person, a pseudonym or an organisation.",
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "$ref": "#/$defs/url",
+          "description": "An address that identifies the author."
+        }
+      }
+    },
+    "withdrawn": {
+      "title": "Withdrawal",
+      "description": "When and why the authors took the record back.",
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[a-z][a-z0-9_]*:": {}
+      },
+      "required": [
+        "at",
+        "reason"
+      ],
+      "properties": {
+        "at": {
+          "$ref": "#/$defs/instant",
+          "description": "When the authors withdrew the record."
+        },
+        "reason": {
+          "description": "Why the authors withdrew the record.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
     },
     "origin": {
       "title": "Origin",

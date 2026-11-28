@@ -25,6 +25,14 @@ export type Id = string;
  */
 export type Title = string;
 /**
+ * Wikidata items a record belongs to, such as a conflict, a disaster or an election.
+ */
+export type Topics = string[];
+/**
+ * Free labels.
+ */
+export type Tags = string[];
+/**
  * A WGS84 latitude in decimal degrees, from -90 to 90.
  */
 export type Latitude = number;
@@ -54,16 +62,12 @@ export type Position = [Longitude, Latitude];
  */
 export type Sha256 = string;
 /**
- * Free labels.
- */
-export type Tags = string[];
-/**
  * An RFC 3339 full date, such as 2026-03-14.
  */
 export type Day = string;
 
 /**
- * An OSA document: events and the sources they cite.
+ * An OSA document: events and sources, optionally grouped into a case.
  */
 export interface Document {
   /**
@@ -79,18 +83,15 @@ export interface Document {
    * @minItems 1
    */
   extensions?: [Url, ...Url[]];
+  case?: Case;
   /**
-   * The events of the document.
-   *
-   * @minItems 1
+   * The events of the document. At least one when case is absent; may be empty when case is present.
    */
-  events: [Event, ...Event[]];
+  events: Event[];
   /**
-   * Every source cited by an event of the document, once.
-   *
-   * @minItems 1
+   * The sources of the document, once each. When case is absent, at least one and every source is cited by an event; when case is present, may be empty or hold uncited sources.
    */
-  sources: [Source, ...Source[]];
+  sources: Source[];
   /**
    * This interface was referenced by `Document`'s JSON-Schema definition
    * via the `patternProperty` "^[a-z][a-z0-9_]*:".
@@ -108,6 +109,77 @@ export interface Producer {
   version: string;
   /**
    * This interface was referenced by `Producer`'s JSON-Schema definition
+   * via the `patternProperty` "^[a-z][a-z0-9_]*:".
+   */
+  [k: string]: unknown;
+}
+/**
+ * An investigation dossier that groups events and collected sources.
+ */
+export interface Case {
+  id: Id;
+  title: Title;
+  /**
+   * Markdown (CommonMark with GFM strikethrough, no HTML) that describes the scope, hypotheses or notes of the case.
+   */
+  description?: string;
+  /**
+   * Who answers for the case and gets the credit. Absent when no author identity is set yet.
+   *
+   * @minItems 1
+   */
+  authors?: [Author, ...Author[]];
+  created_at?: Instant;
+  updated_at: Instant;
+  topics?: Topics;
+  tags?: Tags;
+  license?: License;
+  origin?: Origin;
+  withdrawn?: Withdrawal;
+  /**
+   * This interface was referenced by `Case`'s JSON-Schema definition
+   * via the `patternProperty` "^[a-z][a-z0-9_]*:".
+   */
+  [k: string]: unknown;
+}
+/**
+ * A person, a pseudonym or an organisation that answers for the record.
+ */
+export interface Author {
+  /**
+   * The name of a person, a pseudonym or an organisation.
+   */
+  name: string;
+  url?: Url;
+  /**
+   * This interface was referenced by `Author`'s JSON-Schema definition
+   * via the `patternProperty` "^[a-z][a-z0-9_]*:".
+   */
+  [k: string]: unknown;
+}
+/**
+ * Where a record was created. It never changes, even after several exchanges between tools.
+ */
+export interface Origin {
+  tool: Tool;
+  url?: Url;
+  /**
+   * This interface was referenced by `Origin`'s JSON-Schema definition
+   * via the `patternProperty` "^[a-z][a-z0-9_]*:".
+   */
+  [k: string]: unknown;
+}
+/**
+ * When and why the authors took the record back.
+ */
+export interface Withdrawal {
+  at: Instant;
+  /**
+   * Why the authors withdrew the record.
+   */
+  reason: string;
+  /**
+   * This interface was referenced by `Withdrawal`'s JSON-Schema definition
    * via the `patternProperty` "^[a-z][a-z0-9_]*:".
    */
   [k: string]: unknown;
@@ -140,10 +212,7 @@ export interface Event {
   updated_at: Instant;
   withdrawn?: Withdrawal;
   proof?: Proof;
-  /**
-   * Wikidata items the event belongs to, such as a conflict, a disaster or an election.
-   */
-  topics?: string[];
+  topics?: Topics;
   tags?: Tags;
   license?: License;
   origin?: Origin;
@@ -250,36 +319,6 @@ export interface CitedSource {
   [k: string]: unknown;
 }
 /**
- * A person, a pseudonym or an organisation that answers for the geolocation.
- */
-export interface Author {
-  /**
-   * The name of a person, a pseudonym or an organisation.
-   */
-  name: string;
-  url?: Url;
-  /**
-   * This interface was referenced by `Author`'s JSON-Schema definition
-   * via the `patternProperty` "^[a-z][a-z0-9_]*:".
-   */
-  [k: string]: unknown;
-}
-/**
- * When and why the authors took the event back.
- */
-export interface Withdrawal {
-  at: Instant;
-  /**
-   * Why the authors withdrew the event.
-   */
-  reason: string;
-  /**
-   * This interface was referenced by `Withdrawal`'s JSON-Schema definition
-   * via the `patternProperty` "^[a-z][a-z0-9_]*:".
-   */
-  [k: string]: unknown;
-}
-/**
  * The reasoning that leads to the conclusion.
  */
 export interface Proof {
@@ -349,18 +388,6 @@ export interface ProofPoint {
   confidence?: Confidence;
   /**
    * This interface was referenced by `ProofPoint`'s JSON-Schema definition
-   * via the `patternProperty` "^[a-z][a-z0-9_]*:".
-   */
-  [k: string]: unknown;
-}
-/**
- * Where a record was created. It never changes, even after several exchanges between tools.
- */
-export interface Origin {
-  tool: Tool;
-  url?: Url;
-  /**
-   * This interface was referenced by `Origin`'s JSON-Schema definition
    * via the `patternProperty` "^[a-z][a-z0-9_]*:".
    */
   [k: string]: unknown;

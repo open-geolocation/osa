@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://open-geolocation.org/osa/schemas/0.1.0/document.schema.json",
+  "$id": "https://open-geolocation.org/osa/schemas/0.2.0/document.schema.json",
   "title": "Document",
-  "description": "An OSA document: events and the sources they cite.",
+  "description": "An OSA document: events and sources, optionally grouped into a case.",
   "type": "object",
   "additionalProperties": false,
   "patternProperties": {
@@ -19,7 +19,7 @@
     "$schema": {
       "description": "The URL of the versioned document schema. It carries the version.",
       "type": "string",
-      "pattern": "^https://open-geolocation\\.org/osa/schemas/0\\.1\\.[0-9]+/document\\.schema\\.json$"
+      "pattern": "^https://open-geolocation\\.org/osa/schemas/0\\.2\\.[0-9]+/document\\.schema\\.json$"
     },
     "producer": {
       "$ref": "#/$defs/producer",
@@ -31,7 +31,7 @@
     },
     "license": {
       "$ref": "common.schema.json#/$defs/license",
-      "description": "The default licence of the events' and sources' data, never of the files. Absent: no licence is granted. A file's licence is its media.license."
+      "description": "The default licence of the case's, events' and sources' data, never of the files. Absent: no licence is granted. A file's licence is its media.license."
     },
     "extensions": {
       "description": "The URLs of the schemas of the extensions the document uses. A reader that knows none of them still reads the document.",
@@ -42,20 +42,39 @@
         "$ref": "common.schema.json#/$defs/url"
       }
     },
+    "case": {
+      "$ref": "case.schema.json",
+      "description": "The investigation case that groups the document's events and sources. Absent for standalone geolocations."
+    },
     "events": {
-      "description": "The events of the document.",
+      "description": "The events of the document. At least one when case is absent; may be empty when case is present.",
       "type": "array",
-      "minItems": 1,
       "items": {
         "$ref": "event.schema.json"
       }
     },
     "sources": {
-      "description": "Every source cited by an event of the document, once.",
+      "description": "The sources of the document, once each. When case is absent, at least one and every source is cited by an event; when case is present, may be empty or hold uncited sources.",
       "type": "array",
-      "minItems": 1,
       "items": {
         "$ref": "source.schema.json"
+      }
+    }
+  },
+  "if": {
+    "not": {
+      "required": [
+        "case"
+      ]
+    }
+  },
+  "then": {
+    "properties": {
+      "events": {
+        "minItems": 1
+      },
+      "sources": {
+        "minItems": 1
       }
     }
   },

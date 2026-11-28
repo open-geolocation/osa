@@ -1,20 +1,39 @@
-# The OSA 0.1 format
+# The OSA 0.2 format
 
-This page defines every field of an OSA 0.1 document. The schemas in [`schemas/`](../schemas) carry the same definitions, and [`examples/proposal.osa.json`](../examples/proposal.osa.json) is the canonical example: a strike on a depot, geolocated from a Telegram video.
+This page defines every field of an OSA 0.2 document. The schemas in [`schemas/`](../schemas) carry the same definitions, and [`examples/proposal.osa.json`](../examples/proposal.osa.json) is the canonical standalone example: a strike on a depot, geolocated from a Telegram video. [`examples/case.osa.json`](../examples/case.osa.json) shows an investigation case that groups events and collected sources.
 
-Only what is needed to verify and cite a geolocation is required, and a reader works without any optional field. An optional field without a value is left out. A field set to `null` is invalid.
+Only what is needed to verify and cite a geolocation or identify a case is required, and a reader works without any optional field. An optional field without a value is left out. A field set to `null` is invalid.
 
 ## The document
 
 | Field | Required | Content | Notes |
 |---|---|---|---|
-| `$schema` | yes | URL of the versioned schema, such as `https://open-geolocation.org/osa/schemas/0.1.0/document.schema.json` | carries the version |
+| `$schema` | yes | URL of the versioned schema, such as `https://open-geolocation.org/osa/schemas/0.2.0/document.schema.json` | carries the version |
 | `producer` | yes | `{tool, version}`: lowercase tool name and its version | |
 | `created_at` | yes | RFC 3339 instant | |
-| `license` | no | SPDX identifier or URL | default licence of the events' and sources' data, never of the files. Absent: no licence is granted. A file's licence is its `media.license` |
-| `extensions[]` | no | URLs of the schemas of the extensions the document uses, such as `https://example.org/osa/extensions/azimut/0.1.0/schema.json` | a reader that knows none of them still reads the document |
-| `events[]` | yes, at least 1 | see [Event](#event) | |
-| `sources[]` | yes, at least 1 | see [Source](#source) | every source cited by an event of the document appears here, once |
+| `license` | no | SPDX identifier or URL | default licence of the case's, events' and sources' data, never of the files. Absent: no licence is granted. A file's licence is its `media.license` |
+| `extensions[]` | no | URLs of the schemas of the extensions the document uses, such as `https://example.org/osa/extensions/azimut/0.2.0/schema.json` | a reader that knows none of them still reads the document |
+| `case` | no | see [Case](#case) | investigation dossier that groups the document's events and sources. Absent for standalone geolocations |
+| `events[]` | yes; at least 1 when `case` is absent | see [Event](#event) | may be empty when `case` is present |
+| `sources[]` | yes; at least 1 when `case` is absent | see [Source](#source) | every source appears here once. When `case` is absent, every source is cited by an event. When `case` is present, may be empty or hold uncited sources |
+
+## Case
+
+| Field | Subfield | Required | Content | Notes |
+|---|---|---|---|---|
+| `id` | | yes | a UUID (RFC 9562), lowercase | the case's identity. Created once by the tool that creates the case, then kept by every tool. A tool with its own ids keeps a mapping |
+| `title` | | yes | 1 to 255 characters | |
+| `description` | | no | Markdown: CommonMark, GFM strikethrough, no HTML | describes the scope, hypotheses or notes of the case |
+| `authors[]` | | no | `{name, url?}`, at least 1 if present | who answers for the case and gets the credit. `name`: a person, a pseudonym or an organisation. Absent when no author identity is set yet |
+| `created_at` | | no | RFC 3339 instant | when the case was created |
+| `updated_at` | | yes | RFC 3339 instant | between two copies with the same `id`, the latest wins. On a tie, a tool keeps its own copy. A tool may refuse a copy it does not trust. A tool that writes a newer copy keeps the extension fields it does not read |
+| `topics[]` | | no | Wikidata Q-ids: conflict, disaster, election | |
+| `tags[]` | | no | free labels | |
+| `license` | | no | SPDX identifier or URL | applies to the case's data, never to files. Absent: the document's |
+| `origin` | | no | where the case was created | never changes, even after several exchanges between tools |
+| | `tool` | yes, if present | lowercase tool name | |
+| | `url` | no | the case's URL in that tool | |
+| `withdrawn` | | no | `{at, reason}`: the authors took the case back | a reader stops showing it, and a copy deletes its files |
 
 ## Event
 
@@ -79,11 +98,11 @@ An OSA package is a `.osa.zip` file that holds the document as `document.osa.jso
 
 ## Extensions
 
-A reader ignores a field it does not know. A field outside OSA carries the lowercase name of the tool that defines it as a prefix, such as `azimut:moments`, and `extensions[]` lists the schemas of those the document uses. A tool that writes a newer copy of an event keeps the extension fields it does not read.
+A reader ignores a field it does not know. A field outside OSA carries the lowercase name of the tool that defines it as a prefix, such as `azimut:moments` or `azimut:folders`, and `extensions[]` lists the schemas of those the document uses. A tool that writes a newer copy of a case or event keeps the extension fields it does not read.
 
 The schemas accept a field whose name matches `^[a-z][a-z0-9_]*:` on the document and on every object inside it, and refuse any other field they do not define.
 
-## Appendix: left out of 0.1
+## Appendix: left out of 0.2
 
 | Left out | Reason |
 |---|---|
@@ -98,7 +117,7 @@ The schemas accept a field whose name matches `^[a-z][a-z0-9_]*:` on the documen
 | sensitive categories beyond `graphic` (minors, identifiable victims) | what to hide is each tool's publication policy |
 | `updated_at` of a source | a source's facts complete each other and do not conflict: the receiver fills the fields it lacks and keeps its own on a conflict |
 
-## Appendix: deferred after 0.1
+## Appendix: deferred after 0.2
 
 | Deferred | When to add it |
 |---|---|

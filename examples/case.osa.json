@@ -1,0 +1,141 @@
+{
+  "$schema": "https://open-geolocation.org/osa/schemas/0.2.0/document.schema.json",
+  "producer": {
+    "tool": "azimut",
+    "version": "2.1.0"
+  },
+  "created_at": "2026-11-08T12:00:00Z",
+  "license": "CC-BY-4.0",
+  "extensions": [
+    "https://example.org/osa/extensions/azimut/0.2.0/schema.json"
+  ],
+  "case": {
+    "id": "b7e2f4a1-6c8d-4e9f-a1b2-3c4d5e6f7a8b",
+    "title": "Northern river depot strike, 14 March 2026",
+    "description": "Tracking footage and satellite imagery around the depot north of the river.\n\nOpen lead: verify whether the second Telegram clip shows the same rail spur.",
+    "authors": [
+      {
+        "name": "analyst_a",
+        "url": "https://platform.example/u/analyst_a"
+      }
+    ],
+    "created_at": "2026-03-14T09:30:00Z",
+    "updated_at": "2026-11-08T11:55:00Z",
+    "topics": [
+      "Q110999040"
+    ],
+    "tags": [
+      "depot",
+      "rail-corridor"
+    ],
+    "origin": {
+      "tool": "azimut"
+    },
+    "azimut:folders": [
+      "footage",
+      "satellite"
+    ],
+    "azimut:todos": [
+      {
+        "text": "Cross-check shadow angle on the 15 March scene",
+        "done": false
+      }
+    ]
+  },
+  "events": [
+    {
+      "id": "4f1c0c2e-8a7b-4d2e-9c1a-2b3c4d5e6f70",
+      "title": "Strike on a depot north of the river",
+      "location": {
+        "lat": 48.5123,
+        "lng": 35.0456,
+        "radius_m": 50,
+        "confidence": "certain"
+      },
+      "time": [
+        {
+          "value": "2026-03-14",
+          "confidence": "probable"
+        },
+        {
+          "value": "2026-03-14T08:30:00Z",
+          "role": "observed",
+          "source": "9b2d7e1a-3c4f-4a5b-8c6d-7e8f9a0b1c2d",
+          "confidence": "possible"
+        }
+      ],
+      "sources": [
+        {
+          "id": "9b2d7e1a-3c4f-4a5b-8c6d-7e8f9a0b1c2d",
+          "role": "direct"
+        }
+      ],
+      "authors": [
+        {
+          "name": "analyst_a",
+          "url": "https://platform.example/u/analyst_a"
+        }
+      ],
+      "updated_at": "2026-11-05T09:58:00Z",
+      "proof": {
+        "text": "The water tower and the rail spur match the satellite view.",
+        "points": [
+          {
+            "lat": 48.5101,
+            "lng": 35.0402,
+            "role": "camera",
+            "source": "9b2d7e1a-3c4f-4a5b-8c6d-7e8f9a0b1c2d",
+            "confidence": "probable"
+          },
+          {
+            "lat": 48.513,
+            "lng": 35.047,
+            "role": "landmark",
+            "label": "Water tower"
+          }
+        ]
+      },
+      "topics": [
+        "Q110999040"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "9b2d7e1a-3c4f-4a5b-8c6d-7e8f9a0b1c2d",
+      "capture_device": "smartphone",
+      "graphic": false,
+      "links": [
+        {
+          "url": "https://t.me/channel/1234",
+          "posted_at": "2026-03-14T09:12:00Z"
+        }
+      ],
+      "media": {
+        "sha256": "90d8611b7bf48efee630891ed0302333d16412f7643582c3b564406f7ef3abc3",
+        "mime": "video/mp4",
+        "filename": "1234.mp4"
+      },
+      "publisher": {
+        "name": "@channel",
+        "platform": "telegram",
+        "url": "https://t.me/channel"
+      }
+    },
+    {
+      "id": "e1d2c3b4-a5f6-4b7c-8d9e-0f1a2b3c4d5e",
+      "links": [
+        {
+          "url": "https://t.me/channel/1240",
+          "posted_at": "2026-03-14T10:05:00Z"
+        }
+      ],
+      "publisher": {
+        "name": "@channel",
+        "platform": "telegram",
+        "url": "https://t.me/channel"
+      },
+      "title": "Second clip showing smoke over the rail yard, unverified"
+    }
+  ]
+}

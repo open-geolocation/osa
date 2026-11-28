@@ -128,3 +128,60 @@ def test_package_with_an_invalid_document_fails(tmp_path):
     with pytest.raises(osa.ValidationError) as error:
         osa.read_package(write_package(tmp_path / "a.osa.zip", document, {}))
     assert error.value.validator == "osa_uncited_source"
+
+
+def test_case_allows_zero_events_and_uncited_sources():
+    document = load(EXAMPLES / "case-in-progress.osa.json")
+    osa.validate(document)
+    empty = copy.deepcopy(document)
+    empty["sources"] = []
+    osa.validate(empty)
+
+
+def test_case_still_checks_other_rules():
+    document = load(EXAMPLES / "case.osa.json")
+    broken_ref = copy.deepcopy(document)
+    broken_ref["events"][0]["sources"][0]["id"] = "11111111-1111-4111-8111-111111111111"
+    codes = {error.validator for error in osa.iter_errors(broken_ref)}
+    assert "osa_unknown_source" in codes
+
+    dup_source = copy.deepcopy(document)
+    dup_source["sources"].append(copy.deepcopy(dup_source["sources"][0]))
+    codes = {error.validator for error in osa.iter_errors(dup_source)}
+    assert codes == {"osa_duplicate_source"}
+
+    dup_event = copy.deepcopy(document)
+    dup_event["events"].append(copy.deepcopy(dup_event["events"][0]))
+    codes = {error.validator for error in osa.iter_errors(dup_event)}
+    assert codes == {"osa_duplicate_event"}
+
+    bad_source = copy.deepcopy(document)
+    del bad_source["sources"][1]["links"]
+    codes = {error.validator for error in osa.iter_errors(bad_source)}
+    assert codes == {"osa_source_without_content"}
+
+
+def test_standalone_document_refuses_empty_events_and_uncited_sources():
+    document = load(EXAMPLES / "case-in-progress.osa.json")
+    del document["case"]
+    codes = {error.validator for error in osa.iter_errors(document)}
+    assert codes == {"minItems", "osa_uncited_source"}
+
+    no_sources = copy.deepcopy(DOCUMENT)
+    no_sources["sources"] = []
+    codes = {error.validator for error in osa.iter_errors(no_sources)}
+    assert codes == {"minItems", "osa_unknown_source"}
+
+
+def test_package_with_case_and_uncited_source_media_reads(tmp_path):
+    document = load(EXAMPLES / "case-in-progress.osa.json")
+    media_bytes = b"collected clip bytes"
+    digest = hashlib.sha256(media_bytes).hexdigest()
+    document["sources"][0]["media"] = {"sha256": digest, "mime": "video/mp4"}
+    package = write_package(tmp_path / "case.osa.zip", document, {f"files/{digest}.mp4": media_bytes})
+    assert osa.read_package(package) == document
+
+    bad_package = write_package(tmp_path / "case-bad.osa.zip", document, {f"files/{digest}.mp4": b"corrupted"})
+    with pytest.raises(osa.ValidationError) as error:
+        osa.read_package(bad_package)
+    assert error.value.validator == "osa_package_digest"

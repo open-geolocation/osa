@@ -1,8 +1,8 @@
 # OSA
 
-OSA, the Open Standard for Analysts, is an open JSON format for exchanging geolocations between OSINT tools and platforms: a geolocation produced in one tool can be taken up in another without retyping it.
+OSA, the Open Standard for Analysts, is an open JSON format for exchanging geolocations and investigation cases between OSINT tools and platforms: a geolocation or case produced in one tool can be taken up in another without retyping it.
 
-An OSA document is a `.osa.json` file, or the body of an API request with media type `application/vnd.osa+json`. It holds events and the sources they cite, and keeps the same shape whether it holds one event or a thousand. An event is a signed conclusion: where and when something happened, with what confidence, on which sources, and who states it. A source is published content, described only by facts that can be checked without redoing the analysis.
+An OSA document is a `.osa.json` file, or the body of an API request with media type `application/vnd.osa+json`. It holds events and sources, and keeps the same shape whether it holds standalone geolocations or an investigation case. An optional top-level `case` object represents an investigation dossier that groups its `events[]` and `sources[]`. When `case` is absent, the document holds at least one event and at least one source, and an event cites every source. When `case` is present, `events[]` and `sources[]` can be empty and `sources[]` can hold collected sources not yet cited by an event. An event is a signed conclusion: where and when something happened, with what confidence, on which sources, and who states it. A source is published content, described only by facts that can be checked without redoing the analysis.
 
 An OSA package is a `.osa.zip` file that holds the document as `document.osa.json` and the files it names, each at `files/<sha256>` followed by the usual extension of its media type, such as `files/90d8…abc3.mp4`, so that it opens outside OSA tools. A reader identifies a file by the 64 hexadecimal characters before the first dot, ignores the extension, and accepts a file without one. A package can leave a file out, and its digest stays in the document.
 
@@ -24,6 +24,10 @@ flowchart LR
   document["`**document**
   $schema, producer, created_at
   *license, extensions*`"]:::required
+  case_obj["`**case**
+  id, title, updated_at
+  *description, authors, created_at*
+  *topics, tags, license, origin*`"]:::optional
   event["`**events[]**
   id, title, authors, updated_at
   *topics, tags, license, origin*`"]:::required
@@ -48,8 +52,10 @@ flowchart LR
   media["`**media**
   sha256, mime, *original_sha256*`"]:::optional
 
+  document -->|case| case_obj
   document -->|events| event
   document -->|sources| source
+  case_obj --> withdrawn
   event --> location
   event --> cited
   event --> time
@@ -63,11 +69,11 @@ flowchart LR
   source --> media
 ```
 
-Solid arrows hold an object. Dotted arrows name a source of the document by its id. A required field of an optional object is required when the object is present. A source has `links[]`, `media`, or both.
+Solid arrows hold an object. Dotted arrows name a source of the document by its id. A required field of an optional object is required when the object is present. When `case` is present, `events[]` and `sources[]` can be empty and `sources[]` can hold uncited sources. A source has `links[]`, `media`, or both.
 
 ## Fields
 
-[`docs/format.md`](docs/format.md) defines every field of the document, the event and the source, the package, and the extension rules. Its appendices list what OSA leaves out and what it defers.
+[`docs/format.md`](docs/format.md) defines every field of the document, the case, the event and the source, the package, and the extension rules. Its appendices list what OSA leaves out and what it defers.
 
 An optional field without a value is left out. A field set to `null` is invalid.
 
@@ -75,16 +81,16 @@ The JSON Schemas (draft 2020-12) are in [`schemas/`](schemas), with [`document.s
 
 ## Extensions
 
-A reader ignores a field it does not know. A field outside OSA carries the lowercase name of the tool that defines it as a prefix, such as `azimut:moments`, and the document's `extensions[]` lists the URLs of the schemas of those it uses. A tool that writes a newer copy of an event keeps the extension fields it does not read.
+A reader ignores a field it does not know. A field outside OSA carries the lowercase name of the tool that defines it as a prefix, such as `azimut:moments` or `azimut:folders`, and the document's `extensions[]` lists the URLs of the schemas of those it uses. A tool that writes a newer copy of a case or event keeps the extension fields it does not read.
 
-The schemas accept a prefixed field on every object and refuse any other field they do not define. [`examples/extension.osa.json`](examples/extension.osa.json) shows one.
+The schemas accept a prefixed field on every object and refuse any other field they do not define. [`examples/extension.osa.json`](examples/extension.osa.json) and [`examples/case.osa.json`](examples/case.osa.json) show examples.
 
 ## Versioning
 
-OSA follows semantic versioning, and the version is part of every schema URL: `https://open-geolocation.org/osa/schemas/0.1.0/document.schema.json`. A document states its version in `$schema`.
+OSA follows semantic versioning, and the version is part of every schema URL: `https://open-geolocation.org/osa/schemas/0.2.0/document.schema.json`. A document states its version in `$schema`.
 
 - While the major version is 0, a minor release can break compatibility.
-- A patch release fixes descriptions, examples or tooling and changes no rule. The 0.1 document schema accepts the `$schema` URL of any 0.1 patch release.
+- A patch release fixes descriptions, examples or tooling and changes no rule. The 0.2 document schema accepts the `$schema` URL of any 0.2 patch release.
 - An extension field needs no new OSA version.
 
 The `open-geolocation.org` domain does not serve the schemas yet. Validators resolve them from this repository by their `$id`.
@@ -106,12 +112,12 @@ with open("examples/proposal.osa.json") as file:
 osa.validate(document)
 ```
 
-`osa.validate` raises `osa.ValidationError` for the most relevant error, and `osa.iter_errors(document)` yields every error. The `validator` attribute of an error holds a JSON Schema keyword, such as `additionalProperties`, or one of these codes. The schemas enforce the `observed`, `camera` and links-or-media rules, and `osa.validate` reports them with their codes:
+`osa.validate` raises `osa.ValidationError` for the most relevant error, and `osa.iter_errors(document)` yields every error. The `validator` attribute of an error holds a JSON Schema keyword, such as `additionalProperties` or `minItems`, or one of these codes. The schemas enforce the `observed`, `camera` and links-or-media rules, and `osa.validate` reports them with their codes:
 
 | Code | Rule |
 |---|---|
 | `osa_unknown_source` | Every id in an event's `sources[]`, in a `time[]` entry's `source` and in a `proof.points[]` entry's `source` names a source in the document's `sources[]`. |
-| `osa_uncited_source` | An event cites every source in the document's `sources[]`. |
+| `osa_uncited_source` | When `case` is absent, an event cites every source in the document's `sources[]`. |
 | `osa_duplicate_source` | A source appears once in the document's `sources[]`. |
 | `osa_duplicate_event` | Every event id is unique in the document. |
 | `osa_observed_without_source` | A `time[]` entry with role `observed` has a `source`. |
@@ -140,14 +146,14 @@ import addFormats from "ajv-formats";
 const ajv = new Ajv2020();
 addFormats(ajv);
 for (const schema of schemas) ajv.addSchema(schema);
-const validate = ajv.getSchema("https://open-geolocation.org/osa/schemas/0.1.0/document.schema.json");
+const validate = ajv.getSchema("https://open-geolocation.org/osa/schemas/0.2.0/document.schema.json");
 ```
 
-A schema validator also enforces the `observed`, `camera` and links-or-media rules. The cross-reference, uniqueness and date-grammar checks (`osa_unknown_source`, `osa_uncited_source`, `osa_duplicate_source`, `osa_duplicate_event` and `osa_time_value`) need `osa.validate` or code of your own.
+A schema validator also enforces the `observed`, `camera`, links-or-media, and standalone non-empty `events`/`sources` rules. The cross-reference, uniqueness and date-grammar checks (`osa_unknown_source`, `osa_uncited_source`, `osa_duplicate_source`, `osa_duplicate_event` and `osa_time_value`) need `osa.validate` or code of your own.
 
 ## Examples
 
-[`examples/`](examples) holds documents that pass validation: the canonical example, an event with three sources, a document with only the required fields, a document with extension fields, and a withdrawn event, and [`all-fields.osa.json`](examples/all-fields.osa.json), which gives every field of the format a value at least once. [`tests/conformance/`](tests/conformance) holds documents that each break exactly one rule, and the filename names that rule. A validator in another language runs them to check that it refuses the same documents. When you add a rule, add a conformance document that breaks it.
+[`examples/`](examples) holds documents that pass validation: the canonical standalone example, an event with three sources, a document with only the required fields, a document with extension fields, a withdrawn event, an investigation case with extension fields ([`case.osa.json`](examples/case.osa.json)), a work-in-progress case with no events and an uncited source ([`case-in-progress.osa.json`](examples/case-in-progress.osa.json)), and [`all-fields.osa.json`](examples/all-fields.osa.json), which gives every field of the format a value at least once. [`tests/conformance/`](tests/conformance) holds documents that each break exactly one rule, and the filename names that rule. A validator in another language runs them to check that it refuses the same documents. When you add a rule, add a conformance document that breaks it.
 
 ## Regenerate the bindings
 

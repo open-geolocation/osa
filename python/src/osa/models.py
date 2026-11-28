@@ -64,6 +64,21 @@ class Title(RootModel[str]):
     """
 
 
+class Topic(RootModel[str]):
+    root: Annotated[str, Field(pattern="^Q[1-9][0-9]*$")]
+
+
+class Topics(RootModel[list[Topic]]):
+    """
+    Wikidata items a record belongs to, such as a conflict, a disaster or an election.
+    """
+
+    root: Annotated[list[Topic], Field(title="Topics")]
+    """
+    Wikidata items a record belongs to, such as a conflict, a disaster or an election.
+    """
+
+
 class Tag(RootModel[str]):
     root: Annotated[str, Field(min_length=1)]
 
@@ -100,6 +115,42 @@ class Confidence(RootModel[Literal["certain", "probable", "possible", "refuted"]
     """
 
 
+class Author(BaseModel):
+    """
+    A person, a pseudonym or an organisation that answers for the record.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    name: Annotated[str, Field(min_length=1)]
+    """
+    The name of a person, a pseudonym or an organisation.
+    """
+    url: Url | None = None
+    """
+    An address that identifies the author.
+    """
+
+
+class Withdrawal(BaseModel):
+    """
+    When and why the authors took the record back.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    at: Instant
+    """
+    When the authors withdrew the record.
+    """
+    reason: Annotated[str, Field(min_length=1)]
+    """
+    Why the authors withdrew the record.
+    """
+
+
 class Origin(BaseModel):
     """
     Where a record was created. It never changes, even after several exchanges between tools.
@@ -118,8 +169,60 @@ class Origin(BaseModel):
     """
 
 
-class Topic(RootModel[str]):
-    root: Annotated[str, Field(pattern="^Q[1-9][0-9]*$")]
+class Case(BaseModel):
+    """
+    An investigation dossier that groups events and collected sources.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    id: Id
+    """
+    The case's identity. The tool that creates the case creates it once, and every tool keeps it. A tool with its own ids keeps a mapping.
+    """
+    title: Title
+    """
+    The name of the case, of 1 to 255 characters.
+    """
+    description: Annotated[
+        str | None, Field(json_schema_extra={"contentMediaType": "text/markdown"})
+    ] = None
+    """
+    Markdown (CommonMark with GFM strikethrough, no HTML) that describes the scope, hypotheses or notes of the case.
+    """
+    authors: Annotated[list[Author] | None, Field(min_length=1)] = None
+    """
+    Who answers for the case and gets the credit. Absent when no author identity is set yet.
+    """
+    created_at: Instant | None = None
+    """
+    When the case was created.
+    """
+    updated_at: Instant
+    """
+    When the authors last changed the case. Between two copies with the same id, the latest wins. On a tie, a tool keeps its own copy. A tool may refuse a copy it does not trust. A tool that writes a newer copy keeps the extension fields it does not read.
+    """
+    topics: Topics | None = None
+    """
+    Wikidata items the case belongs to, such as a conflict, a disaster or an election.
+    """
+    tags: Tags | None = None
+    """
+    Free labels on the case.
+    """
+    license: License | None = None
+    """
+    The licence of the case's data, never of files. Absent: the document's.
+    """
+    origin: Origin | None = None
+    """
+    Where the case was created. It never changes, even after several exchanges between tools.
+    """
+    withdrawn: Withdrawal | None = None
+    """
+    The authors took the case back. A reader stops showing it, and a copy deletes its files.
+    """
 
 
 class Latitude(RootModel[float]):
@@ -239,42 +342,6 @@ class CitedSource(BaseModel):
     role: Literal["direct", "indirect", "context"] | None = None
     """
     direct: the source shows the act while it happens. indirect: it shows the direct consequences of the act, after the fact. context: anything else, such as an image from before or an article without footage. Absent: not assessed. One source can play a different role in another event.
-    """
-
-
-class Author(BaseModel):
-    """
-    A person, a pseudonym or an organisation that answers for the geolocation.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    name: Annotated[str, Field(min_length=1)]
-    """
-    The name of a person, a pseudonym or an organisation.
-    """
-    url: Url | None = None
-    """
-    An address that identifies the author.
-    """
-
-
-class Withdrawal(BaseModel):
-    """
-    When and why the authors took the event back.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    at: Instant
-    """
-    When the authors withdrew the event.
-    """
-    reason: Annotated[str, Field(min_length=1)]
-    """
-    Why the authors withdrew the event.
     """
 
 
@@ -532,7 +599,7 @@ class Event(BaseModel):
     """
     The reasoning that leads to the conclusion.
     """
-    topics: list[Topic] | None = None
+    topics: Topics | None = None
     """
     Wikidata items the event belongs to, such as a conflict, a disaster or an election.
     """
@@ -614,7 +681,7 @@ class Source(BaseModel):
 
 class Document(BaseModel):
     """
-    An OSA document: events and the sources they cite.
+    An OSA document: events and sources, optionally grouped into a case.
     """
 
     model_config = ConfigDict(
@@ -624,7 +691,7 @@ class Document(BaseModel):
         str,
         Field(
             alias="$schema",
-            pattern="^https://open-geolocation\\.org/osa/schemas/0\\.1\\.[0-9]+/document\\.schema\\.json$",
+            pattern="^https://open-geolocation\\.org/osa/schemas/0\\.2\\.[0-9]+/document\\.schema\\.json$",
         ),
     ]
     """
@@ -640,17 +707,21 @@ class Document(BaseModel):
     """
     license: License | None = None
     """
-    The default licence of the events' and sources' data, never of the files. Absent: no licence is granted. A file's licence is its media.license.
+    The default licence of the case's, events' and sources' data, never of the files. Absent: no licence is granted. A file's licence is its media.license.
     """
     extensions: Annotated[list[Url] | None, Field(min_length=1)] = None
     """
     The URLs of the schemas of the extensions the document uses. A reader that knows none of them still reads the document.
     """
-    events: Annotated[list[Event], Field(min_length=1)]
+    case: Case | None = None
     """
-    The events of the document.
+    The investigation case that groups the document's events and sources. Absent for standalone geolocations.
     """
-    sources: Annotated[list[Source], Field(min_length=1)]
+    events: list[Event]
     """
-    Every source cited by an event of the document, once.
+    The events of the document. At least one when case is absent; may be empty when case is present.
+    """
+    sources: list[Source]
+    """
+    The sources of the document, once each. When case is absent, at least one and every source is cited by an event; when case is present, may be empty or hold uncited sources.
     """
