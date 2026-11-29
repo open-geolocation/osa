@@ -152,7 +152,6 @@ export interface Case {
   tags?: Tags;
   license?: License;
   origin?: Origin;
-  withdrawn?: Withdrawal;
   /**
    * This interface was referenced by `Case`'s JSON-Schema definition
    * via the `patternProperty` "^[a-z][a-z0-9_]*:".
@@ -198,21 +197,6 @@ export interface Origin {
   [k: string]: unknown;
 }
 /**
- * When and why the authors took the record back.
- */
-export interface Withdrawal {
-  at: Instant;
-  /**
-   * Why the authors withdrew the record.
-   */
-  reason: string;
-  /**
-   * This interface was referenced by `Withdrawal`'s JSON-Schema definition
-   * via the `patternProperty` "^[a-z][a-z0-9_]*:".
-   */
-  [k: string]: unknown;
-}
-/**
  * A signed conclusion: where and when something happened, with what confidence, on which sources, and who states it.
  */
 export interface Event {
@@ -238,7 +222,6 @@ export interface Event {
    */
   authors: [Author, ...Author[]];
   updated_at: Instant;
-  withdrawn?: Withdrawal;
   proof?: Proof;
   topics?: Topics;
   tags?: Tags;

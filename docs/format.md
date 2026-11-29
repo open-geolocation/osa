@@ -1,6 +1,6 @@
-# The OSA 0.4 format
+# The OSA 0.5 format
 
-This page defines every field of an OSA 0.4 document. The schemas in [`schemas/`](../schemas) carry the same definitions, and [`examples/proposal.osa.json`](../examples/proposal.osa.json) is the canonical geolocation example: a strike on a depot, geolocated from a Telegram video. [`examples/case.osa.json`](../examples/case.osa.json) shows investigation cases that reference events and collected sources by id, and [`examples/standalone-source.osa.json`](../examples/standalone-source.osa.json) shows a standalone source exchanged without a parent case or event.
+This page defines every field of an OSA 0.5 document. The schemas in [`schemas/`](../schemas) carry the same definitions, and [`examples/proposal.osa.json`](../examples/proposal.osa.json) is the canonical geolocation example: a strike on a depot, geolocated from a Telegram video. [`examples/case.osa.json`](../examples/case.osa.json) shows investigation cases that reference events and collected sources by id, and [`examples/standalone-source.osa.json`](../examples/standalone-source.osa.json) shows a standalone source exchanged without a parent case or event.
 
 Only what is needed to verify and cite a geolocation or identify a case or source is required, and a reader works without any optional field. An optional field without a value is left out. A field set to `null` is invalid.
 
@@ -8,11 +8,11 @@ Only what is needed to verify and cite a geolocation or identify a case or sourc
 
 | Field | Required | Content | Notes |
 |---|---|---|---|
-| `$schema` | yes | URL of the versioned schema, such as `https://open-geolocation.org/osa/schemas/0.4.0/document.schema.json` | carries the version |
+| `$schema` | yes | URL of the versioned schema, such as `https://open-geolocation.org/osa/schemas/0.5.0/document.schema.json` | carries the version |
 | `producer` | yes | `{tool, version}`: lowercase tool name and its version | |
 | `created_at` | yes | RFC 3339 instant | |
 | `license` | no | SPDX identifier or URL | default licence of the cases', events' and sources' data, never of the files. Absent: no licence is granted. A file's licence is its `media.license` |
-| `extensions[]` | no | URLs of the schemas of the extensions the document uses, such as `https://example.org/osa/extensions/azimut/0.4.0/schema.json` | a reader that knows none of them still reads the document |
+| `extensions[]` | no | URLs of the schemas of the extensions the document uses, such as `https://example.org/osa/extensions/azimut/0.5.0/schema.json` | a reader that knows none of them still reads the document |
 | `cases[]` | no | see [Case](#case) | at least 1 if present. Investigation dossiers that group events and collected sources by id. Absent when the document exchanges only standalone events or sources |
 | `events[]` | yes | see [Event](#event) | every event appears here once. May be empty. At least one of `cases`, `events`, or `sources` must be non-empty |
 | `sources[]` | yes | see [Source](#source) | every source appears here once. May be empty. A source can be cited by an event, listed in a case, or exchanged standalone without a parent |
@@ -30,14 +30,13 @@ Only what is needed to verify and cite a geolocation or identify a case or sourc
 | | `id` | yes, per entry | id of the source | must be in `sources[]` |
 | `authors[]` | | no | `{name, url?}`, at least 1 if present | who answers for the case and gets the credit. `name`: a person, a pseudonym or an organisation. Absent when no author identity is set yet |
 | `created_at` | | no | RFC 3339 instant | when the case was created |
-| `updated_at` | | yes | RFC 3339 instant | between two copies with the same `id`, the latest wins. On a tie, a tool keeps its own copy. A tool may refuse a copy it does not trust. A tool that writes a newer copy keeps the extension fields it does not read |
+| `updated_at` | | yes | RFC 3339 instant | when the case was last changed |
 | `topics[]` | | no | Wikidata Q-ids: conflict, disaster, election | |
 | `tags[]` | | no | free labels | |
 | `license` | | no | SPDX identifier or URL | applies to the case's data, never to files. Absent: the document's |
 | `origin` | | no | where the case was created | never changes, even after several exchanges between tools |
 | | `tool` | yes, if present | lowercase tool name | |
 | | `url` | no | the case's URL in that tool | |
-| `withdrawn` | | no | `{at, reason}`: the authors took the case back | a reader stops showing it, and a copy deletes its files |
 
 ## Event
 
@@ -47,7 +46,7 @@ Only what is needed to verify and cite a geolocation or identify a case or sourc
 | `title` | | yes | 1 to 255 characters | |
 | `location` | | yes | the concluded place | |
 | | `lat`, `lng` | yes | WGS84, decimal degrees | |
-| | `confidence` | no | `certain`, `probable`, `possible`, `refuted` | absent: not assessed. `refuted`: the authors ruled this place out, for example in a correction. Readers do not show it as a valid place |
+| | `confidence` | no | `certain`, `probable`, `possible`, `refuted` | absent: not assessed. `refuted`: the authors ruled this statement out, for example in a correction |
 | | `radius_m` | no | metres | smallest circle around the point that contains the place |
 | | `footprint` | no | GeoJSON Polygon or MultiPolygon, in `[lng, lat]` | outline of a place that a circle describes poorly. It contains the point. When both `radius_m` and `footprint` are given, a reader that draws one shape draws the footprint |
 | `time[]` | | no | one or more dated statements | absent: the date is unknown |
@@ -59,8 +58,7 @@ Only what is needed to verify and cite a geolocation or identify a case or sourc
 | | `id` | yes, per entry | id of the source | must be in `sources[]` |
 | | `role` | no | `direct`, `indirect` or `context` | `direct`: the source shows the act while it happens. `indirect`: it shows the direct consequences of the act, after the fact. `context`: anything else, such as an image from before or an article without footage. Absent: not assessed. One source can play a different role in another event |
 | `authors[]` | | yes, at least 1 | `{name, url?}` | who answers for the geolocation and gets the credit. `name`: a person, a pseudonym or an organisation |
-| `updated_at` | | yes | RFC 3339 instant | between two copies with the same `id`, the latest wins. On a tie, a tool keeps its own copy. A tool may refuse a copy it does not trust. A tool that writes a newer copy keeps the extension fields it does not read |
-| `withdrawn` | | no | `{at, reason}`: the authors took the event back | a reader stops showing it, and a copy deletes its files. A wrong place is `refuted` instead |
+| `updated_at` | | yes | RFC 3339 instant | when the event was last changed |
 | `proof` | | no | the reasoning that leads to the conclusion | |
 | | `text` | no | Markdown: CommonMark, GFM strikethrough, no HTML | explains the match and the weight of each source |
 | | `media[]` | no | one or more images, same shape as a source's `media` | the annotated matches |
@@ -106,11 +104,12 @@ A reader ignores a field it does not know. A field outside OSA carries the lower
 
 The schemas accept a field whose name matches `^[a-z][a-z0-9_]*:` on the document and on every object inside it, and refuse any other field they do not define.
 
-## Appendix: left out of 0.4
+## Appendix: left out of 0.5
 
 | Left out | Reason |
 |---|---|
-| event status (`detected`, `geolocated`, `closed`), closing reason, version counter | platform workflow. `updated_at` orders two copies |
+| event status (`detected`, `geolocated`, `closed`), closing reason, version counter | platform workflow |
+| withdrawal and deletion tombstones | sync or takedown protocol. OSA exchanges data; a wrong place uses `confidence: "refuted"`, and platforms manage deletions outside the format |
 | geolocation requests and their answers | platform workflow |
 | author roles (`owner`, `geolocator`), platform account | platform permissions. `url` identifies the author |
 | reliability of a publisher (Admiralty A to E), credibility of content (1 to 6) | judgments on a shared object, so without an author |
@@ -121,7 +120,7 @@ The schemas accept a field whose name matches `^[a-z][a-z0-9_]*:` on the documen
 | sensitive categories beyond `graphic` (minors, identifiable victims) | what to hide is each tool's publication policy |
 | `updated_at` of a source | a source's facts complete each other and do not conflict: the receiver fills the fields it lacks and keeps its own on a conflict |
 
-## Appendix: deferred after 0.4
+## Appendix: deferred after 0.5
 
 | Deferred | When to add it |
 |---|---|

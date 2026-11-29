@@ -42,8 +42,6 @@ flowchart LR
   id, *role*`"]:::required
   time["`**time[]**
   value, *role, source, confidence*`"]:::optional
-  withdrawn["`**withdrawn**
-  at, reason`"]:::optional
   proof["`**proof**
   *text, media[]*`"]:::optional
   point["`**points[]**
@@ -61,13 +59,11 @@ flowchart LR
   document -->|sources| source
   case_obj --> case_events
   case_obj --> case_sources
-  case_obj --> withdrawn
   case_events -.->|by id| event
   case_sources -.->|by id| source
   event --> location
   event --> cited
   event --> time
-  event --> withdrawn
   event --> proof
   proof --> point
   cited -.->|by id| source
@@ -95,10 +91,10 @@ The schemas accept a prefixed field on every object, including reference entries
 
 ## Versioning
 
-OSA follows semantic versioning, and the version is part of every schema URL: `https://open-geolocation.org/osa/schemas/0.4.0/document.schema.json`. A document states its version in `$schema`.
+OSA follows semantic versioning, and the version is part of every schema URL: `https://open-geolocation.org/osa/schemas/0.5.0/document.schema.json`. A document states its version in `$schema`.
 
 - While the major version is 0, a minor release can break compatibility.
-- A patch release fixes descriptions, examples or tooling and changes no rule. The 0.4 document schema accepts the `$schema` URL of any 0.4 patch release.
+- A patch release fixes descriptions, examples or tooling and changes no rule. The 0.5 document schema accepts the `$schema` URL of any 0.5 patch release.
 - An extension field needs no new OSA version.
 
 The `open-geolocation.org` domain does not serve the schemas yet. Validators resolve them from this repository by their `$id`.
@@ -156,14 +152,14 @@ import addFormats from "ajv-formats";
 const ajv = new Ajv2020();
 addFormats(ajv);
 for (const schema of schemas) ajv.addSchema(schema);
-const validate = ajv.getSchema("https://open-geolocation.org/osa/schemas/0.4.0/document.schema.json");
+const validate = ajv.getSchema("https://open-geolocation.org/osa/schemas/0.5.0/document.schema.json");
 ```
 
 A schema validator also enforces the `observed`, `camera`, and links-or-media rules. The non-empty document, cross-reference, uniqueness, and date-grammar checks (`osa_empty_document`, `osa_unknown_event`, `osa_unknown_source`, `osa_duplicate_case`, `osa_duplicate_source`, `osa_duplicate_event`, and `osa_time_value`) need `osa.validate` or code of your own.
 
 ## Examples
 
-[`examples/`](examples) holds documents that pass validation: the canonical geolocation example, an event with three sources, a document with only the required fields, a document with extension fields, a withdrawn event, a standalone source exchanged without a parent ([`standalone-source.osa.json`](examples/standalone-source.osa.json)), investigation cases with per-link extensions and a shared event ([`case.osa.json`](examples/case.osa.json)), a work-in-progress case with no events and a collected source ([`case-in-progress.osa.json`](examples/case-in-progress.osa.json)), and [`all-fields.osa.json`](examples/all-fields.osa.json), which gives every field of the format a value at least once. [`tests/conformance/`](tests/conformance) holds documents that each break exactly one rule, and the filename names that rule. A validator in another language runs them to check that it refuses the same documents. When you add a rule, add a conformance document that breaks it.
+[`examples/`](examples) holds documents that pass validation: the canonical geolocation example, an event with three sources, a document with only the required fields, a document with extension fields, a standalone source exchanged without a parent ([`standalone-source.osa.json`](examples/standalone-source.osa.json)), investigation cases with per-link extensions and a shared event ([`case.osa.json`](examples/case.osa.json)), a work-in-progress case with no events and a collected source ([`case-in-progress.osa.json`](examples/case-in-progress.osa.json)), and [`all-fields.osa.json`](examples/all-fields.osa.json), which gives every field of the format a value at least once. [`tests/conformance/`](tests/conformance) holds documents that each break exactly one rule, and the filename names that rule. A validator in another language runs them to check that it refuses the same documents. When you add a rule, add a conformance document that breaks it.
 
 ## Regenerate the bindings
 

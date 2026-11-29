@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://open-geolocation.org/osa/schemas/0.4.0/event.schema.json",
+  "$id": "https://open-geolocation.org/osa/schemas/0.5.0/event.schema.json",
   "title": "Event",
   "description": "A signed conclusion: where and when something happened, with what confidence, on which sources, and who states it.",
   "type": "object",
@@ -55,11 +55,7 @@
     },
     "updated_at": {
       "$ref": "common.schema.json#/$defs/instant",
-      "description": "When the authors last changed the event. Between two copies with the same id, the latest wins. On a tie, a tool keeps its own copy. A tool may refuse a copy it does not trust. A tool that writes a newer copy keeps the extension fields it does not read."
-    },
-    "withdrawn": {
-      "$ref": "common.schema.json#/$defs/withdrawn",
-      "description": "The authors took the event back. A reader stops showing it, and a copy deletes its files. A wrong place is refuted instead."
+      "description": "When the authors last changed the event."
     },
     "proof": {
       "$ref": "#/$defs/proof",
