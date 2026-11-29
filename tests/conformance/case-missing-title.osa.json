@@ -1,5 +1,5 @@
 {
-  "$schema": "https://open-geolocation.org/osa/schemas/0.3.0/document.schema.json",
+  "$schema": "https://open-geolocation.org/osa/schemas/0.4.0/document.schema.json",
   "producer": {
     "tool": "example",
     "version": "1.4.0"

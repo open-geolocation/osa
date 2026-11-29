@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.4.0 (2026-11-29)
+
+### Added
+
+- Validator rule `osa_empty_document` in `osa.validate` and `osa.iter_errors`, rejecting documents that have no cases, no events, and no sources.
+- Standalone source example (`examples/standalone-source.osa.json`) exchanging a source without a parent case or event.
+- Conformance document `empty-document.osa.json` for `osa_empty_document`.
+
+### Changed
+
+- Allowed OSA documents to exchange cases, events, or sources with or without parents. `events[]` and `sources[]` may be empty as long as at least one of `cases`, `events`, or `sources` is non-empty.
+- Bumped schema URLs, Python distribution (`open-geolocation-osa`), and TypeScript package (`@open-geolocation/osa`) to `0.4.0`. The document schema accepts any `0.4.<patch>` `$schema` URL.
+- Updated examples, conformance documents, documentation, and generated Python and TypeScript bindings for `0.4.0`.
+
+### Removed
+
+- Removed the `if`/`then` conditional in `schemas/document.schema.json` that required non-empty `events[]` and `sources[]` when `cases` was absent.
+- Removed the `osa_uncited_source` validator rule and its conformance documents (`source-not-cited`, `case-uncited-source`) so standalone and unreferenced sources are valid in `document.sources[]`.
+
 ## 0.3.0 (2026-11-28)
 
 ### Added

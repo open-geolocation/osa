@@ -1,5 +1,5 @@
 {
-  "$schema": "https://open-geolocation.org/osa/schemas/0.3.0/document.schema.json",
+  "$schema": "https://open-geolocation.org/osa/schemas/0.4.0/document.schema.json",
   "producer": {
     "tool": "azimut",
     "version": "2.1.0"
@@ -7,7 +7,7 @@
   "created_at": "2026-11-08T12:00:00Z",
   "license": "CC-BY-4.0",
   "extensions": [
-    "https://example.org/osa/extensions/azimut/0.3.0/schema.json"
+    "https://example.org/osa/extensions/azimut/0.4.0/schema.json"
   ],
   "cases": [
     {

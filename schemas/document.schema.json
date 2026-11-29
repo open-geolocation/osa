@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://open-geolocation.org/osa/schemas/0.3.0/document.schema.json",
+  "$id": "https://open-geolocation.org/osa/schemas/0.4.0/document.schema.json",
   "title": "Document",
-  "description": "An OSA document: events and sources, optionally grouped into cases.",
+  "description": "An OSA document: cases, events, and sources. At least one of cases, events, or sources must be non-empty, checked by the validator.",
   "type": "object",
   "additionalProperties": false,
   "patternProperties": {
@@ -19,7 +19,7 @@
     "$schema": {
       "description": "The URL of the versioned document schema. It carries the version.",
       "type": "string",
-      "pattern": "^https://open-geolocation\\.org/osa/schemas/0\\.3\\.[0-9]+/document\\.schema\\.json$"
+      "pattern": "^https://open-geolocation\\.org/osa/schemas/0\\.4\\.[0-9]+/document\\.schema\\.json$"
     },
     "producer": {
       "$ref": "#/$defs/producer",
@@ -43,7 +43,7 @@
       }
     },
     "cases": {
-      "description": "Investigation cases that group events and collected sources in the document, by id. Absent for standalone geolocations.",
+      "description": "Investigation cases that group events and collected sources in the document, by id. Absent when the document exchanges only standalone events or sources.",
       "type": "array",
       "minItems": 1,
       "items": {
@@ -51,34 +51,17 @@
       }
     },
     "events": {
-      "description": "The events of the document, once each. At least one when cases is absent; may be empty when cases is present.",
+      "description": "The events of the document, once each. May be empty when the document holds cases or standalone sources. At least one of cases, events, or sources must be non-empty, checked by the validator.",
       "type": "array",
       "items": {
         "$ref": "event.schema.json"
       }
     },
     "sources": {
-      "description": "The sources of the document, once each. At least one when cases is absent; may be empty when cases is present. Every source is cited by an event or listed in a case.",
+      "description": "The sources of the document, once each. May be empty when the document holds cases. A source can be cited by an event, listed in a case, or exchanged standalone without a parent.",
       "type": "array",
       "items": {
         "$ref": "source.schema.json"
-      }
-    }
-  },
-  "if": {
-    "not": {
-      "required": [
-        "cases"
-      ]
-    }
-  },
-  "then": {
-    "properties": {
-      "events": {
-        "minItems": 1
-      },
-      "sources": {
-        "minItems": 1
       }
     }
   },
