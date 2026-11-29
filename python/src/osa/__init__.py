@@ -20,7 +20,7 @@ from osa._checks import is_time_value
 
 __all__ = ["PACKAGE_DOCUMENT", "SCHEMA_ROOT", "ValidationError", "is_time_value", "iter_errors", "read_package", "validate"]
 
-SCHEMA_ROOT = "https://open-geolocation.org/osa/schemas/0.3.0/"
+SCHEMA_ROOT = "https://open-geolocation.org/osa/schemas/0.4.0/"
 _DOCUMENT = SCHEMA_ROOT + "document.schema.json"
 PACKAGE_DOCUMENT = "document.osa.json"
 

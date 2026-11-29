@@ -1,21 +1,21 @@
-# The OSA 0.3 format
+# The OSA 0.4 format
 
-This page defines every field of an OSA 0.3 document. The schemas in [`schemas/`](../schemas) carry the same definitions, and [`examples/proposal.osa.json`](../examples/proposal.osa.json) is the canonical standalone example: a strike on a depot, geolocated from a Telegram video. [`examples/case.osa.json`](../examples/case.osa.json) shows investigation cases that reference events and collected sources by id.
+This page defines every field of an OSA 0.4 document. The schemas in [`schemas/`](../schemas) carry the same definitions, and [`examples/proposal.osa.json`](../examples/proposal.osa.json) is the canonical geolocation example: a strike on a depot, geolocated from a Telegram video. [`examples/case.osa.json`](../examples/case.osa.json) shows investigation cases that reference events and collected sources by id, and [`examples/standalone-source.osa.json`](../examples/standalone-source.osa.json) shows a standalone source exchanged without a parent case or event.
 
-Only what is needed to verify and cite a geolocation or identify a case is required, and a reader works without any optional field. An optional field without a value is left out. A field set to `null` is invalid.
+Only what is needed to verify and cite a geolocation or identify a case or source is required, and a reader works without any optional field. An optional field without a value is left out. A field set to `null` is invalid.
 
 ## The document
 
 | Field | Required | Content | Notes |
 |---|---|---|---|
-| `$schema` | yes | URL of the versioned schema, such as `https://open-geolocation.org/osa/schemas/0.3.0/document.schema.json` | carries the version |
+| `$schema` | yes | URL of the versioned schema, such as `https://open-geolocation.org/osa/schemas/0.4.0/document.schema.json` | carries the version |
 | `producer` | yes | `{tool, version}`: lowercase tool name and its version | |
 | `created_at` | yes | RFC 3339 instant | |
 | `license` | no | SPDX identifier or URL | default licence of the cases', events' and sources' data, never of the files. Absent: no licence is granted. A file's licence is its `media.license` |
-| `extensions[]` | no | URLs of the schemas of the extensions the document uses, such as `https://example.org/osa/extensions/azimut/0.3.0/schema.json` | a reader that knows none of them still reads the document |
-| `cases[]` | no | see [Case](#case) | at least 1 if present. Investigation dossiers that group events and collected sources by id. Absent for standalone geolocations |
-| `events[]` | yes; at least 1 when `cases` is absent | see [Event](#event) | every event appears here once. May be empty when `cases` is present |
-| `sources[]` | yes; at least 1 when `cases` is absent | see [Source](#source) | every source appears here once. May be empty when `cases` is present. Every source is cited by an event or listed in a case |
+| `extensions[]` | no | URLs of the schemas of the extensions the document uses, such as `https://example.org/osa/extensions/azimut/0.4.0/schema.json` | a reader that knows none of them still reads the document |
+| `cases[]` | no | see [Case](#case) | at least 1 if present. Investigation dossiers that group events and collected sources by id. Absent when the document exchanges only standalone events or sources |
+| `events[]` | yes | see [Event](#event) | every event appears here once. May be empty. At least one of `cases`, `events`, or `sources` must be non-empty |
+| `sources[]` | yes | see [Source](#source) | every source appears here once. May be empty. A source can be cited by an event, listed in a case, or exchanged standalone without a parent |
 
 ## Case
 
@@ -106,7 +106,7 @@ A reader ignores a field it does not know. A field outside OSA carries the lower
 
 The schemas accept a field whose name matches `^[a-z][a-z0-9_]*:` on the document and on every object inside it, and refuse any other field they do not define.
 
-## Appendix: left out of 0.3
+## Appendix: left out of 0.4
 
 | Left out | Reason |
 |---|---|
@@ -121,7 +121,7 @@ The schemas accept a field whose name matches `^[a-z][a-z0-9_]*:` on the documen
 | sensitive categories beyond `graphic` (minors, identifiable victims) | what to hide is each tool's publication policy |
 | `updated_at` of a source | a source's facts complete each other and do not conflict: the receiver fills the fields it lacks and keeps its own on a conflict |
 
-## Appendix: deferred after 0.3
+## Appendix: deferred after 0.4
 
 | Deferred | When to add it |
 |---|---|

@@ -703,7 +703,7 @@ class Source(BaseModel):
 
 class Document(BaseModel):
     """
-    An OSA document: events and sources, optionally grouped into cases.
+    An OSA document: cases, events, and sources. At least one of cases, events, or sources must be non-empty, checked by the validator.
     """
 
     model_config = ConfigDict(
@@ -713,7 +713,7 @@ class Document(BaseModel):
         str,
         Field(
             alias="$schema",
-            pattern="^https://open-geolocation\\.org/osa/schemas/0\\.3\\.[0-9]+/document\\.schema\\.json$",
+            pattern="^https://open-geolocation\\.org/osa/schemas/0\\.4\\.[0-9]+/document\\.schema\\.json$",
         ),
     ]
     """
@@ -737,13 +737,13 @@ class Document(BaseModel):
     """
     cases: Annotated[list[Case] | None, Field(min_length=1)] = None
     """
-    Investigation cases that group events and collected sources in the document, by id. Absent for standalone geolocations.
+    Investigation cases that group events and collected sources in the document, by id. Absent when the document exchanges only standalone events or sources.
     """
     events: list[Event]
     """
-    The events of the document, once each. At least one when cases is absent; may be empty when cases is present.
+    The events of the document, once each. May be empty when the document holds cases or standalone sources. At least one of cases, events, or sources must be non-empty, checked by the validator.
     """
     sources: list[Source]
     """
-    The sources of the document, once each. At least one when cases is absent; may be empty when cases is present. Every source is cited by an event or listed in a case.
+    The sources of the document, once each. May be empty when the document holds cases. A source can be cited by an event, listed in a case, or exchanged standalone without a parent.
     """

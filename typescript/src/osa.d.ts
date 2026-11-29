@@ -67,7 +67,7 @@ export type Sha256 = string;
 export type Day = string;
 
 /**
- * An OSA document: events and sources, optionally grouped into cases.
+ * An OSA document: cases, events, and sources. At least one of cases, events, or sources must be non-empty, checked by the validator.
  */
 export interface Document {
   /**
@@ -84,17 +84,17 @@ export interface Document {
    */
   extensions?: [Url, ...Url[]];
   /**
-   * Investigation cases that group events and collected sources in the document, by id. Absent for standalone geolocations.
+   * Investigation cases that group events and collected sources in the document, by id. Absent when the document exchanges only standalone events or sources.
    *
    * @minItems 1
    */
   cases?: [Case, ...Case[]];
   /**
-   * The events of the document, once each. At least one when cases is absent; may be empty when cases is present.
+   * The events of the document, once each. May be empty when the document holds cases or standalone sources. At least one of cases, events, or sources must be non-empty, checked by the validator.
    */
   events: Event[];
   /**
-   * The sources of the document, once each. At least one when cases is absent; may be empty when cases is present. Every source is cited by an event or listed in a case.
+   * The sources of the document, once each. May be empty when the document holds cases. A source can be cited by an event, listed in a case, or exchanged standalone without a parent.
    */
   sources: Source[];
   /**

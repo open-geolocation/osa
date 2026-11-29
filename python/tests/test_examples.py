@@ -19,18 +19,16 @@ EXPECTED = {
     "case-id-twice": "osa_duplicate_case",
     "case-invalid-id": "pattern",
     "case-missing-title": "required",
-    "case-uncited-source": "osa_uncited_source",
     "case-unknown-key-without-prefix": "additionalProperties",
     "cases-empty": "minItems",
+    "empty-document": "osa_empty_document",
     "event-cites-unknown-source": "osa_unknown_source",
     "event-id-twice": "osa_duplicate_event",
     "observed-time-without-source": "osa_observed_without_source",
     "optional-field-set-to-null": "type",
     "point-names-unknown-source": "osa_unknown_source",
     "source-listed-twice": "osa_duplicate_source",
-    "source-not-cited": "osa_uncited_source",
     "source-without-links-or-media": "osa_source_without_content",
-    "standalone-empty-events-and-sources": "minItems",
     "time-instant-with-suffix": "osa_time_value",
     "time-instant-without-offset": "osa_time_value",
     "time-interval-mixed": "osa_time_value",
@@ -56,7 +54,7 @@ def test_valid_example_validates(path: Path):
 @pytest.mark.parametrize("path", VALID, ids=name)
 def test_valid_example_loads_into_models(path: Path):
     document = Document.model_validate(load(path))
-    assert document.events or document.cases
+    assert document.cases or document.events or document.sources
 
 
 @pytest.mark.parametrize("path", INVALID, ids=name)
