@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://open-geolocation.org/osa/schemas/0.4.0/common.schema.json",
+  "$id": "https://open-geolocation.org/osa/schemas/0.5.0/common.schema.json",
   "title": "Common definitions",
   "description": "Values that the document, cases, events and sources share.",
   "$defs": {
@@ -107,30 +107,6 @@
         "url": {
           "$ref": "#/$defs/url",
           "description": "An address that identifies the author."
-        }
-      }
-    },
-    "withdrawn": {
-      "title": "Withdrawal",
-      "description": "When and why the authors took the record back.",
-      "type": "object",
-      "additionalProperties": false,
-      "patternProperties": {
-        "^[a-z][a-z0-9_]*:": {}
-      },
-      "required": [
-        "at",
-        "reason"
-      ],
-      "properties": {
-        "at": {
-          "$ref": "#/$defs/instant",
-          "description": "When the authors withdrew the record."
-        },
-        "reason": {
-          "description": "Why the authors withdrew the record.",
-          "type": "string",
-          "minLength": 1
         }
       }
     },

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.5.0 (2026-11-29)
+
+### Changed
+
+- Bumped schema URLs, Python distribution (`open-geolocation-osa`), and TypeScript package (`@open-geolocation/osa`) to `0.5.0`. The document schema accepts any `0.5.<patch>` `$schema` URL.
+- Simplified `updated_at` and `confidence: "refuted"` descriptions to describe data semantics rather than sync conflict resolution or reader display behavior.
+- Updated examples, conformance documents, documentation, and generated Python and TypeScript bindings for `0.5.0`.
+
+### Removed
+
+- Removed `$defs/withdrawn` from `schemas/common.schema.json` and the `withdrawn` property from `schemas/event.schema.json` and `schemas/case.schema.json` so OSA stays a pure data exchange format rather than a sync or deletion protocol.
+- Removed `examples/withdrawn-event.osa.json` and the `withdrawn` fields from `examples/all-fields.osa.json`.
+
 ## 0.4.0 (2026-11-29)
 
 ### Added

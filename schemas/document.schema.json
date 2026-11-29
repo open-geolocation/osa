@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://open-geolocation.org/osa/schemas/0.4.0/document.schema.json",
+  "$id": "https://open-geolocation.org/osa/schemas/0.5.0/document.schema.json",
   "title": "Document",
   "description": "An OSA document: cases, events, and sources. At least one of cases, events, or sources must be non-empty, checked by the validator.",
   "type": "object",
@@ -19,7 +19,7 @@
     "$schema": {
       "description": "The URL of the versioned document schema. It carries the version.",
       "type": "string",
-      "pattern": "^https://open-geolocation\\.org/osa/schemas/0\\.4\\.[0-9]+/document\\.schema\\.json$"
+      "pattern": "^https://open-geolocation\\.org/osa/schemas/0\\.5\\.[0-9]+/document\\.schema\\.json$"
     },
     "producer": {
       "$ref": "#/$defs/producer",

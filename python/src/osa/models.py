@@ -133,24 +133,6 @@ class Author(BaseModel):
     """
 
 
-class Withdrawal(BaseModel):
-    """
-    When and why the authors took the record back.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    at: Instant
-    """
-    When the authors withdrew the record.
-    """
-    reason: Annotated[str, Field(min_length=1)]
-    """
-    Why the authors withdrew the record.
-    """
-
-
 class Origin(BaseModel):
     """
     Where a record was created. It never changes, even after several exchanges between tools.
@@ -223,7 +205,7 @@ class Case(BaseModel):
     """
     updated_at: Instant
     """
-    When the authors last changed the case. Between two copies with the same id, the latest wins. On a tie, a tool keeps its own copy. A tool may refuse a copy it does not trust. A tool that writes a newer copy keeps the extension fields it does not read.
+    When the authors last changed the case.
     """
     topics: Topics | None = None
     """
@@ -240,10 +222,6 @@ class Case(BaseModel):
     origin: Origin | None = None
     """
     Where the case was created. It never changes, even after several exchanges between tools.
-    """
-    withdrawn: Withdrawal | None = None
-    """
-    The authors took the case back. A reader stops showing it, and a copy deletes its files.
     """
 
 
@@ -611,11 +589,7 @@ class Event(BaseModel):
     """
     updated_at: Instant
     """
-    When the authors last changed the event. Between two copies with the same id, the latest wins. On a tie, a tool keeps its own copy. A tool may refuse a copy it does not trust. A tool that writes a newer copy keeps the extension fields it does not read.
-    """
-    withdrawn: Withdrawal | None = None
-    """
-    The authors took the event back. A reader stops showing it, and a copy deletes its files. A wrong place is refuted instead.
+    When the authors last changed the event.
     """
     proof: Proof | None = None
     """
@@ -713,7 +687,7 @@ class Document(BaseModel):
         str,
         Field(
             alias="$schema",
-            pattern="^https://open-geolocation\\.org/osa/schemas/0\\.4\\.[0-9]+/document\\.schema\\.json$",
+            pattern="^https://open-geolocation\\.org/osa/schemas/0\\.5\\.[0-9]+/document\\.schema\\.json$",
         ),
     ]
     """

@@ -116,16 +116,17 @@ def test_no_property_accepts_null(path):
 @pytest.mark.parametrize(
     ("schema_url", "valid"),
     [
-        ("https://open-geolocation.org/osa/schemas/0.4.0/document.schema.json", True),
-        ("https://open-geolocation.org/osa/schemas/0.4.7/document.schema.json", True),
+        ("https://open-geolocation.org/osa/schemas/0.5.0/document.schema.json", True),
+        ("https://open-geolocation.org/osa/schemas/0.5.7/document.schema.json", True),
         ("https://open-geolocation.org/osa/schemas/0.1.0/document.schema.json", False),
         ("https://open-geolocation.org/osa/schemas/0.2.0/document.schema.json", False),
         ("https://open-geolocation.org/osa/schemas/0.3.0/document.schema.json", False),
-        ("https://open-geolocation.org/osa/schemas/0.5.0/document.schema.json", False),
+        ("https://open-geolocation.org/osa/schemas/0.4.0/document.schema.json", False),
+        ("https://open-geolocation.org/osa/schemas/0.6.0/document.schema.json", False),
         ("https://open-geolocation.org/osa/schemas/1.0.0/document.schema.json", False),
     ],
 )
-def test_schema_url_accepts_0_4_patch_releases(schema_url, valid):
+def test_schema_url_accepts_0_5_patch_releases(schema_url, valid):
     document = _document()
     document["$schema"] = schema_url
     if valid:
@@ -133,3 +134,19 @@ def test_schema_url_accepts_0_4_patch_releases(schema_url, valid):
     else:
         with pytest.raises(osa.ValidationError):
             osa.validate(document)
+
+
+def test_withdrawn_without_prefix_is_rejected():
+    payload = {"at": "2026-11-06T12:00:00Z", "reason": "Duplicate record."}
+
+    event_doc = _document()
+    event_doc["events"][0]["withdrawn"] = payload
+    assert {error.validator for error in osa.iter_errors(event_doc)} == {"additionalProperties"}
+
+    case_doc = load(REPO / "examples" / "case.osa.json")
+    case_doc["cases"][0]["withdrawn"] = payload
+    assert {error.validator for error in osa.iter_errors(case_doc)} == {"additionalProperties"}
+
+    prefixed = _document()
+    prefixed["events"][0]["example:withdrawn"] = payload
+    osa.validate(prefixed)

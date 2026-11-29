@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://open-geolocation.org/osa/schemas/0.4.0/case.schema.json",
+  "$id": "https://open-geolocation.org/osa/schemas/0.5.0/case.schema.json",
   "title": "Case",
   "description": "An investigation dossier that groups events and collected sources.",
   "type": "object",
@@ -57,7 +57,7 @@
     },
     "updated_at": {
       "$ref": "common.schema.json#/$defs/instant",
-      "description": "When the authors last changed the case. Between two copies with the same id, the latest wins. On a tie, a tool keeps its own copy. A tool may refuse a copy it does not trust. A tool that writes a newer copy keeps the extension fields it does not read."
+      "description": "When the authors last changed the case."
     },
     "topics": {
       "$ref": "common.schema.json#/$defs/topics",
@@ -74,10 +74,6 @@
     "origin": {
       "$ref": "common.schema.json#/$defs/origin",
       "description": "Where the case was created. It never changes, even after several exchanges between tools."
-    },
-    "withdrawn": {
-      "$ref": "common.schema.json#/$defs/withdrawn",
-      "description": "The authors took the case back. A reader stops showing it, and a copy deletes its files."
     }
   }
 }
