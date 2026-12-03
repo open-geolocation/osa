@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://open-geolocation.org/osa/schemas/0.5.0/source.schema.json",
+  "$id": "https://open-geolocation.org/osa/schemas/0.6.0/source.schema.json",
   "title": "Source",
   "description": "Published content, described only by facts that can be checked without redoing the analysis. A source has links, media, or both.",
   "type": "object",
@@ -15,6 +15,10 @@
     "id": {
       "$ref": "common.schema.json#/$defs/id",
       "description": "The source's identity, kept by every tool as for the event. Matching digests only mean the same file."
+    },
+    "version": {
+      "$ref": "common.schema.json#/$defs/version",
+      "description": "The number of this state of the source. It increases when the content of the source changes, and the id stays the same. Absent: the source has no version number."
     },
     "links": {
       "description": "Addresses where the content was published.",

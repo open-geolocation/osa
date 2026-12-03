@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://open-geolocation.org/osa/schemas/0.5.0/media.schema.json",
+  "$id": "https://open-geolocation.org/osa/schemas/0.6.0/media.schema.json",
   "title": "Media",
   "description": "A file, by reference. A source's media and a proof image share this shape.",
   "type": "object",

@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.6.0 (Unreleased)
+
+### Added
+
+- Optional `version` on a source (`schemas/source.schema.json`): an integer of 1 or more, the number of this state of the source. The `id` stays the same across versions.
+- Optional `version` on an event's source citation (`$defs/cited_source` in `schemas/event.schema.json`): the version of the source that the event cites. Without it, the citation names the entry that has no `version`, or the only entry with this `id`.
+- Shared `version` definition (`schemas/common.schema.json#/$defs/version`).
+- Validator rule `osa_unknown_source_version` in `osa.validate` and `osa.iter_errors`, for a citation that names no entry of the document's `sources[]`, or that names no version when every entry of its source has one.
+- Validator rule `osa_source_without_version`, for an entry without a `version` when its `id` appears with several versions.
+- Example `examples/source-versions.osa.json`, one source in two versions cited by two events, and conformance documents `event-cites-unknown-source-version`, `event-cites-versioned-source-without-version`, `source-version-listed-twice`, `source-version-zero` and `source-versions-one-without-version`.
+
+### Changed
+
+- `document.sources[]` holds one entry per source `id` and `version`, in place of one entry per `id`. `osa_duplicate_source` now reports two entries with the same `id` and the same `version`, and a source without a `version` keeps its single entry.
+- A case lists a source by `id` without a version, and refers to the entry of this `id` that has the highest `version`.
+- Bumped schema URLs, Python distribution (`open-geolocation-osa`), and TypeScript package (`@open-geolocation/osa`) to `0.6.0`. The document schema accepts any `0.6.<patch>` `$schema` URL.
+- Updated examples, conformance documents, documentation, and generated Python and TypeScript bindings for `0.6.0`.
+
 ## 0.5.0 (2026-11-29)
 
 ### Changed

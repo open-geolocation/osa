@@ -1,5 +1,5 @@
 {
-  "$schema": "https://open-geolocation.org/osa/schemas/0.5.0/document.schema.json",
+  "$schema": "https://open-geolocation.org/osa/schemas/0.6.0/document.schema.json",
   "producer": {
     "tool": "example",
     "version": "1.4.0"
@@ -110,6 +110,7 @@
       "sources": [
         {
           "id": "9b2d7e1a-3c4f-4a5b-8c6d-7e8f9a0b1c2d",
+          "version": 1,
           "role": "direct"
         },
         {
@@ -267,6 +268,7 @@
   "sources": [
     {
       "id": "9b2d7e1a-3c4f-4a5b-8c6d-7e8f9a0b1c2d",
+      "version": 1,
       "links": [
         {
           "url": "https://t.me/channel/1234",

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://open-geolocation.org/osa/schemas/0.5.0/common.schema.json",
+  "$id": "https://open-geolocation.org/osa/schemas/0.6.0/common.schema.json",
   "title": "Common definitions",
   "description": "Values that the document, cases, events and sources share.",
   "$defs": {
@@ -9,6 +9,12 @@
       "description": "A lowercase UUID (RFC 9562), of any version. The tool that creates a record creates its id once, and every tool keeps it.",
       "type": "string",
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "version": {
+      "title": "Version",
+      "description": "The number of a state of a record, from 1.",
+      "type": "integer",
+      "minimum": 1
     },
     "instant": {
       "title": "Instant",

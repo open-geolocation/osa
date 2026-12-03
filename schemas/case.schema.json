@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://open-geolocation.org/osa/schemas/0.5.0/case.schema.json",
+  "$id": "https://open-geolocation.org/osa/schemas/0.6.0/case.schema.json",
   "title": "Case",
   "description": "An investigation dossier that groups events and collected sources.",
   "type": "object",
@@ -36,7 +36,7 @@
       }
     },
     "sources": {
-      "description": "Collected sources that belong to the case, by id, including sources not yet cited by an event. Absent when the case holds no collected sources.",
+      "description": "Collected sources that belong to the case, by id, including sources not yet cited by an event. An entry names no version and refers to the entry of the document's sources with this id that has the highest version. Absent when the case holds no collected sources.",
       "type": "array",
       "minItems": 1,
       "items": {

@@ -58,6 +58,10 @@ export type LinearRing = [Position, Position, Position, Position, ...Position[]]
  */
 export type Position = [Longitude, Latitude];
 /**
+ * The number of a state of a record, from 1.
+ */
+export type Version = number;
+/**
  * The lowercase hexadecimal SHA-256 digest of a file.
  */
 export type Sha256 = string;
@@ -94,7 +98,7 @@ export interface Document {
    */
   events: Event[];
   /**
-   * The sources of the document, once each. May be empty when the document holds cases. A source can be cited by an event, listed in a case, or exchanged standalone without a parent.
+   * The sources of the document, once each per id and version. Two entries with the same id have different versions, and every entry of an id that appears more than once has a version. May be empty when the document holds cases. A source can be cited by an event, listed in a case, or exchanged standalone without a parent.
    */
   sources: Source[];
   /**
@@ -135,7 +139,7 @@ export interface Case {
    */
   events?: [Ref, ...Ref[]];
   /**
-   * Collected sources that belong to the case, by id, including sources not yet cited by an event. Absent when the case holds no collected sources.
+   * Collected sources that belong to the case, by id, including sources not yet cited by an event. An entry names no version and refers to the entry of the document's sources with this id that has the highest version. Absent when the case holds no collected sources.
    *
    * @minItems 1
    */
@@ -319,6 +323,7 @@ export interface TimeStatement {
  */
 export interface CitedSource {
   id: Id;
+  version?: Version;
   /**
    * direct: the source shows the act while it happens. indirect: it shows the direct consequences of the act, after the fact. context: anything else, such as an image from before or an article without footage. Absent: not assessed. One source can play a different role in another event.
    */
@@ -408,6 +413,7 @@ export interface ProofPoint {
  */
 export interface Source {
   id: Id;
+  version?: Version;
   /**
    * Addresses where the content was published.
    *

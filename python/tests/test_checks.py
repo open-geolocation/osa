@@ -254,3 +254,55 @@ def test_package_with_cases_and_collected_source_media_reads(tmp_path):
     with pytest.raises(osa.ValidationError) as error:
         osa.read_package(bad_package)
     assert error.value.validator == "osa_package_digest"
+
+
+def test_source_versions_are_cited_by_version():
+    document = load(EXAMPLES / "source-versions.osa.json")
+    osa.validate(document)
+    assert [source["version"] for source in document["sources"]] == [1, 2]
+    assert [event["sources"][0]["version"] for event in document["events"]] == [1, 2]
+
+
+def test_a_citation_without_version_reads_the_only_entry():
+    document = load(EXAMPLES / "source-versions.osa.json")
+    document["sources"].pop()
+    document["events"].pop()
+    del document["events"][0]["sources"][0]["version"]
+    osa.validate(document)
+
+    unversioned = copy.deepcopy(document)
+    del unversioned["sources"][0]["version"]
+    osa.validate(unversioned)
+
+    cites_version = copy.deepcopy(unversioned)
+    cites_version["events"][0]["sources"][0]["version"] = 1
+    codes = {error.validator for error in osa.iter_errors(cites_version)}
+    assert codes == {"osa_unknown_source_version"}
+
+
+def test_a_citation_without_version_reads_the_entry_without_version():
+    document = load(EXAMPLES / "source-versions.osa.json")
+    del document["sources"][0]["version"]
+    del document["events"][0]["sources"][0]["version"]
+    codes = {error.validator for error in osa.iter_errors(document)}
+    assert codes == {"osa_source_without_version"}
+
+    document["sources"][0]["version"] = 1
+    document["events"][0]["sources"][0]["version"] = 1
+    osa.validate(document)
+
+
+def test_a_source_in_two_versions_keeps_the_other_source_rules():
+    document = load(EXAMPLES / "source-versions.osa.json")
+    del document["sources"][1]["media"]
+    codes = {error.validator for error in osa.iter_errors(document)}
+    assert codes == set()
+
+    del document["sources"][1]["links"]
+    codes = {error.validator for error in osa.iter_errors(document)}
+    assert codes == {"osa_source_without_content"}
+
+    unknown = load(EXAMPLES / "source-versions.osa.json")
+    unknown["events"][0]["sources"][0]["id"] = "11111111-1111-4111-8111-111111111111"
+    codes = {error.validator for error in osa.iter_errors(unknown)}
+    assert codes == {"osa_unknown_source"}

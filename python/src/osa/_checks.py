@@ -55,6 +55,64 @@ def _ids(records: list[Any], kind: str, code: str) -> Iterator[ValidationError]:
             yield _error(code, f"The {kind} id {record['id']} appears more than once", [f"{kind}s", index, "id"], record["id"])
 
 
+def _version(record: Any) -> int | None:
+    """Return the version of a source or a citation, or None when it has none or a malformed one."""
+    value = record.get("version") if isinstance(record, dict) else None
+    return value if isinstance(value, int) and not isinstance(value, bool) else None
+
+
+def _source_entries(sources: list[Any]) -> dict[Any, list[int | None]]:
+    """Map each source id to the versions of its entries, in order, None for an entry without one."""
+    entries: dict[Any, list[int | None]] = {}
+    for source in sources:
+        if isinstance(source, dict) and isinstance(source.get("id"), str):
+            entries.setdefault(source["id"], []).append(_version(source))
+    return entries
+
+
+def _source_versions(sources: list[Any]) -> Iterator[ValidationError]:
+    entries = _source_entries(sources)
+    for index, source in enumerate(sources):
+        if not (isinstance(source, dict) and isinstance(source.get("id"), str)):
+            continue
+        versions = entries[source["id"]]
+        if len(set(versions)) > 1 and _version(source) is None:
+            yield _error(
+                "osa_source_without_version",
+                f"The source {source['id']} appears more than once, and this entry has no version",
+                ["sources", index, "id"],
+                source["id"],
+            )
+        if versions.count(_version(source)) > 1:
+            yield _error(
+                "osa_duplicate_source",
+                f"The source {source['id']} appears more than once with the same version",
+                ["sources", index, "id"],
+                source["id"],
+            )
+
+
+def _citation_versions(event: Any, where: list[Any], entries: dict[Any, list[int | None]]) -> Iterator[ValidationError]:
+    for index, cited in enumerate(_list(event, "sources")):
+        if not (isinstance(cited, dict) and cited.get("id") in entries):
+            continue
+        versions, version = entries[cited["id"]], _version(cited)
+        if version is not None and version not in versions:
+            yield _error(
+                "osa_unknown_source_version",
+                f"The document has no version {version} of the source {cited['id']}",
+                [*where, "sources", index, "version"],
+                version,
+            )
+        elif version is None and None not in versions and len(versions) > 1:
+            yield _error(
+                "osa_unknown_source_version",
+                f"The citation of the source {cited['id']} names no version, and every entry of this source has one",
+                [*where, "sources", index],
+                cited["id"],
+            )
+
+
 def _references(event: Any, where: list[Any]) -> Iterator[tuple[list[Any], Any]]:
     for index, cited in enumerate(_list(event, "sources")):
         if isinstance(cited, dict) and "id" in cited:
@@ -100,8 +158,9 @@ def iter_errors(document: Any) -> Iterator[ValidationError]:
         yield _error("osa_empty_document", "A document must hold at least one case, event, or source", [], document)
     yield from _ids(cases, "case", "osa_duplicate_case")
     yield from _ids(events, "event", "osa_duplicate_event")
-    yield from _ids(sources, "source", "osa_duplicate_source")
+    yield from _source_versions(sources)
     known_events = {event["id"] for event in events if isinstance(event, dict) and "id" in event}
+    entries = _source_entries(sources)
     known_sources = {source["id"] for source in sources if isinstance(source, dict) and "id" in source}
     for index, case in enumerate(cases):
         for ref_index, ref in enumerate(_list(case, "events")):
@@ -122,6 +181,7 @@ def iter_errors(document: Any) -> Iterator[ValidationError]:
                 )
     for index, event in enumerate(events):
         yield from _time_values(event, ["events", index])
+        yield from _citation_versions(event, ["events", index], entries)
         for path, source_id in _references(event, ["events", index]):
             if source_id not in known_sources:
                 yield _error(

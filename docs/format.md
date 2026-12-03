@@ -1,6 +1,6 @@
-# The OSA 0.5 format
+# The OSA 0.6 format
 
-This page defines every field of an OSA 0.5 document. The schemas in [`schemas/`](../schemas) carry the same definitions, and [`examples/proposal.osa.json`](../examples/proposal.osa.json) is the canonical geolocation example: a strike on a depot, geolocated from a Telegram video. [`examples/case.osa.json`](../examples/case.osa.json) shows investigation cases that reference events and collected sources by id, and [`examples/standalone-source.osa.json`](../examples/standalone-source.osa.json) shows a standalone source exchanged without a parent case or event.
+This page defines every field of an OSA 0.6 document. The schemas in [`schemas/`](../schemas) carry the same definitions, and [`examples/proposal.osa.json`](../examples/proposal.osa.json) is the canonical geolocation example: a strike on a depot, geolocated from a Telegram video. [`examples/case.osa.json`](../examples/case.osa.json) shows investigation cases that reference events and collected sources by id, [`examples/source-versions.osa.json`](../examples/source-versions.osa.json) shows one source in two versions, each cited by an event, and [`examples/standalone-source.osa.json`](../examples/standalone-source.osa.json) shows a standalone source exchanged without a parent case or event.
 
 Only what is needed to verify and cite a geolocation or identify a case or source is required, and a reader works without any optional field. An optional field without a value is left out. A field set to `null` is invalid.
 
@@ -8,14 +8,14 @@ Only what is needed to verify and cite a geolocation or identify a case or sourc
 
 | Field | Required | Content | Notes |
 |---|---|---|---|
-| `$schema` | yes | URL of the versioned schema, such as `https://open-geolocation.org/osa/schemas/0.5.0/document.schema.json` | carries the version |
+| `$schema` | yes | URL of the versioned schema, such as `https://open-geolocation.org/osa/schemas/0.6.0/document.schema.json` | carries the version |
 | `producer` | yes | `{tool, version}`: lowercase tool name and its version | |
 | `created_at` | yes | RFC 3339 instant | |
 | `license` | no | SPDX identifier or URL | default licence of the cases', events' and sources' data, never of the files. Absent: no licence is granted. A file's licence is its `media.license` |
-| `extensions[]` | no | URLs of the schemas of the extensions the document uses, such as `https://example.org/osa/extensions/azimut/0.5.0/schema.json` | a reader that knows none of them still reads the document |
+| `extensions[]` | no | URLs of the schemas of the extensions the document uses, such as `https://example.org/osa/extensions/azimut/0.6.0/schema.json` | a reader that knows none of them still reads the document |
 | `cases[]` | no | see [Case](#case) | at least 1 if present. Investigation dossiers that group events and collected sources by id. Absent when the document exchanges only standalone events or sources |
 | `events[]` | yes | see [Event](#event) | every event appears here once. May be empty. At least one of `cases`, `events`, or `sources` must be non-empty |
-| `sources[]` | yes | see [Source](#source) | every source appears here once. May be empty. A source can be cited by an event, listed in a case, or exchanged standalone without a parent |
+| `sources[]` | yes | see [Source](#source) | one entry per source id and version. Two entries with the same `id` have different `version` values, and when an `id` appears more than once, every one of its entries has a `version`. May be empty. A source can be cited by an event, listed in a case, or exchanged standalone without a parent |
 
 ## Case
 
@@ -27,7 +27,7 @@ Only what is needed to verify and cite a geolocation or identify a case or sourc
 | `events[]` | | no | one entry per event in the case, at least 1 if present | absent when the case links no events. Accepts tool-prefixed extension fields on each entry |
 | | `id` | yes, per entry | id of the event | must be in `events[]` |
 | `sources[]` | | no | one entry per collected source in the case, at least 1 if present | includes sources not yet cited by an event. Absent when the case holds no collected sources. Accepts tool-prefixed extension fields on each entry |
-| | `id` | yes, per entry | id of the source | must be in `sources[]` |
+| | `id` | yes, per entry | id of the source | must be in `sources[]`. The entry names no version and refers to the entry of `sources[]` with this `id` that has the highest `version` |
 | `authors[]` | | no | `{name, url?}`, at least 1 if present | who answers for the case and gets the credit. `name`: a person, a pseudonym or an organisation. Absent when no author identity is set yet |
 | `created_at` | | no | RFC 3339 instant | when the case was created |
 | `updated_at` | | yes | RFC 3339 instant | when the case was last changed |
@@ -56,6 +56,7 @@ Only what is needed to verify and cite a geolocation or identify a case or sourc
 | | `confidence` | no | `certain`, `probable`, `possible`, `refuted` | |
 | `sources[]` | | yes, at least 1 | one entry per cited source | |
 | | `id` | yes, per entry | id of the source | must be in `sources[]` |
+| | `version` | no | integer, 1 or more | the version of the source that the event cites. It matches the `version` of an entry of `sources[]` with this `id`. Absent: the event cites the entry with this `id` that has no `version`, or the only entry with this `id` |
 | | `role` | no | `direct`, `indirect` or `context` | `direct`: the source shows the act while it happens. `indirect`: it shows the direct consequences of the act, after the fact. `context`: anything else, such as an image from before or an article without footage. Absent: not assessed. One source can play a different role in another event |
 | `authors[]` | | yes, at least 1 | `{name, url?}` | who answers for the geolocation and gets the credit. `name`: a person, a pseudonym or an organisation |
 | `updated_at` | | yes | RFC 3339 instant | when the event was last changed |
@@ -75,6 +76,7 @@ Only what is needed to verify and cite a geolocation or identify a case or sourc
 | Field | Subfield | Required | Content | Notes |
 |---|---|---|---|---|
 | `id` | | yes | a UUID (RFC 9562), lowercase | the source's identity, kept by every tool as for the event. Matching digests only mean the same file |
+| `version` | | no | integer, 1 or more | the number of this state of the source. It increases when the content of the source changes, and the `id` stays the same. Absent: the source has no version number |
 | `links[]` | | `links` or `media`, at least one | addresses where the content was published | |
 | | `url` | yes, per entry | URL of the post or page | |
 | | `posted_at` | no | RFC 3339 instant, or a date `2026-03-14` when only the day is known | when the content was published at this address |
@@ -104,7 +106,7 @@ A reader ignores a field it does not know. A field outside OSA carries the lower
 
 The schemas accept a field whose name matches `^[a-z][a-z0-9_]*:` on the document and on every object inside it, and refuse any other field they do not define.
 
-## Appendix: left out of 0.5
+## Appendix: left out of 0.6
 
 | Left out | Reason |
 |---|---|
@@ -120,7 +122,7 @@ The schemas accept a field whose name matches `^[a-z][a-z0-9_]*:` on the documen
 | sensitive categories beyond `graphic` (minors, identifiable victims) | what to hide is each tool's publication policy |
 | `updated_at` of a source | a source's facts complete each other and do not conflict: the receiver fills the fields it lacks and keeps its own on a conflict |
 
-## Appendix: deferred after 0.5
+## Appendix: deferred after 0.6
 
 | Deferred | When to add it |
 |---|---|

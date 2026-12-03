@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://open-geolocation.org/osa/schemas/0.5.0/event.schema.json",
+  "$id": "https://open-geolocation.org/osa/schemas/0.6.0/event.schema.json",
   "title": "Event",
   "description": "A signed conclusion: where and when something happened, with what confidence, on which sources, and who states it.",
   "type": "object",
@@ -146,6 +146,10 @@
         "id": {
           "$ref": "common.schema.json#/$defs/id",
           "description": "The id of the source, in the document's sources."
+        },
+        "version": {
+          "$ref": "common.schema.json#/$defs/version",
+          "description": "The version of the source that the event cites. It matches the version of an entry of the document's sources with this id. Absent: the event cites the entry of the document's sources with this id that has no version, or the only entry with this id."
         },
         "role": {
           "description": "direct: the source shows the act while it happens. indirect: it shows the direct consequences of the act, after the fact. context: anything else, such as an image from before or an article without footage. Absent: not assessed. One source can play a different role in another event.",

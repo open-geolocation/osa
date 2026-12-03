@@ -29,6 +29,13 @@ class Id(RootModel[str]):
     """
 
 
+class Version(RootModel[int]):
+    root: Annotated[int, Field(ge=1, title="Version")]
+    """
+    The number of a state of a record, from 1.
+    """
+
+
 class Day(RootModel[date]):
     root: Annotated[date, Field(title="Day")]
     """
@@ -193,7 +200,7 @@ class Case(BaseModel):
     """
     sources: Annotated[list[Ref] | None, Field(min_length=1)] = None
     """
-    Collected sources that belong to the case, by id, including sources not yet cited by an event. Absent when the case holds no collected sources.
+    Collected sources that belong to the case, by id, including sources not yet cited by an event. An entry names no version and refers to the entry of the document's sources with this id that has the highest version. Absent when the case holds no collected sources.
     """
     authors: Annotated[list[Author] | None, Field(min_length=1)] = None
     """
@@ -338,6 +345,10 @@ class CitedSource(BaseModel):
     id: Id
     """
     The id of the source, in the document's sources.
+    """
+    version: Version | None = None
+    """
+    The version of the source that the event cites. It matches the version of an entry of the document's sources with this id. Absent: the event cites the entry of the document's sources with this id that has no version, or the only entry with this id.
     """
     role: Literal["direct", "indirect", "context"] | None = None
     """
@@ -625,6 +636,10 @@ class Source(BaseModel):
     """
     The source's identity, kept by every tool as for the event. Matching digests only mean the same file.
     """
+    version: Version | None = None
+    """
+    The number of this state of the source. It increases when the content of the source changes, and the id stays the same. Absent: the source has no version number.
+    """
     links: Annotated[list[Link] | None, Field(min_length=1)] = None
     """
     Addresses where the content was published.
@@ -687,7 +702,7 @@ class Document(BaseModel):
         str,
         Field(
             alias="$schema",
-            pattern="^https://open-geolocation\\.org/osa/schemas/0\\.5\\.[0-9]+/document\\.schema\\.json$",
+            pattern="^https://open-geolocation\\.org/osa/schemas/0\\.6\\.[0-9]+/document\\.schema\\.json$",
         ),
     ]
     """
@@ -719,5 +734,5 @@ class Document(BaseModel):
     """
     sources: list[Source]
     """
-    The sources of the document, once each. May be empty when the document holds cases. A source can be cited by an event, listed in a case, or exchanged standalone without a parent.
+    The sources of the document, once each per id and version. Two entries with the same id have different versions, and every entry of an id that appears more than once has a version. May be empty when the document holds cases. A source can be cited by an event, listed in a case, or exchanged standalone without a parent.
     """
