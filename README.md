@@ -133,7 +133,7 @@ osa.validate(document)
 
 To read a package, call `osa.read_package(path)`. It validates `document.osa.json`, checks that the document names every file under `files/`, that each file matches its digest and that no digest appears twice, and returns the document. Its errors carry the codes `osa_package_document`, `osa_package_unnamed`, `osa_package_digest` and `osa_package_duplicate`.
 
-A record whose producer publishes no UUID, such as a numbered row of an incident database, gets a [computed id](docs/format.md#computed-ids), so that every tool gives it the same id. `osa.derive_id(producer, kind, native_id)` returns it. `producer` is the lowercase name of the tool that publishes the native id, `kind` is `case`, `event` or `source`, and `native_id` is the identifier exactly as the producer publishes it. A native id that is already a UUID comes back in lowercase. A `producer` outside the tool grammar, another `kind` or an empty `native_id` raises `ValueError`. `osa.OSA_IDS` holds the namespace.
+A record whose origin tool publishes no UUID, such as a numbered row of an incident database, gets a [computed id](docs/format.md#computed-ids), so that every tool gives it the same id. `osa.derive_id(origin, kind, native_id)` returns it. `origin` is the record's `origin.tool`, the lowercase name of the tool that publishes the native id, `kind` is `case`, `event` or `source`, and `native_id` is the identifier exactly as that tool publishes it. A native id that already has the form of an OSA `id` comes back in lowercase. An `origin` outside the tool grammar, another `kind` or an empty `native_id` raises `ValueError`. `osa.OSA_IDS` holds the namespace.
 
 ```python
 osa.derive_id("example", "event", "1234")  # "14bb0d97-9cd2-5d38-9cd5-eeeaa59e1d21"
@@ -163,7 +163,7 @@ const validate = ajv.getSchema("https://open-geolocation.org/osa/schemas/0.5.0/d
 
 A schema validator also enforces the `observed`, `camera`, and links-or-media rules. The non-empty document, cross-reference, uniqueness, and date-grammar checks (`osa_empty_document`, `osa_unknown_event`, `osa_unknown_source`, `osa_duplicate_case`, `osa_duplicate_source`, `osa_duplicate_event`, and `osa_time_value`) need `osa.validate` or code of your own.
 
-The package holds no function to compute an id. To give a record whose producer publishes no UUID its id, follow [Computed ids](docs/format.md#computed-ids) and check your code against its vectors.
+The package holds no function to compute an id. To give a record whose origin tool publishes no UUID its id, follow [Computed ids](docs/format.md#computed-ids) and check your code against its vectors.
 
 ## Examples
 

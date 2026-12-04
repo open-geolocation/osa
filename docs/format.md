@@ -21,7 +21,7 @@ Only what is needed to verify and cite a geolocation or identify a case or sourc
 
 | Field | Subfield | Required | Content | Notes |
 |---|---|---|---|---|
-| `id` | | yes | a UUID (RFC 9562), lowercase | the case's identity. Created once by the tool that creates the case, then kept by every tool. A tool with its own ids keeps a mapping. A case whose producer publishes no UUID gets a [computed id](#computed-ids) |
+| `id` | | yes | a UUID (RFC 9562), lowercase | the case's identity. Created once by the tool that creates the case, then kept by every tool. A tool with its own ids keeps a mapping. A case whose origin tool publishes no UUID gets a [computed id](#computed-ids) |
 | `title` | | yes | 1 to 255 characters | |
 | `description` | | no | Markdown: CommonMark, GFM strikethrough, no HTML | describes the scope, hypotheses or notes of the case |
 | `events[]` | | no | one entry per event in the case, at least 1 if present | absent when the case links no events. Accepts tool-prefixed extension fields on each entry |
@@ -42,7 +42,7 @@ Only what is needed to verify and cite a geolocation or identify a case or sourc
 
 | Field | Subfield | Required | Content | Notes |
 |---|---|---|---|---|
-| `id` | | yes | a UUID (RFC 9562), lowercase | the event's identity. Created once by the tool that creates the event, then kept by every tool. A tool with its own ids keeps a mapping. An event whose producer publishes no UUID gets a [computed id](#computed-ids) |
+| `id` | | yes | a UUID (RFC 9562), lowercase | the event's identity. Created once by the tool that creates the event, then kept by every tool. A tool with its own ids keeps a mapping. An event whose origin tool publishes no UUID gets a [computed id](#computed-ids) |
 | `title` | | yes | 1 to 255 characters | |
 | `location` | | yes | the concluded place | |
 | | `lat`, `lng` | yes | WGS84, decimal degrees | |
@@ -74,7 +74,7 @@ Only what is needed to verify and cite a geolocation or identify a case or sourc
 
 | Field | Subfield | Required | Content | Notes |
 |---|---|---|---|---|
-| `id` | | yes | a UUID (RFC 9562), lowercase | the source's identity, kept by every tool as for the event. Matching digests only mean the same file. A source whose producer publishes no UUID gets a [computed id](#computed-ids) |
+| `id` | | yes | a UUID (RFC 9562), lowercase | the source's identity, kept by every tool as for the event. Matching digests only mean the same file. A source whose origin tool publishes no UUID gets a [computed id](#computed-ids) |
 | `links[]` | | `links` or `media`, at least one | addresses where the content was published | |
 | | `url` | yes, per entry | URL of the post or page | |
 | | `posted_at` | no | RFC 3339 instant, or a date `2026-03-14` when only the day is known | when the content was published at this address |
@@ -96,10 +96,10 @@ Only what is needed to verify and cite a geolocation or identify a case or sourc
 
 ## Computed ids
 
-Some producers publish no UUID for a record. ACLED and UCDP number their events, a KML placemark or a CSV row carries its own key, and some GUIDs fail RFC 9562. A tool that creates a random UUID for such a record gives it a new id at each conversion. The same export converted twice, or by two people, then yields duplicates. Every tool computes the same id instead:
+Some tools publish no UUID for a record. ACLED and UCDP number their events, a KML placemark or a CSV row carries its own key, and some GUIDs fail RFC 9562. A tool that creates a random UUID for such a record gives it a new id at each conversion. The same export converted twice, or by two people, then yields duplicates. Every tool computes the same id instead:
 
 ```
-id      = uuid5(OSA_IDS, "<producer>:<kind>:<native id>")
+id      = uuid5(OSA_IDS, "<origin>:<kind>:<native id>")
 OSA_IDS = uuid5(NAMESPACE_URL, "https://open-geolocation.org/osa/ids")
         = 1d13e93c-12c1-5109-b2bf-0123761aa18f
 ```
@@ -108,18 +108,18 @@ OSA_IDS = uuid5(NAMESPACE_URL, "https://open-geolocation.org/osa/ids")
 |---|---|
 | `uuid5` | the name-based UUID of RFC 9562, version 5, computed over the name encoded in UTF-8 |
 | `OSA_IDS` | the namespace `1d13e93c-12c1-5109-b2bf-0123761aa18f`. It does not change between versions of OSA |
-| `<producer>` | the lowercase name of the tool or organisation that publishes the native id, such as `ucdp`. It follows the grammar of `producer.tool`, `origin.tool` and extension prefixes. It names the same tool as the record's `origin.tool`, never the tool that converts the record |
+| `<origin>` | the record's `origin.tool`: the lowercase name of the tool or organisation that publishes the native id, such as `ucdp`, never the tool that converts the record. It follows the grammar of `origin.tool` and extension prefixes |
 | `<kind>` | `case`, `event` or `source`. One number used by two kinds of record gives two ids |
-| `<native id>` | the producer's identifier, exactly as the producer publishes it. It can hold any character, a colon included |
+| `<native id>` | the record's identifier, exactly as its origin tool publishes it. It can hold any character, a colon included |
 
 - The native id keeps its letter case and its spaces. Any change, even a lowercase or a trim, is a choice that two tools can make differently.
-- A record whose native id is already a UUID (RFC 9562) keeps it as its `id`, in lowercase.
+- A native id that already has the form of an OSA `id` is kept as the `id`, in lowercase: 8-4-4-4-12 hexadecimal digits with hyphens, in either letter case, version `1` to `8`, variant `8`, `9`, `a` or `b`. Any other native id is computed, the nil and max UUIDs and a GUID in braces or without hyphens included.
 - A record without a native id has nothing to compute from. Its tool creates a UUID, as for any new record.
 - This rule is a recommendation for records without a UUID. A validator cannot check it, since it does not know the native id.
 
-An implementation checks itself against these vectors. In Python, `osa.derive_id(producer, kind, native_id)` computes them.
+An implementation checks itself against these vectors. In Python, `osa.derive_id(origin, kind, native_id)` computes them.
 
-| `<producer>` | `<kind>` | `<native id>` | `id` | Shows |
+| `<origin>` | `<kind>` | `<native id>` | `id` | Shows |
 |---|---|---|---|---|
 | `example` | `event` | `1234` | `14bb0d97-9cd2-5d38-9cd5-eeeaa59e1d21` | a number |
 | `example` | `source` | `1234` | `1ccc6336-0e76-5700-9cde-ae7ddb661d90` | the kind separates two records |

@@ -4,8 +4,8 @@
 
 ### Added
 
-- Computed ids. A record whose producer publishes no UUID gets `uuid5(OSA_IDS, "<producer>:<kind>:<native id>")`, so the same export converted twice, or by two tools, gives the same ids. `OSA_IDS` is `uuid5(NAMESPACE_URL, "https://open-geolocation.org/osa/ids")`, that is `1d13e93c-12c1-5109-b2bf-0123761aa18f`. `<kind>` is `case`, `event` or `source`, and the native id is used exactly as published. A native id that is already a UUID is kept, in lowercase. The rule is a recommendation: a validator cannot check it. `docs/format.md` gives test vectors.
-- `osa.derive_id(producer, kind, native_id)` and `osa.OSA_IDS` in the Python package.
+- Computed ids. A record whose origin tool publishes no UUID gets `uuid5(OSA_IDS, "<origin>:<kind>:<native id>")`, so the same export converted twice, or by two tools, gives the same ids. `OSA_IDS` is `uuid5(NAMESPACE_URL, "https://open-geolocation.org/osa/ids")`, that is `1d13e93c-12c1-5109-b2bf-0123761aa18f`. `<kind>` is `case`, `event` or `source`, and the native id is used exactly as published. A native id that already has the form of an OSA `id` is kept, in lowercase. The rule is a recommendation: a validator cannot check it. `docs/format.md` gives test vectors.
+- `osa.derive_id(origin, kind, native_id)` and `osa.OSA_IDS` in the Python package.
 
 ## 0.5.0 (2026-11-29)
 

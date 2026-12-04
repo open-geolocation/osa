@@ -60,25 +60,25 @@ def validate(document: Any) -> None:
         raise error
 
 
-def derive_id(producer: str, kind: str, native_id: str) -> str:
-    """Return the id of a record that ``producer`` identifies by ``native_id``.
+def derive_id(origin: str, kind: str, native_id: str) -> str:
+    """Return the id of a record that the tool ``origin`` identifies by ``native_id``.
 
-    A native id that is already a UUID (RFC 9562) is kept, in lowercase. Any
-    other native id gives ``uuid5(OSA_IDS, "<producer>:<kind>:<native_id>")``,
-    so every tool computes the same id for the same record. ``producer`` is the
-    lowercase name of the tool that publishes the native id, ``kind`` is
-    ``case``, ``event`` or ``source``, and ``native_id`` is used exactly as the
-    producer publishes it.
+    A native id that already has the form of an OSA id is kept, in lowercase.
+    Any other native id gives ``uuid5(OSA_IDS, "<origin>:<kind>:<native_id>")``,
+    so every tool computes the same id for the same record. ``origin`` is the
+    record's ``origin.tool``, the lowercase name of the tool that publishes the
+    native id, ``kind`` is ``case``, ``event`` or ``source``, and ``native_id``
+    is used exactly as that tool publishes it.
     """
-    if not isinstance(producer, str) or not _TOOL.fullmatch(producer):
-        raise ValueError(f"{producer!r} is not a lowercase tool name")
+    if not isinstance(origin, str) or not _TOOL.fullmatch(origin):
+        raise ValueError(f"{origin!r} is not a lowercase tool name")
     if kind not in _KINDS:
         raise ValueError(f"{kind!r} is not case, event or source")
     if not isinstance(native_id, str) or not native_id:
         raise ValueError(f"{native_id!r} is not a native id")
     if _UUID.fullmatch(native_id.lower()):
         return native_id.lower()
-    return str(uuid.uuid5(OSA_IDS, f"{producer}:{kind}:{native_id}"))
+    return str(uuid.uuid5(OSA_IDS, f"{origin}:{kind}:{native_id}"))
 
 
 def _package_error(code: str, message: str) -> ValidationError:

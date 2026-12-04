@@ -1,3 +1,4 @@
+import uuid
 import pytest
 
 import osa
@@ -21,22 +22,22 @@ def test_namespace_is_fixed():
     assert str(osa.OSA_IDS) == "1d13e93c-12c1-5109-b2bf-0123761aa18f"
 
 
-@pytest.mark.parametrize(("producer", "kind", "native_id", "expected"), VECTORS)
-def test_derive_id_gives_the_vector(producer, kind, native_id, expected):
-    assert osa.derive_id(producer, kind, native_id) == expected
+@pytest.mark.parametrize(("origin", "kind", "native_id", "expected"), VECTORS)
+def test_derive_id_gives_the_vector(origin, kind, native_id, expected):
+    assert osa.derive_id(origin, kind, native_id) == expected
 
 
-@pytest.mark.parametrize(("producer", "kind", "native_id", "expected"), VECTORS)
-def test_vector_is_in_the_specification(producer, kind, native_id, expected):
+@pytest.mark.parametrize(("origin", "kind", "native_id", "expected"), VECTORS)
+def test_vector_is_in_the_specification(origin, kind, native_id, expected):
     rows = (REPO / "docs" / "format.md").read_text(encoding="utf-8").splitlines()
-    cells = [f"`{producer}`", f"`{kind}`", f"`{native_id}`", f"`{expected}`"]
+    cells = [f"`{origin}`", f"`{kind}`", f"`{native_id}`", f"`{expected}`"]
     assert any(all(cell in row for cell in cells) for row in rows)
 
 
-@pytest.mark.parametrize(("producer", "kind", "native_id", "expected"), VECTORS)
-def test_derived_id_is_a_valid_id(producer, kind, native_id, expected):
+@pytest.mark.parametrize(("origin", "kind", "native_id", "expected"), VECTORS)
+def test_derived_id_is_a_valid_id(origin, kind, native_id, expected):
     document = load(EXAMPLES / "three-sources.osa.json")
-    document["events"][0]["id"] = osa.derive_id(producer, kind, native_id)
+    document["events"][0]["id"] = osa.derive_id(origin, kind, native_id)
     osa.validate(document)
 
 
@@ -45,28 +46,28 @@ def test_native_id_is_used_as_published():
     assert len(ids) == 4
 
 
-def test_producer_and_kind_separate_records():
-    ids = {osa.derive_id(producer, kind, "1234") for producer in ["example", "example_b"] for kind in ["case", "event", "source"]}
+def test_origin_and_kind_separate_records():
+    ids = {osa.derive_id(origin, kind, "1234") for origin in ["example", "example_b"] for kind in ["case", "event", "source"]}
     assert len(ids) == 6
 
 
 @pytest.mark.parametrize(
-    "producer",
+    "origin",
     ["example", "example_2", "a" * 64, "a" * 65, "Example", "2example", "_example", "example-db", "example:", "exa mple", ""],
 )
-def test_producer_follows_the_tool_grammar(producer):
+def test_origin_follows_the_tool_grammar(origin):
     document = load(EXAMPLES / "three-sources.osa.json")
-    document["producer"]["tool"] = producer
+    document["events"][0]["origin"] = {"tool": origin}
     valid = not list(osa.iter_errors(document))
     if valid:
-        osa.derive_id(producer, "event", "1234")
+        osa.derive_id(origin, "event", "1234")
     else:
         with pytest.raises(ValueError):
-            osa.derive_id(producer, "event", "1234")
+            osa.derive_id(origin, "event", "1234")
 
 
 @pytest.mark.parametrize(
-    ("producer", "kind", "native_id"),
+    ("origin", "kind", "native_id"),
     [
         ("example\n", "event", "1234"),
         (None, "event", "1234"),
@@ -78,6 +79,20 @@ def test_producer_follows_the_tool_grammar(producer):
         ("example", "event", None),
     ],
 )
-def test_derive_id_refuses_a_wrong_argument(producer, kind, native_id):
+def test_derive_id_refuses_a_wrong_argument(origin, kind, native_id):
     with pytest.raises(ValueError):
-        osa.derive_id(producer, kind, native_id)
+        osa.derive_id(origin, kind, native_id)
+
+
+@pytest.mark.parametrize(
+    "native_id",
+    [
+        "00000000-0000-0000-0000-000000000000",
+        "ffffffff-ffff-ffff-ffff-ffffffffffff",
+        "{4f1c0c2e-8a7b-4d2e-9c1a-2b3c4d5e6f70}",
+        "4f1c0c2e8a7b4d2e9c1a2b3c4d5e6f70",
+    ],
+)
+def test_a_native_id_without_the_form_of_an_osa_id_is_computed(native_id):
+    expected = str(uuid.uuid5(osa.OSA_IDS, f"example:event:{native_id}"))
+    assert osa.derive_id("example", "event", native_id) == expected
