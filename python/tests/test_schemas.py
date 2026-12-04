@@ -136,6 +136,13 @@ def test_schema_url_accepts_0_5_patch_releases(schema_url, valid):
             osa.validate(document)
 
 
+def test_updated_at_can_be_left_out():
+    document = load(REPO / "examples" / "case.osa.json")
+    for record in document["cases"] + document["events"]:
+        del record["updated_at"]
+    osa.validate(document)
+
+
 def test_withdrawn_without_prefix_is_rejected():
     payload = {"at": "2026-11-06T12:00:00Z", "reason": "Duplicate record."}
 

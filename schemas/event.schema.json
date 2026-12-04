@@ -13,8 +13,7 @@
     "title",
     "location",
     "sources",
-    "authors",
-    "updated_at"
+    "authors"
   ],
   "properties": {
     "id": {
@@ -55,7 +54,7 @@
     },
     "updated_at": {
       "$ref": "common.schema.json#/$defs/instant",
-      "description": "When the authors last changed the event."
+      "description": "When the authors last changed the event. Absent: the producer does not publish it."
     },
     "proof": {
       "$ref": "#/$defs/proof",

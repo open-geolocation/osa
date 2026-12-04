@@ -147,7 +147,7 @@ export interface Case {
    */
   authors?: [Author, ...Author[]];
   created_at?: Instant;
-  updated_at: Instant;
+  updated_at?: Instant;
   topics?: Topics;
   tags?: Tags;
   license?: License;
@@ -221,7 +221,7 @@ export interface Event {
    * @minItems 1
    */
   authors: [Author, ...Author[]];
-  updated_at: Instant;
+  updated_at?: Instant;
   proof?: Proof;
   topics?: Topics;
   tags?: Tags;

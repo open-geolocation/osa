@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- `updated_at` is optional on the event and on the case. Absent: the producer does not publish it. Every 0.5.0 document stays valid.
+- `examples/required-only.osa.json` leaves out `updated_at`, which is no longer required.
+
 ## 0.5.0 (2026-11-29)
 
 ### Changed

@@ -10,8 +10,7 @@
   },
   "required": [
     "id",
-    "title",
-    "updated_at"
+    "title"
   ],
   "properties": {
     "id": {
@@ -57,7 +56,7 @@
     },
     "updated_at": {
       "$ref": "common.schema.json#/$defs/instant",
-      "description": "When the authors last changed the case."
+      "description": "When the authors last changed the case. Absent: the producer does not publish it."
     },
     "topics": {
       "$ref": "common.schema.json#/$defs/topics",

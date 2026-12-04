@@ -203,9 +203,9 @@ class Case(BaseModel):
     """
     When the case was created.
     """
-    updated_at: Instant
+    updated_at: Instant | None = None
     """
-    When the authors last changed the case.
+    When the authors last changed the case. Absent: the producer does not publish it.
     """
     topics: Topics | None = None
     """
@@ -587,9 +587,9 @@ class Event(BaseModel):
     """
     Who answers for the geolocation and gets the credit.
     """
-    updated_at: Instant
+    updated_at: Instant | None = None
     """
-    When the authors last changed the event.
+    When the authors last changed the event. Absent: the producer does not publish it.
     """
     proof: Proof | None = None
     """

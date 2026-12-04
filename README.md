@@ -25,16 +25,16 @@ flowchart LR
   $schema, producer, created_at
   *license, extensions*`"]:::required
   case_obj["`**cases[]**
-  id, title, updated_at
-  *description, authors, created_at*
+  id, title
+  *description, authors, created_at, updated_at*
   *topics, tags, license, origin*`"]:::optional
   case_events["`**events[]** of the case
   id`"]:::optional
   case_sources["`**sources[]** of the case
   id`"]:::optional
   event["`**events[]**
-  id, title, authors, updated_at
-  *topics, tags, license, origin*`"]:::required
+  id, title, authors
+  *updated_at, topics, tags, license, origin*`"]:::required
   location["`**location**
   lat, lng
   *confidence, radius_m, footprint*`"]:::required

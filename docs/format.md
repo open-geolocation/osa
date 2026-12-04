@@ -30,7 +30,7 @@ Only what is needed to verify and cite a geolocation or identify a case or sourc
 | | `id` | yes, per entry | id of the source | must be in `sources[]` |
 | `authors[]` | | no | `{name, url?}`, at least 1 if present | who answers for the case and gets the credit. `name`: a person, a pseudonym or an organisation. Absent when no author identity is set yet |
 | `created_at` | | no | RFC 3339 instant | when the case was created |
-| `updated_at` | | yes | RFC 3339 instant | when the case was last changed |
+| `updated_at` | | no | RFC 3339 instant | when the case was last changed. Absent: the producer does not publish it |
 | `topics[]` | | no | Wikidata Q-ids: conflict, disaster, election | |
 | `tags[]` | | no | free labels | |
 | `license` | | no | SPDX identifier or URL | applies to the case's data, never to files. Absent: the document's |
@@ -58,7 +58,7 @@ Only what is needed to verify and cite a geolocation or identify a case or sourc
 | | `id` | yes, per entry | id of the source | must be in `sources[]` |
 | | `role` | no | `direct`, `indirect` or `context` | `direct`: the source shows the act while it happens. `indirect`: it shows the direct consequences of the act, after the fact. `context`: anything else, such as an image from before or an article without footage. Absent: not assessed. One source can play a different role in another event |
 | `authors[]` | | yes, at least 1 | `{name, url?}` | who answers for the geolocation and gets the credit. `name`: a person, a pseudonym or an organisation |
-| `updated_at` | | yes | RFC 3339 instant | when the event was last changed |
+| `updated_at` | | no | RFC 3339 instant | when the event was last changed. Absent: the producer does not publish it |
 | `proof` | | no | the reasoning that leads to the conclusion | |
 | | `text` | no | Markdown: CommonMark, GFM strikethrough, no HTML | explains the match and the weight of each source |
 | | `media[]` | no | one or more images, same shape as a source's `media` | the annotated matches |
