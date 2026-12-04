@@ -47,7 +47,7 @@ Only what is needed to verify and cite a geolocation or identify a case or sourc
 | `location` | | yes | the concluded place | |
 | | `lat`, `lng` | yes | WGS84, decimal degrees | |
 | | `confidence` | no | `certain`, `probable`, `possible`, `refuted` | absent: not assessed. `refuted`: the authors ruled this statement out, for example in a correction |
-| | `radius_m` | no | metres | smallest circle around the point that contains the place. Absent: the precision is not stated |
+| | `radius_m` | no | metres | smallest circle around the point that contains the place. Absent: the precision is not stated, unless a `footprint` outlines the place |
 | | `footprint` | no | GeoJSON Polygon or MultiPolygon, in `[lng, lat]` | outline of a place that a circle describes poorly. It contains the point. When both `radius_m` and `footprint` are given, a reader that draws one shape draws the footprint |
 | `time[]` | | no | one or more dated statements | absent: the date is unknown |
 | | `value` | yes, per entry | a date `2026`, `2026-03`, `2026-03-14`; an RFC 3339 instant with offset `2026-03-14T08:30:00Z`; an interval of two dates or two instants `2026-03-14/2026-03-16`, where either end can be `..` for an open bound `../2026-03-14`. A date can end with `~` approximate, `?` uncertain or `%` both. An instant takes no suffix | a date without a time reads in the local time of the place |

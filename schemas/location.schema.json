@@ -26,7 +26,7 @@
       "description": "How sure the authors are of the place. Absent: not assessed. Refuted: the authors ruled this place out, for example in a correction, and readers do not show it as a valid place."
     },
     "radius_m": {
-      "description": "The radius in metres of the smallest circle around the point that contains the place. Absent: the precision is not stated.",
+      "description": "The radius in metres of the smallest circle around the point that contains the place. Absent: the precision is not stated, unless a `footprint` outlines the place.",
       "type": "number",
       "exclusiveMinimum": 0
     },
