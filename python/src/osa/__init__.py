@@ -1,9 +1,11 @@
-"""Validate OSA documents and packages."""
+"""Validate OSA documents and packages, and compute ids."""
 
 from __future__ import annotations
 
 import hashlib
 import json
+import re
+import uuid
 import zipfile
 from collections.abc import Iterator
 from functools import cache
@@ -18,11 +20,15 @@ from referencing import Registry, Resource
 from osa import _checks
 from osa._checks import is_time_value
 
-__all__ = ["PACKAGE_DOCUMENT", "SCHEMA_ROOT", "ValidationError", "is_time_value", "iter_errors", "read_package", "validate"]
+__all__ = ["OSA_IDS", "PACKAGE_DOCUMENT", "SCHEMA_ROOT", "ValidationError", "derive_id", "is_time_value", "iter_errors", "read_package", "validate"]
 
 SCHEMA_ROOT = "https://open-geolocation.org/osa/schemas/0.5.0/"
 _DOCUMENT = SCHEMA_ROOT + "document.schema.json"
 PACKAGE_DOCUMENT = "document.osa.json"
+OSA_IDS = uuid.uuid5(uuid.NAMESPACE_URL, "https://open-geolocation.org/osa/ids")
+_KINDS = ("case", "event", "source")
+_TOOL = re.compile(r"[a-z][a-z0-9_]{0,63}")
+_UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
 
 
 @cache
@@ -52,6 +58,27 @@ def validate(document: Any) -> None:
     error = best_match(iter_errors(document))
     if error is not None:
         raise error
+
+
+def derive_id(producer: str, kind: str, native_id: str) -> str:
+    """Return the id of a record that ``producer`` identifies by ``native_id``.
+
+    A native id that is already a UUID (RFC 9562) is kept, in lowercase. Any
+    other native id gives ``uuid5(OSA_IDS, "<producer>:<kind>:<native_id>")``,
+    so every tool computes the same id for the same record. ``producer`` is the
+    lowercase name of the tool that publishes the native id, ``kind`` is
+    ``case``, ``event`` or ``source``, and ``native_id`` is used exactly as the
+    producer publishes it.
+    """
+    if not isinstance(producer, str) or not _TOOL.fullmatch(producer):
+        raise ValueError(f"{producer!r} is not a lowercase tool name")
+    if kind not in _KINDS:
+        raise ValueError(f"{kind!r} is not case, event or source")
+    if not isinstance(native_id, str) or not native_id:
+        raise ValueError(f"{native_id!r} is not a native id")
+    if _UUID.fullmatch(native_id.lower()):
+        return native_id.lower()
+    return str(uuid.uuid5(OSA_IDS, f"{producer}:{kind}:{native_id}"))
 
 
 def _package_error(code: str, message: str) -> ValidationError:
