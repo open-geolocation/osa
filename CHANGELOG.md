@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- `examples/event-without-updated-at.osa.json`: an event translated from a volunteer map that publishes no change date and no precision, with a day-only date, two archived posts and an organisation as author.
+
 ### Changed
 
 - `updated_at` is optional on the event and on the case. Absent: the producer does not publish it. Every 0.5.0 document stays valid.
