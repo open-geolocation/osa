@@ -1,0 +1,77 @@
+{
+  "$schema": "https://open-geolocation.org/osa/schemas/0.5.0/document.schema.json",
+  "producer": {
+    "tool": "example",
+    "version": "1.4.0"
+  },
+  "created_at": "2026-11-05T10:00:00Z",
+  "events": [
+    {
+      "id": "a84a9590-e428-4cff-8c07-4d32e6b5203d",
+      "title": "Fire at a fuel depot east of the bridge",
+      "location": {
+        "lat": 48.531,
+        "lng": 35.0712
+      },
+      "time": [
+        {
+          "value": "2026-04-02"
+        }
+      ],
+      "sources": [
+        {
+          "id": "a72e7087-5b10-4430-96e0-a7c1bb90dcf7"
+        },
+        {
+          "id": "10e39949-ff94-4fd7-9aa8-423d882fb451"
+        }
+      ],
+      "authors": [
+        {
+          "name": "Example Volunteer Map",
+          "url": "https://map.example"
+        }
+      ],
+      "origin": {
+        "tool": "example_map",
+        "url": "https://map.example/placemarks/4821"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "a72e7087-5b10-4430-96e0-a7c1bb90dcf7",
+      "links": [
+        {
+          "url": "https://t.me/channel/1240",
+          "archive": {
+            "url": "https://web.archive.org/web/20260402101500/https://t.me/channel/1240",
+            "provider": "wayback"
+          }
+        }
+      ],
+      "publisher": {
+        "name": "@channel",
+        "platform": "telegram",
+        "url": "https://t.me/channel"
+      }
+    },
+    {
+      "id": "10e39949-ff94-4fd7-9aa8-423d882fb451",
+      "links": [
+        {
+          "url": "https://t.me/local_feed/9104",
+          "archive": {
+            "url": "https://archive.ph/20260402104000/https://t.me/local_feed/9104",
+            "provider": "archive_today"
+          }
+        }
+      ],
+      "publisher": {
+        "name": "@local_feed",
+        "platform": "telegram",
+        "url": "https://t.me/local_feed"
+      }
+    }
+  ]
+}

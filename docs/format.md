@@ -30,7 +30,7 @@ Only what is needed to verify and cite a geolocation or identify a case or sourc
 | | `id` | yes, per entry | id of the source | must be in `sources[]` |
 | `authors[]` | | no | `{name, url?}`, at least 1 if present | who answers for the case and gets the credit. `name`: a person, a pseudonym or an organisation. Absent when no author identity is set yet |
 | `created_at` | | no | RFC 3339 instant | when the case was created |
-| `updated_at` | | yes | RFC 3339 instant | when the case was last changed |
+| `updated_at` | | no | RFC 3339 instant | when the case was last changed. Absent: the producer does not publish it |
 | `topics[]` | | no | Wikidata Q-ids: conflict, disaster, election | |
 | `tags[]` | | no | free labels | |
 | `license` | | no | SPDX identifier or URL | applies to the case's data, never to files. Absent: the document's |
@@ -47,7 +47,7 @@ Only what is needed to verify and cite a geolocation or identify a case or sourc
 | `location` | | yes | the concluded place | |
 | | `lat`, `lng` | yes | WGS84, decimal degrees | |
 | | `confidence` | no | `certain`, `probable`, `possible`, `refuted` | absent: not assessed. `refuted`: the authors ruled this statement out, for example in a correction |
-| | `radius_m` | no | metres | smallest circle around the point that contains the place |
+| | `radius_m` | no | metres | smallest circle around the point that contains the place. Absent: the precision is not stated, unless a `footprint` outlines the place |
 | | `footprint` | no | GeoJSON Polygon or MultiPolygon, in `[lng, lat]` | outline of a place that a circle describes poorly. It contains the point. When both `radius_m` and `footprint` are given, a reader that draws one shape draws the footprint |
 | `time[]` | | no | one or more dated statements | absent: the date is unknown |
 | | `value` | yes, per entry | a date `2026`, `2026-03`, `2026-03-14`; an RFC 3339 instant with offset `2026-03-14T08:30:00Z`; an interval of two dates or two instants `2026-03-14/2026-03-16`, where either end can be `..` for an open bound `../2026-03-14`. A date can end with `~` approximate, `?` uncertain or `%` both. An instant takes no suffix | a date without a time reads in the local time of the place |
@@ -58,7 +58,7 @@ Only what is needed to verify and cite a geolocation or identify a case or sourc
 | | `id` | yes, per entry | id of the source | must be in `sources[]` |
 | | `role` | no | `direct`, `indirect` or `context` | `direct`: the source shows the act while it happens. `indirect`: it shows the direct consequences of the act, after the fact. `context`: anything else, such as an image from before or an article without footage. Absent: not assessed. One source can play a different role in another event |
 | `authors[]` | | yes, at least 1 | `{name, url?}` | who answers for the geolocation and gets the credit. `name`: a person, a pseudonym or an organisation |
-| `updated_at` | | yes | RFC 3339 instant | when the event was last changed |
+| `updated_at` | | no | RFC 3339 instant | when the event was last changed. Absent: the producer does not publish it |
 | `proof` | | no | the reasoning that leads to the conclusion | |
 | | `text` | no | Markdown: CommonMark, GFM strikethrough, no HTML | explains the match and the weight of each source |
 | | `media[]` | no | one or more images, same shape as a source's `media` | the annotated matches |
