@@ -241,7 +241,7 @@ export interface Location {
   lng: Longitude;
   confidence?: Confidence;
   /**
-   * The radius in metres of the smallest circle around the point that contains the place.
+   * The radius in metres of the smallest circle around the point that contains the place. Absent: the precision is not stated.
    */
   radius_m?: number;
   /**

@@ -501,7 +501,7 @@ class Location(BaseModel):
     """
     radius_m: Annotated[float | None, Field(gt=0.0)] = None
     """
-    The radius in metres of the smallest circle around the point that contains the place.
+    The radius in metres of the smallest circle around the point that contains the place. Absent: the precision is not stated.
     """
     footprint: Polygon | MultiPolygon | None = None
     """
