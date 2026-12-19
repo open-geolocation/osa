@@ -91,10 +91,10 @@ The schemas accept a prefixed field on every object, including reference entries
 
 ## Versioning
 
-OSA follows semantic versioning, and the version is part of every schema URL: `https://open-geolocation.org/osa/schemas/0.5.0/document.schema.json`. A document states its version in `$schema`.
+OSA follows semantic versioning, and the version is part of every schema URL: `https://open-geolocation.org/osa/schemas/0.6.0/document.schema.json`. A document states its version in `$schema`.
 
 - While the major version is 0, a minor release can break compatibility.
-- A patch release fixes descriptions, examples or tooling and changes no rule. The 0.5 document schema accepts the `$schema` URL of any 0.5 patch release.
+- A patch release fixes descriptions, examples or tooling and changes no rule. The 0.6 document schema accepts the `$schema` URL of any 0.6 patch release.
 - An extension field needs no new OSA version.
 
 The `open-geolocation.org` domain does not serve the schemas yet. Validators resolve them from this repository by their `$id`.
@@ -158,7 +158,7 @@ import addFormats from "ajv-formats";
 const ajv = new Ajv2020();
 addFormats(ajv);
 for (const schema of schemas) ajv.addSchema(schema);
-const validate = ajv.getSchema("https://open-geolocation.org/osa/schemas/0.5.0/document.schema.json");
+const validate = ajv.getSchema("https://open-geolocation.org/osa/schemas/0.6.0/document.schema.json");
 ```
 
 A schema validator also enforces the `observed`, `camera`, and links-or-media rules. The non-empty document, cross-reference, uniqueness, and date-grammar checks (`osa_empty_document`, `osa_unknown_event`, `osa_unknown_source`, `osa_duplicate_case`, `osa_duplicate_source`, `osa_duplicate_event`, and `osa_time_value`) need `osa.validate` or code of your own.
