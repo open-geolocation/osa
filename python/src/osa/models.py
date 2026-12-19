@@ -687,7 +687,7 @@ class Document(BaseModel):
         str,
         Field(
             alias="$schema",
-            pattern="^https://open-geolocation\\.org/osa/schemas/0\\.5\\.[0-9]+/document\\.schema\\.json$",
+            pattern="^https://open-geolocation\\.org/osa/schemas/0\\.6\\.[0-9]+/document\\.schema\\.json$",
         ),
     ]
     """

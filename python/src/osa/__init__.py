@@ -22,7 +22,7 @@ from osa._checks import is_time_value
 
 __all__ = ["OSA_IDS", "PACKAGE_DOCUMENT", "SCHEMA_ROOT", "ValidationError", "derive_id", "is_time_value", "iter_errors", "read_package", "validate"]
 
-SCHEMA_ROOT = "https://open-geolocation.org/osa/schemas/0.5.0/"
+SCHEMA_ROOT = "https://open-geolocation.org/osa/schemas/0.6.0/"
 _DOCUMENT = SCHEMA_ROOT + "document.schema.json"
 PACKAGE_DOCUMENT = "document.osa.json"
 OSA_IDS = uuid.uuid5(uuid.NAMESPACE_URL, "https://open-geolocation.org/osa/ids")

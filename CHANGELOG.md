@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 (2026-12-19)
 
 ### Added
 
@@ -13,6 +13,7 @@
 - `updated_at` is optional on the event and on the case. Absent: the producer does not publish it. Every 0.5.0 document stays valid.
 - `examples/required-only.osa.json` leaves out `updated_at`, which is no longer required.
 - The `radius_m` description says what absence means: the precision is not stated, unless a `footprint` outlines the place.
+- Bumped schema URLs, Python distribution (`open-geolocation-osa`), and TypeScript package (`@open-geolocation/osa`) to `0.6.0`. The document schema accepts any `0.6.<patch>` `$schema` URL.
 
 ## 0.5.0 (2026-11-29)
 
