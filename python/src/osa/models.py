@@ -327,21 +327,21 @@ class TimeStatement(BaseModel):
     """
 
 
-class CitedSource(BaseModel):
+class Clip(BaseModel):
     """
-    A source the event cites, and the role it plays in this event.
+    One time range inside a cited video or audio source, in seconds from the start.
     """
 
     model_config = ConfigDict(
         extra="allow",
     )
-    id: Id
+    start_s: Annotated[float, Field(ge=0.0)]
     """
-    The id of the source, in the document's sources.
+    Start of the clip in seconds from the start of the source.
     """
-    role: Literal["direct", "indirect", "context"] | None = None
+    end_s: Annotated[float, Field(gt=0.0)]
     """
-    direct: the source shows the act while it happens. indirect: it shows the direct consequences of the act, after the fact. context: anything else, such as an image from before or an article without footage. Absent: not assessed. One source can play a different role in another event.
+    End of the clip in seconds from the start of the source. Greater than start_s.
     """
 
 
@@ -506,6 +506,28 @@ class Location(BaseModel):
     footprint: Polygon | MultiPolygon | None = None
     """
     The outline of a place that a circle describes poorly, as a GeoJSON Polygon or MultiPolygon in [lng, lat]. It contains the point. When both radius_m and footprint are given, a reader that draws one shape draws the footprint.
+    """
+
+
+class CitedSource(BaseModel):
+    """
+    A source the event cites, the role it plays, and optionally which clips show the event.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    id: Id
+    """
+    The id of the source, in the document's sources.
+    """
+    role: Literal["direct", "indirect", "context"] | None = None
+    """
+    direct: the source shows the act while it happens. indirect: it shows the direct consequences of the act, after the fact. context: anything else, such as an image from before or an article without footage. Absent: not assessed. One source can play a different role in another event.
+    """
+    clips: Annotated[list[Clip] | None, Field(min_length=1)] = None
+    """
+    Ordered, non-overlapping time ranges in a video or audio source that show the event. Absent: the whole source, or a source that is not time-based.
     """
 
 

@@ -57,6 +57,7 @@ Only what is needed to verify and cite a geolocation or identify a case or sourc
 | `sources[]` | | yes, at least 1 | one entry per cited source | |
 | | `id` | yes, per entry | id of the source | must be in `sources[]` |
 | | `role` | no | `direct`, `indirect` or `context` | `direct`: the source shows the act while it happens. `indirect`: it shows the direct consequences of the act, after the fact. `context`: anything else, such as an image from before or an article without footage. Absent: not assessed. One source can play a different role in another event |
+| | `clips[]` | no | `{start_s, end_s}`, at least 1 if present | time ranges in a video or audio source that show the event, in seconds from the start (`start_s >= 0`, `end_s > start_s`), ordered and non-overlapping. Absent: the whole source, or a source that is not time-based. Useful when several events cite different parts of one compilation video |
 | `authors[]` | | yes, at least 1 | `{name, url?}` | who answers for the geolocation and gets the credit. `name`: a person, a pseudonym or an organisation |
 | `updated_at` | | no | RFC 3339 instant | when the event was last changed. Absent: the producer does not publish it |
 | `proof` | | no | the reasoning that leads to the conclusion | |

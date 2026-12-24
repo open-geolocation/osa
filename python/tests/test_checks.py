@@ -254,3 +254,50 @@ def test_package_with_cases_and_collected_source_media_reads(tmp_path):
     with pytest.raises(osa.ValidationError) as error:
         osa.read_package(bad_package)
     assert error.value.validator == "osa_package_digest"
+
+
+@pytest.mark.parametrize(
+    "clips",
+    [
+        [{"start_s": 0, "end_s": 5}],
+        [{"start_s": 3.5, "end_s": 8.0}, {"start_s": 8.0, "end_s": 12.5}],
+        [{"start_s": 1.0, "end_s": 4.0, "example:label": "FPV approach"}],
+    ],
+)
+def test_cited_source_clips_valid(clips):
+    document = copy.deepcopy(DOCUMENT)
+    document["events"][0]["sources"][0]["clips"] = clips
+    osa.validate(document)
+
+
+@pytest.mark.parametrize(
+    ("clips", "code", "path"),
+    [
+        ([], "minItems", ["events", 0, "sources", 0, "clips"]),
+        ([{"start_s": -1, "end_s": 5}], "minimum", ["events", 0, "sources", 0, "clips", 0, "start_s"]),
+        ([{"start_s": 0, "end_s": 0}], "exclusiveMinimum", ["events", 0, "sources", 0, "clips", 0, "end_s"]),
+        ([{"start_s": 5, "end_s": 5}], "osa_clip_range", ["events", 0, "sources", 0, "clips", 0]),
+        ([{"start_s": 10, "end_s": 4}], "osa_clip_range", ["events", 0, "sources", 0, "clips", 0]),
+        (
+            [{"start_s": 4, "end_s": 10}, {"start_s": 9.5, "end_s": 14}],
+            "osa_clip_range",
+            ["events", 0, "sources", 0, "clips", 1],
+        ),
+        (
+            [{"start_s": 10, "end_s": 14}, {"start_s": 2, "end_s": 6}],
+            "osa_clip_range",
+            ["events", 0, "sources", 0, "clips", 1],
+        ),
+        (
+            [{"start_s": 1, "end_s": 4, "label": "no prefix"}],
+            "additionalProperties",
+            ["events", 0, "sources", 0, "clips", 0],
+        ),
+    ],
+)
+def test_cited_source_clips_invalid(clips, code, path):
+    document = copy.deepcopy(DOCUMENT)
+    document["events"][0]["sources"][0]["clips"] = clips
+    errors = list(osa.iter_errors(document))
+    assert {error.validator for error in errors} == {code}
+    assert list(errors[0].path) == path

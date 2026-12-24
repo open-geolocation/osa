@@ -110,7 +110,17 @@
       "sources": [
         {
           "id": "9b2d7e1a-3c4f-4a5b-8c6d-7e8f9a0b1c2d",
-          "role": "direct"
+          "role": "direct",
+          "clips": [
+            {
+              "start_s": 3.5,
+              "end_s": 8.0
+            },
+            {
+              "start_s": 14.2,
+              "end_s": 19.0
+            }
+          ]
         },
         {
           "id": "c3e5a7b9-1d2f-4e6a-9b8c-0d1e2f3a4b5c",

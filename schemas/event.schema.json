@@ -132,7 +132,7 @@
     },
     "cited_source": {
       "title": "CitedSource",
-      "description": "A source the event cites, and the role it plays in this event.",
+      "description": "A source the event cites, the role it plays, and optionally which clips show the event.",
       "type": "object",
       "additionalProperties": false,
       "patternProperties": {
@@ -154,6 +154,39 @@
             "indirect",
             "context"
           ]
+        },
+        "clips": {
+          "description": "Ordered, non-overlapping time ranges in a video or audio source that show the event. Absent: the whole source, or a source that is not time-based.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/clip"
+          }
+        }
+      }
+    },
+    "clip": {
+      "title": "Clip",
+      "description": "One time range inside a cited video or audio source, in seconds from the start.",
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[a-z][a-z0-9_]*:": {}
+      },
+      "required": [
+        "start_s",
+        "end_s"
+      ],
+      "properties": {
+        "start_s": {
+          "description": "Start of the clip in seconds from the start of the source.",
+          "type": "number",
+          "minimum": 0
+        },
+        "end_s": {
+          "description": "End of the clip in seconds from the start of the source. Greater than start_s.",
+          "type": "number",
+          "exclusiveMinimum": 0
         }
       }
     },
