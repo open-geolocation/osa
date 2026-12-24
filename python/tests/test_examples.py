@@ -21,6 +21,8 @@ EXPECTED = {
     "case-missing-title": "required",
     "case-unknown-key-without-prefix": "additionalProperties",
     "cases-empty": "minItems",
+    "clip-end-before-start": "osa_clip_range",
+    "clips-overlapping": "osa_clip_range",
     "empty-document": "osa_empty_document",
     "event-cites-unknown-source": "osa_unknown_source",
     "event-id-twice": "osa_duplicate_event",

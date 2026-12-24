@@ -315,7 +315,7 @@ export interface TimeStatement {
   [k: string]: unknown;
 }
 /**
- * A source the event cites, and the role it plays in this event.
+ * A source the event cites, the role it plays, and optionally which clips show the event.
  */
 export interface CitedSource {
   id: Id;
@@ -324,7 +324,31 @@ export interface CitedSource {
    */
   role?: "direct" | "indirect" | "context";
   /**
+   * Ordered, non-overlapping time ranges in a video or audio source that show the event. Absent: the whole source, or a source that is not time-based.
+   *
+   * @minItems 1
+   */
+  clips?: [Clip, ...Clip[]];
+  /**
    * This interface was referenced by `CitedSource`'s JSON-Schema definition
+   * via the `patternProperty` "^[a-z][a-z0-9_]*:".
+   */
+  [k: string]: unknown;
+}
+/**
+ * One time range inside a cited video or audio source, in seconds from the start.
+ */
+export interface Clip {
+  /**
+   * Start of the clip in seconds from the start of the source.
+   */
+  start_s: number;
+  /**
+   * End of the clip in seconds from the start of the source. Greater than start_s.
+   */
+  end_s: number;
+  /**
+   * This interface was referenced by `Clip`'s JSON-Schema definition
    * via the `patternProperty` "^[a-z][a-z0-9_]*:".
    */
   [k: string]: unknown;

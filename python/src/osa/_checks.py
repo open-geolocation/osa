@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import re
 from collections import Counter, deque
 from collections.abc import Iterator
@@ -68,6 +69,39 @@ def _references(event: Any, where: list[Any]) -> Iterator[tuple[list[Any], Any]]
             yield [*where, "proof", "points", index, "source"], point["source"]
 
 
+def _is_finite_number(value: Any) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+
+
+def _clips(event: Any, where: list[Any]) -> Iterator[ValidationError]:
+    for source_index, cited in enumerate(_list(event, "sources")):
+        prev_end: float | None = None
+        for clip_index, clip in enumerate(_list(cited, "clips")):
+            if not isinstance(clip, dict):
+                continue
+            start_s = clip.get("start_s")
+            end_s = clip.get("end_s")
+            if not (_is_finite_number(start_s) and _is_finite_number(end_s)) or start_s < 0 or end_s <= 0:
+                continue
+            if end_s <= start_s:
+                yield _error(
+                    "osa_clip_range",
+                    f"Clip end_s ({end_s}) must be greater than start_s ({start_s})",
+                    [*where, "sources", source_index, "clips", clip_index],
+                    clip,
+                )
+                continue
+            if prev_end is not None and start_s < prev_end:
+                yield _error(
+                    "osa_clip_range",
+                    f"Clip start_s ({start_s}) must be greater than or equal to the previous clip end_s ({prev_end})",
+                    [*where, "sources", source_index, "clips", clip_index],
+                    clip,
+                )
+                continue
+            prev_end = float(end_s)
+
+
 def _time_values(event: Any, where: list[Any]) -> Iterator[ValidationError]:
     for index, entry in enumerate(_list(event, "time")):
         if not isinstance(entry, dict):
@@ -122,6 +156,7 @@ def iter_errors(document: Any) -> Iterator[ValidationError]:
                 )
     for index, event in enumerate(events):
         yield from _time_values(event, ["events", index])
+        yield from _clips(event, ["events", index])
         for path, source_id in _references(event, ["events", index]):
             if source_id not in known_sources:
                 yield _error(

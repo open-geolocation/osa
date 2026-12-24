@@ -39,7 +39,7 @@ flowchart LR
   lat, lng
   *confidence, radius_m, footprint*`"]:::required
   cited["`**sources[]** of the event
-  id, *role*`"]:::required
+  id, *role, clips[]*`"]:::required
   time["`**time[]**
   value, *role, source, confidence*`"]:::optional
   proof["`**proof**
@@ -130,6 +130,7 @@ osa.validate(document)
 | `osa_camera_without_source` | A `proof.points[]` entry with role `camera` has a `source`. |
 | `osa_source_without_content` | A source has `links`, `media`, or both. |
 | `osa_time_value` | A `time[].value` follows the date grammar in [`docs/format.md`](docs/format.md#event). |
+| `osa_clip_range` | Every `clips[]` entry on a cited source has `end_s > start_s`, and entries are ordered and non-overlapping (`start_s >= previous end_s`). |
 
 To read a package, call `osa.read_package(path)`. It validates `document.osa.json`, checks that the document names every file under `files/`, that each file matches its digest and that no digest appears twice, and returns the document. Its errors carry the codes `osa_package_document`, `osa_package_unnamed`, `osa_package_digest` and `osa_package_duplicate`.
 
@@ -161,7 +162,7 @@ for (const schema of schemas) ajv.addSchema(schema);
 const validate = ajv.getSchema("https://open-geolocation.org/osa/schemas/0.5.0/document.schema.json");
 ```
 
-A schema validator also enforces the `observed`, `camera`, and links-or-media rules. The non-empty document, cross-reference, uniqueness, and date-grammar checks (`osa_empty_document`, `osa_unknown_event`, `osa_unknown_source`, `osa_duplicate_case`, `osa_duplicate_source`, `osa_duplicate_event`, and `osa_time_value`) need `osa.validate` or code of your own.
+A schema validator also enforces the `observed`, `camera`, and links-or-media rules. The non-empty document, cross-reference, uniqueness, date-grammar, and clip-range checks (`osa_empty_document`, `osa_unknown_event`, `osa_unknown_source`, `osa_duplicate_case`, `osa_duplicate_source`, `osa_duplicate_event`, `osa_time_value`, and `osa_clip_range`) need `osa.validate` or code of your own.
 
 The package holds no function to compute an id. To give a record whose origin tool publishes no UUID its id, follow [Computed ids](docs/format.md#computed-ids) and check your code against its vectors.
 
